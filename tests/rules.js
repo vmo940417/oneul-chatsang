@@ -46,4 +46,5 @@ for(const k of ['stat_sl','stat_u','ccb_fn','bp_u','imsup','gfa'])ok('자몽 위
 for(const k of ['stat_a','ccb_am','gfc','warf','noac','levo','fexo'])ok('자몽 주의 '+k,ev('gfade',{p:{med:[k]}}).score<=65);
 ok('칼륨 올리는 약',ev('coconut',{p:{med:['ksp']}}).score<=55);ok('디곡신 감초',ev('ssanghwa',{p:{med:['dig']}}).score<=40);ok('모르는 약',ev('gfade',{p:{drugs:[{n:'x',unk:1}]}}).score<=40);
 for(const k of H.COND.map(x=>x[0]))ok('질환 반영 '+k,C.D.some(d=>ev(d.id,{p:{cond:[k]}}).score<ev(d.id).score));
+for(const id of ['insam','hongsam']){for(const [k] of H.MEDS)ok('인삼 약 주의 '+k,ev(id,{p:{med:[k]}}).block);ok('인삼 모르는 약',ev(id,{p:{drugs:[{n:'x',unk:1}]}}).block);for(const k of ['dm','htn'])ok('인삼 질환 '+k,ev(id,{p:{cond:[k]}}).block)}
 console.log(`rules: 통과 ${n-bad}, 실패 ${bad}`);process.exit(bad?1:0);
