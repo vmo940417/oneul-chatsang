@@ -102,6 +102,6 @@ function search(q,list){const k=norm(q);if(!k)return[];const isCho=/^[ㄱ-ㅎ]+$
     names.forEach((n,i)=>{if(!n)return;const t=isCho?cho(n):n,b=i?0:.5;if(t===k)s=Math.max(s,4+b);else if(t.startsWith(k))s=Math.max(s,3+b);else if(t.includes(k))s=Math.max(s,2+b);else if(!isCho&&n.length>=2&&k.includes(n))s=Math.max(s,1+b)});return[s,d]})
     .filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 const ALCOHOL=/맥주|소주|와인|위스키|막걸리|사케|칵테일|하이볼|보드카|럼|꼬냑|뱅쇼|아이리시|깔루아|논알[코콜]/;
-const API={W,AL,MED,ETC,LIKE,evaluate,rank,mix,limitOf,FRESH,dayKey,daysSince,band,search,timeOf,seasonOf,ALCOHOL};
+const API={norm,cho,W,AL,MED,ETC,LIKE,evaluate,rank,mix,limitOf,FRESH,dayKey,daysSince,band,search,timeOf,seasonOf,ALCOHOL};
 if(typeof module!=='undefined')module.exports=API;else root.RULE=API;
 })(typeof window!=='undefined'?window:globalThis);

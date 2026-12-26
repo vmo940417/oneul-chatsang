@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v3)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v4)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
@@ -13,6 +13,9 @@
 
 ## 구조
 - `data.js` 음료 32종·출처·상황 목록, `data-more.js` 118종(한 줄에 한 음료, 형식은 파일 맨 위), `rules.js` 점수·안전·검색(화면과 분리), `app.js` 화면, `style.css` 밥상에서 가져온 부품 + 찻상 전용
+- 화면 배치와 버튼 위치는 오늘밥상과 같게 유지: 홈(검색 → 음성/분류 버튼 → 내 상태 카드 → 최근 → 추천), 상황(카드 → 피할 음료 → 추천), 결과, 찻장, 설정. 부품 이름(`mine mrow pkr bsw rail pk mc`)도 밥상과 같음. 화면을 고칠 때 밥상 `index.html`을 먼저 볼 것
+- 검색해서 고르기는 `PK`, 말풍선 목록은 `BUB`에 항목을 더하면 됨
+- 건강 정보에서 나온 이유는 '건강 관련 이유 보기'를 눌렀을 때만 보임(`reasons`)
 - 저장 키 `oneulchatsang.v1`. 술상·밥상과 주소(origin)가 같아 localStorage와 캐시를 함께 쓰므로 `localStorage.clear()`나 다른 앱의 캐시를 지우는 코드는 금지
 - 저장 내용은 `clean()`이 아는 값만 골라 읽음(백업 복원도 같음). 새 항목을 저장하면 `fresh()`, `clean()`, `privacy.html`을 함께 고침
 - 마신 기록 `log`: `{i:음료 id, t:시각, c:잔}` 60일 보관. 오늘 합계와 권고량(`limitOf`)이 점수에 반영됨. 개봉일은 `open`, 향 좋은 기간은 `rules.js`의 FRESH
