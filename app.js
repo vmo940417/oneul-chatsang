@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js */
 (()=>{
-const APP_VERSION='v6',KEY='oneulchatsang.v1';
+const APP_VERSION='v7',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -100,7 +100,7 @@ const hero=(o={})=>`${top('차 먼저',{back:o.back,right:o.back?bubble('time'):
   <form class="sbox" id="qf">${I.find}<input id="q" type="text" enterkeyhint="search" placeholder="음료 이름·상황 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q||o.v||'')}"><button type="button" class="clr" id="clr" aria-label="지우기"${q||o.v?'':' hidden'}>×</button><div id="sg">${sugg()}</div></form>
   <div class="acts">${SR?`<button class="sbtn" id="voice">${I.mic}음성 검색</button>`:''}<button class="sbtn" id="catb" aria-pressed="${!!o.cat}">${I.grid}분류/상황별 검색</button></div>`;
 function home(){const rc=st.recent.map(by),L=homeList(),k=L.length?off%L.length:0,r=L[k];
-  return hero()+mineCard()+(rc.length?`<section class="sec"><details class="rc"><summary><span class="ic">${I.clock}</span><span class="rt"><b>최근 본 음료</b><small>${rc.slice(0,3).map(d=>d.n).join(' · ')}</small></span><span class="sub">${rc.length} ›</span></summary><div class="chips">${rc.map(d=>`<button class="chip" ${go_(d)}>${d.n}</button>`).join('')}</div></details></section>`
+  return hero()+mineCard()+(rc.length?`<section class="sec"><details class="rc"><summary><span class="ic">${I.clock}</span><span class="rt"><b>최근 본 음료</b><small>${rc.slice(0,3).map(d=>d.n).join(' · ')}</small></span><span class="sub">${rc.length} ›</span></summary><div class="chips">${rc.map(d=>`<button class="chip" ${go_(d)}>${d.n}</button>`).join('')}</div><div class="rcx"><button class="lk" data-clr="recent">모두 지우기</button></div></details></section>`
    :`<section class="sec"><div class="sh"><h2>이런 음료는 어때요?</h2></div><div class="chips">${['nokcha','americano','yuja','chamomile','hongcha','sparkling','bori','latte'].map(by).map(d=>`<button class="chip" ${go_(d)}>${d.n}</button>`).join('')}</div></section>`)
    +`<section class="sec"><div class="sh"><h2>오늘의 추천</h2>${bubble('cf')}</div><p class="sub">${[tlab(),ptxt(),cf].filter(Boolean).join(' · ')} 기준</p>${r?`<button class="rec" ${go_(r.d)}><span class="bdg">🍵 오늘의 찻상 추천${k?` · ${k+1}번째`:''}</span><span class="bd"><span aria-hidden="true">${r.d.e}</span><span><small>${r.d.cat}</small><b>${r.d.n}</b><small>궁합 ${r.score}점 · ${R.band(r.score)[0]}</small></span></span>${okList(r,1)}<span class="more">자세히 보기 ›</span></button>${L.length>1?'<button class="btn g" data-more="1">다른 음료 보기</button>':''}`:'<div class="calm">조건에 맞는 음료가 없어요.</div>'}</section>`}
 function mainCard(r,o){const d=r.d,on=st.shelf.includes(d.id),hard=r.score===null,warn=reasons(r)[0][0]==='no';
@@ -250,6 +250,7 @@ document.addEventListener('click',e=>{
   else if(s.shelf){tog(st.shelf,s.shelf);if(!st.shelf.includes(s.shelf))delete st.open[s.shelf];save();draw();toast(st.shelf.includes(s.shelf)?'찻장에 넣었어요':'찻장에서 뺐어요')}
   else if(s.share)share(by(s.share));else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
   else if(b.id==='tmb')timer(b);else if(b.id==='voice')voice(b);
+  else if(s.clr){if(!b.dataset.on){b.dataset.on=1;b.textContent='한 번 더 누르면 지워요';setTimeout(()=>{delete b.dataset.on;b.textContent='모두 지우기'},4000)}else{st.recent=[];save();draw();toast('최근 본 음료를 지웠어요')}}
   else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw()}else{wipeK='';if(k==='all'){st=fresh();now.sit=[];now.food=[];now.time=null;foc='';cf='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=[];if(k==='shelf')st.open={};save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
 document.addEventListener('input',e=>{const x=e.target;if(x.id==='q'){q=x.value;$('#sg').innerHTML=sugg();$('#clr').hidden=!q}else if(x.id&&x.id.startsWith('pq-')){const k=x.id.slice(3);if(pkO!==k)pkShow(k);pkQ=x.value;$('#pl-'+k).innerHTML=pkRows(k)}});
 document.addEventListener('focusin',e=>{const i=e.target.id||'';if(i.startsWith('pq-')&&pkO!==i.slice(3))pkShow(i.slice(3));if(i==='q')e.target.select()});

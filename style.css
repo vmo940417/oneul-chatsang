@@ -242,7 +242,8 @@ details.rc{border:1px solid var(--ln);background:var(--sf);border-radius:16px}
 details.rc>summary{list-style:none;padding:12px 14px;color:var(--ink);gap:12px;min-height:64px}details.rc>summary::-webkit-details-marker{display:none}
 details.rc .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--pick)}
 details.rc .rt{flex:1;line-height:1.35}details.rc .rt b{display:block;font-size:calc(16px*var(--fs))}details.rc .rt small{font-size:calc(13px*var(--fs));color:var(--mu);font-weight:400}
-details.rc .chips{padding:0 14px 14px}
+details.rc .chips{padding:0 14px 8px}
+details.rc .rcx{text-align:right;padding:0 14px 8px}details.rc .rcx .lk{min-height:44px;padding:6px 4px}
 /* 찻상에서 더한 것 */
 .pkl p.pg{background:var(--gybg);font-weight:700;padding:6px 14px;font-size:calc(13px*var(--fs))}.fzs.one,.btns.one{grid-template-columns:1fr}.btns.fadds{margin-top:8px}.items .lk{min-height:40px}.items .dday{white-space:nowrap}
 a.row{color:inherit;text-decoration:none}
