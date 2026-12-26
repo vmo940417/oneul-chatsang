@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v9',KEY='oneulchatsang.v1';
+const APP_VERSION='v10',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -253,7 +253,7 @@ const SPOP={style:()=>`${[['style','색 테마'],['bright','밝기'],['fs','글�
  tips:()=>`<ul class="tips">${[['초성만 입력','ㅇㄱㄹㅇ → 얼그레이, ㄴㅊ → 녹차'],['일부 글자만 입력','라떼 → 카페라떼와 고구마라떼가 모두 나와요'],['상황으로 찾기','졸림, 해장, 갈증처럼 적으면 상황에 맞는 음료를 보여 줘요'],['말로 찾기','음성 검색을 누르고 음료 이름만 말해 주세요']].map(([t,d])=>`<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>`};
 const popRow=(k,e,t,d)=>`<button class="row" data-pop="${k}" aria-expanded="${setOpen===k}"><span class="ic" aria-hidden="true">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span><em>›</em></button>${setOpen===k?`<div class="spop" id="spop">${SPOP[k]()}</div>`:''}`;
 const lab_=k=>UIS[k].find(x=>x[0]===st[k])[1];
-const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('exp','⏰','개봉 알림',st.exp.on?`켜짐 · 향 좋은 기간 ${st.exp.days}일 전부터`:'꺼짐')+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/log','📒','마신 기록',`오늘 카페인 ${mgOf(today())}mg`);
+const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+popRow('exp','⏰','개봉 알림',st.exp.on?`켜짐 · 향 좋은 기간 ${st.exp.days}일 전부터`:'꺼짐')+setRow('#/log','📒','마신 기록',`오늘 카페인 ${mgOf(today())}mg`);
 /* 앱 사용법: 사진은 tests/tools/howto.js로 만든다 */
 const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 음료를 검색하거나 ② 추천 음료를 눌러요. ③ 지금 상황과 ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
  ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 ② 타이머로 우려요. 마신 뒤 ③ 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
