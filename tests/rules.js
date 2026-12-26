@@ -1,0 +1,27 @@
+// 자료와 점수 규칙 검사 (브라우저 없이)
+const C=require('../data.js'),R=require('../rules.js');let bad=0,n=0;
+const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
+const by=id=>C.D.find(d=>d.id===id),ev=(id,o={})=>R.evaluate(by(id),Object.assign({time:'noon',season:'mild',sit:[],food:[],p:{}},o));
+const ids=new Set(C.D.map(d=>d.id)),keys=a=>new Set(a.map(x=>x[0]));
+ok('30종 이상',C.D.length>=30);ok('id 중복 없음',ids.size===C.D.length);
+for(const d of C.D){ok(d.n+' 맛 6개',d.taste.length===6&&d.taste.every(x=>x>=0&&x<=5));ok(d.n+' 대신',ids.has(d.alt)&&d.alt!==d.id);
+  ok(d.n+' 상황',Object.keys(d.sit).every(k=>keys(C.SIT).has(k)));ok(d.n+' 음식',Object.keys(d.food).every(k=>keys(C.FOOD).has(k)));
+  ok(d.n+' 분류',keys(C.CATS).has(d.cat));ok(d.n+' 카페인 출처',!d.caf||d.cs==='est'||C.SRC[d.cs]);
+  ok(d.n+' 우리는 법',d.brew.amt&&d.brew.how.length===3&&d.brew.ice);
+  for(const f of d.facts){ok(d.n+' 근거',f[1]==='t'||(f[1]==='r'&&C.SRC[f[2]]));ok(d.n+' 치료 표현 없음',!/치료|예방|완치|낫게/.test(f[0]))}
+  ok(d.n+' 술 아님',!R.ALCOHOL.test(d.n))}
+ok('우유 알레르기 → 위험',['latte','milktea','mix','cocoa'].every(i=>ev(i,{p:{al:['milk']}}).score===null));
+ok('보리 알레르기',ev('sikhye',{p:{al:['barley']}}).score===null&&ev('bori',{p:{al:['barley']}}).score===null);
+ok('국화과 알레르기',ev('chamomile',{p:{al:['aster']}}).score===null);
+ok('자몽 약',ev('gfade',{p:{med:['gf']}}).score===null);ok('자몽 + 모르는 약',ev('gfade',{p:{med:['unk']}}).score<=40);
+ok('와파린 + 캐모마일',ev('chamomile',{sit:['sleep'],p:{med:['warf']}}).score<=40);
+for(const d of C.D){if(d.caf>=20){ok(d.n+' 밤',ev(d.id,{time:'night'}).score<=30);ok(d.n+' 잠들기 전',ev(d.id,{sit:['sleep']}).score<=30)}
+  if(d.su>=3)ok(d.n+' 당뇨',ev(d.id,{p:{etc:['dm']}}).score<=35);if(d.herb)ok(d.n+' 임신',ev(d.id,{p:{etc:['preg']}}).score<=45)}
+// 상황별 1~3위가 안전하고 어울리는지
+for(const [k,,l] of C.SIT){const t=R.rank(C.D,{sit:[k],food:[],time:k==='sleep'?'night':'noon',season:'mild',p:{}}).slice(0,3);ok(l+' 상위 '+t.map(x=>x.d.n+x.score),(t[0].d.sit[k]||0)>=2&&t.every(x=>x.score>=70&&(x.d.sit[k]||0)>=1))}
+for(const [k,,l] of C.FOOD){const t=R.rank(C.D,{sit:[],food:[k],time:'noon',season:'mild',p:{}}).slice(0,3);ok(l+' 상위 '+t.map(x=>x.d.n+x.score),t.every(x=>(x.d.food[k]||0)>=2))}
+ok('취향 반영',ev('yuja',{p:{like:['sour']}}).score>ev('yuja',{p:{hate:['sour']}}).score);
+ok('검색 별칭',R.search('카모마일',C.D)[0].id==='chamomile');ok('검색 초성',R.search('ㄴㅊ',C.D)[0].id==='nokcha');ok('검색 커피',R.search('커피',C.D).length>=4);ok('없는 이름',!R.search('zzz',C.D).length);
+ok('시간',R.timeOf(8)==='am'&&R.timeOf(23)==='night'&&R.timeOf(3)==='night');ok('계절',R.seasonOf(7)==='hot'&&R.seasonOf(11)==='cold'&&R.seasonOf(3)==='mild');
+if(process.argv[2]==='report')for(const [k,,l] of [...C.SIT,...C.FOOD]){const f=C.FOOD.some(x=>x[0]===k);console.log(l+': '+R.rank(C.D,{sit:f?[]:[k],food:f?[k]:[],time:k==='sleep'?'night':'noon',season:'mild',p:{}}).slice(0,6).map(x=>x.d.n+' '+x.score).join(', '))}
+console.log(`rules: 통과 ${n-bad}, 실패 ${bad}`);process.exit(bad?1:0);

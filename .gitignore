@@ -1,0 +1,7 @@
+tests/out/
+node_modules/
+android/build/
+*.jks
+*.keystore
+*.aab
+*.apk
