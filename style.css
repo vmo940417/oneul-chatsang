@@ -259,7 +259,7 @@ a.row{color:inherit;text-decoration:none}
 #splash.play .st{opacity:.62;transition:opacity 1s .2s ease}
 #splash .st i{--h:calc(var(--sw)*1.152);position:absolute;inset:0;background:url(splash/steam-1.webp) 0 0/100% auto;-webkit-mask:url(splash/steam-2.webp) 0 0/130% auto;mask:url(splash/steam-2.webp) 0 0/130% auto;animation:spRise 6.5s linear infinite,spDrift 5.6s linear infinite}
 #splash .st i+i{--h:calc(var(--sw)*1.0138);background:url(splash/steam-2.webp) 40% 0/88% auto;-webkit-mask:none;mask:none;animation:spRise2 8s linear infinite;opacity:.45}
-#splash .wp{position:absolute;left:20%;top:43.7%;width:64%;aspect-ratio:640/420;background:url(splash/wisp.webp) 0 0/100% 100%;opacity:0;transform-origin:42% 100%}
+#splash .wp{position:absolute;left:27%;top:43.7%;width:45%;aspect-ratio:450/446;background:url(splash/wisp.webp) 0 0/100% 100%;opacity:0;transform-origin:50% 100%}
 #splash.play .wp{animation:spWisp 4s .1s ease-out both}
 #splash .sp-quote{position:absolute;left:0;right:0;top:max(13vh,76px);text-align:center;padding:0 20px;text-shadow:0 2px 20px rgba(0,0,0,.75);animation:spFloat 3.6s ease-in-out forwards;font-family:"Oneul Chatsang Splash","Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR",serif}
 #splash .q1{font-size:clamp(24px,7.4vw,32px);font-weight:700;line-height:1.25;color:#f3cf8e;letter-spacing:.04em}#splash .q2{margin-top:12px;font-size:clamp(30px,9.4vw,42px);font-weight:700;line-height:1.25}
