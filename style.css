@@ -157,7 +157,7 @@ summary{cursor:pointer;font-size:calc(14px*var(--fs));font-weight:700;color:var(
 .go{border:1px solid var(--pick);color:var(--pick);background:none;border-radius:999px;min-height:44px;padding:6px 16px;font-weight:700;white-space:nowrap}
 .panel{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:18px;margin-top:12px}
 .panel h2{margin-bottom:6px;font-size:calc(18px*var(--fs))}.panel p{color:var(--mu);font-size:calc(14px*var(--fs));margin-bottom:12px}.panel p:last-child{margin-bottom:0}
-.tb button{position:relative}.bdg{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:999px;background:var(--bad);color:light-dark(#fff,#111);font:800 11px/18px var(--sans);text-align:center;padding:0 4px;font-style:normal}
+.tb button{position:relative}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:calc(14px*var(--fs));width:max-content;max-width:calc(100% - 32px)}
 footer{font-size:calc(12.5px*var(--fs));color:var(--mu);line-height:1.6;margin-top:28px}footer .lk{font-size:calc(12.5px*var(--fs));padding:8px 0;min-height:0}
 @media(prefers-reduced-motion:no-preference){#view.in .pk,#view.in .rec{animation:in .22s ease both}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
