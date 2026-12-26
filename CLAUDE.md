@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v7)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v8)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
@@ -13,8 +13,13 @@
 
 ## 구조
 - `data.js` 음료 32종·출처·상황 목록, `data-more.js` 118종(한 줄에 한 음료, 형식은 파일 맨 위), `rules.js` 점수·안전·검색(화면과 분리), `app.js` 화면, `style.css` 밥상에서 가져온 부품 + 찻상 전용
-- 화면 배치와 버튼 위치는 오늘밥상과 같게 유지: 홈(검색 → 음성/분류 버튼 → 내 상태 카드 → 최근 → 추천), 상황(카드 → 피할 음료 → 추천), 결과, 찻장, 설정. 부품 이름(`mine mrow pkr bsw rail pk mc`)도 밥상과 같음. 화면을 고칠 때 밥상 `index.html`을 먼저 볼 것
+- 화면 배치와 버튼 위치는 오늘밥상과 같게 유지: 홈(검색 → 음성/분류 버튼 → 내 상태 카드 → 최근 → 추천), 상황(카드 → 피할 음료 → 추천), 결과, 찻장, 설정. 부품 이름(`mine mrow pkr bsw rail pk mc fits act stp ob`)도 밥상과 같음. 찻상에만 있는 것: 카페인 줄, 마신 기록, 우리는 법과 타이머, 맛 취향. 화면을 고칠 때 밥상 `index.html`을 먼저 볼 것
 - 시작 화면은 `index.html` 맨 앞 `#splash`와 `style.css` 끝. 그림은 `tests/tools/splash.py 원본사진`으로 만들고, 문구를 바꾸면 `splash/font.woff2`(쓰는 글자만 담김)도 다시 만들 것. 자동 검사 브라우저(webdriver)에서는 나오지 않음
+- 아래에서 올라오는 시트는 `SHEET`에 내용을 더하고 `openSheet('이름')`으로 연다(첫 안내 ob, 상황 state, 찻장 추가 add, 향 알림 exp, 공유 share). 뒤로 가기로 닫히도록 주소 기록을 하나 쌓음
+- 앱 사용법 사진 `howto/`는 `tests/tools/howto.js`로 다시 만듦. 화면을 바꾸면 함께 갱신
+- 색 테마는 `UIS.style`과 `style.css` 맨 위 `data-style`
+- 평가(`fb`)는 점수에 넣지 않음: 별로는 추천에서 빼고, 좋았어요는 같은 점수일 때 앞에 둠
+- 오늘 상황(`now`)은 새벽 4시 기준 하루만 저장
 - 검색해서 고르기는 `PK`, 말풍선 목록은 `BUB`에 항목을 더하면 됨
 - 건강 정보에서 나온 이유는 '건강 관련 이유 보기'를 눌렀을 때만 보임(`reasons`)
 - 저장 키 `oneulchatsang.v1`. 술상·밥상과 주소(origin)가 같아 localStorage와 캐시를 함께 쓰므로 `localStorage.clear()`나 다른 앱의 캐시를 지우는 코드는 금지
@@ -31,4 +36,4 @@
 
 ## 남은 단계
 - 추정(`est`) 카페인 수치의 출처 찾기: cspi.org, health.kdca.go.kr, news.seoul.go.kr 원문은 작업 환경 네트워크에서 막혀 있었음
-- 4단계: 첫 실행 안내, 사용법, 안드로이드 빌드, 플레이스토어 문안, 공유 카드
+- 개인정보처리방침의 문의 방법(스토어 등록 때 정함), 안드로이드 빌드, 플레이스토어 문안과 이미지
