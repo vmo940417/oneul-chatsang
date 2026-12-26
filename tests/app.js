@@ -14,13 +14,14 @@ let bad=0,n=0;const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
  await p.fill('#q','<img src=x>');ok('이스케이프',!(await p.$('#sg img')));await p.fill('#q','녹차');await p.press('#q','Enter');ok('결과',(await T()).includes('맛있게 마시는 법'));await shot('2-drink');
  await p.click('#tmb');await p.clock.runFor(10000);ok('타이머 1:20',/1:(19|20)/.test(await p.innerText('#tm')));await p.clock.runFor(81000);ok('타이머 끝',(await p.innerText('#toast')).includes('다 됐어요'));
  await p.click('[data-shelf]');await p.click('[data-back]');ok('뒤로 → 홈',(await T()).includes('최근 본 음료'));
- await p.click('#t-sit');await p.click('[data-tg=sit][data-v=sleep]');await p.click('[data-tg=food][data-v=cake]');const s=await p.innerText('.rec');ok('잠들기 전 추천 '+s,/캐모마일|루이보스|디카페인/.test(s));ok('피할 것',(await T()).includes('지금은 피하면 좋아요'));await shot('3-sit');
- await p.click('.rec');await p.goBack();ok('뒤로 → 상황 유지',(await p.getAttribute('[data-v=sleep]','aria-pressed'))==='true');await p.click('[data-clear]');
+ await p.click('#t-sit');await p.click('[data-tg=sit][data-v=sleep]');await p.click('[data-tg=food][data-v=cake]');const s=await p.innerText('.rec');ok('잠들기 전 추천 '+s,!/커피|홍차|녹차/.test(s));ok('피할 것',(await T()).includes('지금은 피하면 좋아요'));await shot('3-sit');
+ for(const k of await p.$$eval('[data-tg=sit]',L=>L.map(x=>x.dataset.v))){await p.click('[data-clear]');await p.click(`[data-tg=sit][data-v=${k}]`);const w=await p.$$eval('.rec,.rec+.grid .row',(L,k)=>L.map(x=>x.dataset.go.split('/')[2]).filter(i=>!(CHA.D.find(d=>d.id===i).sit[k]>0)),k);ok(k+' 관계없는 추천 '+w,!w.length)}
+ await p.click('[data-clear]');await p.click('[data-tg=sit][data-v=sleep]');await p.click('.rec');await p.goBack();ok('뒤로 → 상황 유지',(await p.getAttribute('[data-v=sleep]','aria-pressed'))==='true');await p.click('[data-clear]');
  await p.click('#t-shelf');await p.waitForSelector('#t-shelf[aria-selected=true]');ok('찻장',(await T()).includes('1가지 있어요'));await shot('4-shelf');
  await p.goto(U+'#/prof');await p.click('[data-tg="p.al"][data-v=milk]');await p.click('[data-tg="p.like"][data-v=sour]');await p.click('[data-tg="p.hate"][data-v=sour]');ok('좋아함과 싫어함은 하나만',(await p.getAttribute('[data-tg="p.like"][data-v=sour]','aria-pressed'))==='false');await shot('5-prof');
  await p.goto(U+'#/d/latte');const l=await T();ok('우유 위험',l.includes('위험')&&l.includes('드시지 마세요')&&!l.includes('맛있게 마시는 법'));await shot('6-danger');
  await p.reload();ok('저장 유지',(await T()).includes('드시지 마세요'));
- for(const h of ['cat','set','about'])await p.goto(U+'#/'+h);ok('출처',(await T()).includes('NCCIH'));
+ ok('150종 화면에 실림',await p.evaluate(()=>CHA.D.length>=150));for(const h of ['cat','set','about'])await p.goto(U+'#/'+h);ok('출처',(await T()).includes('NCCIH'));
  const ids=await p.evaluate(()=>CHA.D.map(d=>d.id));let over=[],undef=[];
  for(const w of [320,390])for(const h of ['','sit','shelf','cat','prof','set','about',...(w===320?ids.map(i=>'d/'+i):[])]){await p.setViewportSize({width:w,height:800});await p.evaluate(h=>location.hash='#/'+h,h);await p.waitForFunction(h=>location.hash==='#/'+h,h);await p.evaluate(()=>new Promise(r=>setTimeout(r,0))).catch(()=>{});if(await p.evaluate(()=>[...document.querySelectorAll('#view *')].some(e=>!e.closest('.hs')&&e.getBoundingClientRect().right>innerWidth+1)))over.push(w+h);if(/undefined|NaN|null/.test(await T()))undef.push(h)}
  ok('가로 넘침 '+over,!over.length);ok('빈 값 '+undef,!undef.length);

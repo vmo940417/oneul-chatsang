@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js */
 (()=>{
-const APP_VERSION='v1',KEY='oneulchatsang.v1';
+const APP_VERSION='v2',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -41,22 +41,22 @@ function sugg(){if(!q)return '';const L=R.search(q,D).slice(0,8);
 function home(){
   const pick=['nokcha','americano','yuja','chamomile','hongcha','sparkling','bori','latte'].map(by),rc=st.recent.map(by),r=best({sit:[],food:[]})[0];
   return top('차 먼저')+`<div class="h1r"><h1>오늘 뭐 마셔요?</h1>${bubble()}</div><p class="sub">지금 어울리는 한 잔과 맛있게 마시는 법을 알려드려요</p>
-  <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="음료 이름·초성 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q)}"><div id="sg">${sugg()}</div></div>
+  <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="${D.length}가지 음료 이름·초성 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q)}"><div id="sg">${sugg()}</div></div>
   <div class="acts">${SR?'<button class="sbtn" id="voice">음성 검색</button>':''}<button class="sbtn" data-go="#/cat">분류별 보기</button><button class="sbtn" data-go="#/sit">상황별 보기</button></div>${hrow()}
   <section class="sec"><div class="sh"><h2>${rc.length?'최근 본 음료':'이런 음료는 어때요?'}</h2></div><div class="chips">${(rc.length?rc:pick).map(d=>`<button class="chip" data-go="#/d/${d.id}"><span class="e" aria-hidden="true">${d.e}</span>${d.n}</button>`).join('')}</div></section>
   <section class="sec"><div class="sh"><h2>오늘의 추천</h2><small>${tlab()} 기준</small></div>${recCard(r,'🍵 오늘의 한 잔')}</section>`}
 function sitView(){
-  const any=now.sit.length+now.food.length,all=R.rank(D,ctx(),seed()),L=all.filter(r=>r.score!==null),bad=all.filter(r=>r.score===null||r.cap<60).slice(-4).reverse();
+  const any=now.sit.length+now.food.length,all=R.rank(D,ctx(),seed()),L=all.filter(r=>r.score!==null),bad=all.filter(r=>r.score===null||r.cap<60).sort((a,b)=>(a.score!==null)-(b.score!==null)||b.parts.sit-a.parts.sit).slice(0,4),six=R.mix(L.filter(r=>r.score>=60&&(!any||now.sit.some(k=>r.d.sit[k]>0)||now.food.some(k=>r.d.food[k]>0))),6,3);
   return top('내 상황 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble()}</div><p class="sub">여러 개 고를 수 있어요. 고르는 대로 추천이 바뀌어요.</p>
   <section class="sec"><div class="sh"><h2>상황</h2>${any?'<button class="lk" data-clear="1" style="margin-left:auto">모두 풀기</button>':''}</div>${chips(SIT,now.sit,'sit')}</section>
   <section class="sec"><div class="sh"><h2>함께 먹는 것</h2></div>${chips(FOOD,now.food,'food')}</section>
-  <section class="sec"><div class="sh"><h2>${any?'이 한 잔 어때요?':'지금 시간에 어울리는 한 잔'}</h2></div>${recCard(L[0],'1위')}<div class="grid" style="margin-top:10px">${L.slice(1,6).map(r=>row(r,r.warn[0]||r.why[0][1])).join('')}</div></section>
+  <section class="sec"><div class="sh"><h2>${any?'이 한 잔 어때요?':'지금 시간에 어울리는 한 잔'}</h2></div>${recCard(six[0]||L[0],'1위')}<div class="grid" style="margin-top:10px">${six.slice(1).map(r=>row(r,r.warn[0]||r.why[0][1])).join('')}</div></section>
   ${bad.length?`<section class="sec"><div class="sh"><h2>지금은 피하면 좋아요</h2></div><div class="grid">${bad.map(r=>row(r)).join('')}</div></section>`:''}${hrow()}`}
 function shelfView(){
   const mine=R.rank(st.shelf.map(by),ctx(),seed()),any=now.sit.length+now.food.length;
   return top('내 찻장')+`<div class="h1r"><h1>${mine.length?`${mine.length}가지 있어요`:'찻장이 비어 있어요'}</h1>${mine.length?bubble():''}</div><p class="sub">${mine.length?`${any?'고른 상황과 시간':'지금 시간'}에 맞는 순서로 보여 드려요.`:'집에 있는 차와 커피를 골라 두면 그중에서 추천해 드려요.'}</p>
   ${mine.length?`<section class="sec"><div class="grid">${mine.map(r=>row(r)).join('')}</div></section>`:''}
-  <section class="sec"><div class="sh"><h2>찻장에 넣기</h2><small>누르면 넣고, 다시 누르면 빼요</small></div>${CATS.map(([c])=>`<h3 style="margin:14px 0 8px">${c}</h3>${chips(D.filter(d=>d.cat===c).map(d=>[d.id,d.e,d.n]),st.shelf,'shelf')}`).join('')}</section>`}
+  <section class="sec"><div class="sh"><h2>찻장에 넣기</h2><small>누르면 넣고, 다시 누르면 빼요</small></div><div class="chips hs" style="margin-bottom:12px">${CATS.map(([n,e])=>`<button class="chip" data-cat="${n}" aria-pressed="${(cat||CATS[0][0])===n}"><span class="e" aria-hidden="true">${e}</span>${n}</button>`).join('')}</div>${chips(D.filter(d=>d.cat===(cat||CATS[0][0])).map(d=>[d.id,d.e,d.n]),st.shelf,'shelf')}</section>`}
 function catView(){const c=cat||CATS[0][0];return bar('분류별 보기')+`<div class="chips hs">${CATS.map(([n,e])=>`<button class="chip" data-cat="${n}" aria-pressed="${c===n}"><span class="e" aria-hidden="true">${e}</span>${n}</button>`).join('')}</div><div class="grid" style="margin-top:12px">${R.rank(D.filter(d=>d.cat===c),ctx(),seed()).map(r=>row(r)).join('')}</div>`}
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const dur=s=>s>=3600?`${s/3600}시간`:s>=60?`${Math.floor(s/60)}분${s%60?` ${s%60}초`:''}`:`${s}초`;
@@ -69,7 +69,7 @@ function drink(d){
   <div class="wy"><h2>${r.score===null?'왜 위험해요?':'왜 이 점수예요?'}</h2>${r.score===null?'':`<span class="${R.band(r.score)[1]}"><b>${R.band(r.score)[0]}</b></span>`}</div>
   <ul class="ok">${r.score===null?'':r.why.map(w=>`<li><b>✓</b><span><strong>${w[0]}</strong> · ${w[1]}</span></li>`).join('')}${(r.score===null?r.danger:[]).concat(r.warn).map(w=>`<li class="no"><b>!</b><span>${esc(w)}</span></li>`).join('')}</ul>
   <div class="btns"><button class="btn g" data-shelf="${d.id}" aria-pressed="${on}">${on?'찻장에서 빼기':'찻장에 넣기'}</button><button class="btn" data-share="${d.id}">공유하기</button></div></section>
-  ${r.score===null?'':`<section class="brew"><h2>맛있게 마시는 법</h2><div class="spec"><div class="a"><small>양</small><b>${b.amt}</b></div><div><small>온도</small><b>${b.t}℃</b></div><div><small>${b.t===4||b.t===3?'준비':'시간'}</small><b>${b.s?dur(b.s):'바로'}</b></div></div><ol>${b.how.map(x=>`<li>${x}</li>`).join('')}</ol>
+  ${r.score===null?'':`<section class="brew"><h2>맛있게 마시는 법</h2><div class="spec"><div class="a"><small>양</small><b>${b.amt}</b></div><div><small>온도</small><b>${b.t===null?'차게':b.t+'℃'}</b></div><div><small>시간</small><b>${b.s?dur(b.s):'바로'}</b></div></div><ol>${b.how.map(x=>`<li>${x}</li>`).join('')}</ol>
   ${b.s&&b.s<=3600?`<div class="tmr"><output id="tm" aria-live="off">${mmss(b.s)}</output><button class="btn" id="tmb" data-s="${b.s}">타이머 시작</button></div>`:''}<p><b>🧊 차갑게</b> ${b.ice}</p><p><b>💡 비법</b> ${d.tip}</p></section>`}
   <section class="sec panel"><h2>맛</h2><div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><i style="--v:${d.taste[i]*20}%"></i><small>${['없음','약함','약함','보통','강함','강함'][d.taste[i]]}</small></div>`).join('')}</div></section>
   ${fd.length?`<section class="sec"><div class="sh"><h2>함께하면 좋은 것</h2></div><div class="chips">${fd.map(([k,e,l])=>`<span class="chip"><span class="e" aria-hidden="true">${e}</span>${l}</span>`).join('')}</div></section>`:''}
@@ -103,7 +103,7 @@ function timer(b){const s=+b.dataset.s,o=$('#tm');if(ti){stopTimer();o.textConte
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   end=Date.now()+s*1000;b.textContent='멈추기';ti=setInterval(()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));o.textContent=mmss(l);if(!l){stopTimer();b.textContent='다시 시작';toast('다 됐어요. 맛있게 드세요!');if(navigator.vibrate)navigator.vibrate([200,100,200]);beep()}},200)}
 function beep(){if(!ac)return;[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3)})}
-async function share(d){const url=location.href.split('#')[0]+'#/d/'+d.id,text=`${d.e} ${d.n} — ${d.line}\n양: ${d.brew.amt}\n온도: ${d.brew.t}℃${d.brew.s?` · 시간: ${dur(d.brew.s)}`:''}\n비법: ${d.tip}`;   // 건강 정보와 점수는 넣지 않는다
+async function share(d){const url=location.href.split('#')[0]+'#/d/'+d.id,text=`${d.e} ${d.n} — ${d.line}\n양: ${d.brew.amt}\n온도: ${d.brew.t===null?'차게':d.brew.t+'℃'}${d.brew.s?` · 시간: ${dur(d.brew.s)}`:''}\n비법: ${d.tip}`;   // 건강 정보와 점수는 넣지 않는다
   try{if(navigator.share)return await navigator.share({title:'오늘찻상 · '+d.n,text,url});await navigator.clipboard.writeText(text+'\n'+url);toast('내용을 복사했어요')}catch(e){if(e.name!=='AbortError')toast('공유하지 못했어요')}}
 function voice(b){const r=new SR();r.lang='ko-KR';r.onresult=e=>{const v=e.results[0][0].transcript.trim().replace(/[.。]$/,''),L=R.search(v,D);if(L[0]&&!R.ALCOHOL.test(v))go('#/d/'+L[0].id);else{q=v;render()}};r.onerror=()=>toast('듣지 못했어요. 다시 눌러 말씀해 주세요.');r.onend=()=>b.removeAttribute('aria-pressed');b.setAttribute('aria-pressed','true');r.start()}
 const tog=(a,v)=>a.includes(v)?a.splice(a.indexOf(v),1):a.push(v);

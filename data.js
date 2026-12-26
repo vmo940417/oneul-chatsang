@@ -13,6 +13,10 @@ const SRC={
  efsa:['유럽식품안전청(EFSA) 2014, 카페인과 각성','https://www.efsa.europa.eu/en/efsajournal/pub/3574'],
  sleep:['Drake 외 2013, 취침 전 카페인과 수면','https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807'],
  cham:['미국 국립보완통합보건센터(NCCIH), 캐모마일','https://www.nccih.nih.gov/health/chamomile'],
+ seoul:['서울시·식품의약품안전처(2021), 아메리카노 250ml 기준','https://news.seoul.go.kr/economy/archives/572949'],
+ kdca:['질병관리청, 카페인 섭취 안내','https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6615'],
+ lic:['미국 국립보완통합보건센터(NCCIH), 감초','https://www.nccih.nih.gov/health/licorice-root'],
+ ginseng:['미국 국립보완통합보건센터(NCCIH), 허브와 약의 상호작용','https://www.nccih.nih.gov/health/providers/digest/herb-drug-interactions-science'],
  ginger:['미국 국립보완통합보건센터(NCCIH), 생강','https://www.nccih.nih.gov/health/ginger'],
  hib:['히비스커스와 혈압 메타분석 (2022)','https://www.pubmed.gov/34927694/'],
  cough:['영국 NHS, 기침','https://www.nhs.uk/conditions/cough/'],
@@ -20,6 +24,7 @@ const SRC={
 };
 const WAKE=['카페인이 들어 있어요. 연구에서 각성에 도움이 된 양은 한 번에 75mg 이상이에요.','r','efsa'];
 const WAKE_LOW=['카페인이 들어 있지만, 연구에서 각성 효과가 확인된 75mg보다는 적어요.','r','efsa'];
+const LIC=['감초는 고혈압이나 심장·콩팥 질환이 있으면 적은 양으로도 문제가 생긴 사례가 있어요.','r','lic'];
 const D=[
 {id:'nokcha',n:'녹차',e:'🍵',cat:'차',q:'그린티,세작,우전,작설차',caf:29,cs:'mayo',ml:237,su:0,season:'both',taste:[1,2,3,1,4,2],
  line:'풋풋하고 깔끔한 감칠맛',sit:{wake:1,focus:3,relax:2,guest:3,rain:1,full:1,sleep:-2},food:{cake:1,tteok:3,oily:3,meal:2},
@@ -33,11 +38,11 @@ const D=[
  line:'은은한 꽃향과 맑은 단맛',sit:{relax:3,guest:3,focus:1,rain:1,sleep:-2},food:{tteok:2,cake:1},
  brew:{amt:'잎 3g · 물 200ml',t:85,s:180,how:['85℃쯤 되는 물을 준비해요.','잎에 천천히 붓고 3분 우려요.','여러 번 우려도 맛이 남아요. 두 번째부터 30초씩 늘려요.'],ice:'찬물에 6시간 냉침하면 단맛이 또렷해요.'},
  tip:'맛이 여려서 향이 강한 음식보다 담백한 다식과 잘 맞아요.',facts:[WAKE_LOW],alt:'chamomile'},
-{id:'oolong',n:'우롱차',e:'🫖',cat:'차',q:'오룡차,철관음,동방미인,청차',caf:38,cs:'est',ml:237,su:0,season:'both',taste:[2,2,2,1,5,3],
+{id:'oolong',n:'우롱차',e:'🫖',cat:'차',q:'오룡차,청차',caf:38,cs:'est',ml:237,su:0,season:'both',taste:[2,2,2,1,5,3],
  line:'꽃향과 구수함 사이, 긴 여운',sit:{focus:2,relax:2,guest:3,full:1,wake:1,rain:2,sleep:-2},food:{oily:3,cake:2,tteok:2,meal:3},
  brew:{amt:'잎 4g · 물 200ml',t:92,s:120,how:['잔과 주전자를 뜨거운 물로 데워요.','92℃쯤 되는 물을 붓고 2분 우려요.','잎이 펴지는 두 번째 잔이 향이 가장 좋아요.'],ice:'진하게 우려 얼음에 붓거나 찬물에 5시간 냉침해요.'},
  tip:'기름진 음식을 먹은 뒤 입안을 깔끔하게 해 줘요.',facts:[WAKE_LOW],alt:'bori'},
-{id:'hongcha',n:'홍차',e:'🫖',cat:'차',q:'블랙티,다즐링,아쌈,실론,잉글리시 브렉퍼스트',caf:48,cs:'mayo',ml:237,su:0,season:'both',taste:[1,3,3,1,4,4],
+{id:'hongcha',n:'홍차',e:'🫖',cat:'차',q:'블랙티,잉글리시 브렉퍼스트',caf:48,cs:'mayo',ml:237,su:0,season:'both',taste:[1,3,3,1,4,4],
  line:'또렷한 향과 기분 좋은 떫은맛',sit:{wake:2,focus:2,guest:3,rain:3,relax:1,cold:2,sleep:-2},food:{cake:3,bread:3,choc:2,oily:2},
  brew:{amt:'잎 3g 또는 티백 1개 · 물 300ml',t:97,s:180,how:['주전자를 미리 데워요.','막 끓은 물을 힘 있게 부어요.','뚜껑을 덮고 3분, 티백이면 2분 우려요.'],ice:'잎을 두 배로 넣어 우린 뒤 얼음 가득한 잔에 한 번에 부어요.'},
  tip:'우유를 넣을 거라면 아쌈처럼 진한 잎을 1분 더 우려요.',facts:[WAKE_LOW],alt:'rooibos'},
@@ -49,7 +54,7 @@ const D=[
  line:'흙내음과 묵직한 부드러움',sit:{full:1,relax:2,guest:2,cold:3,rain:3,sleep:-2},food:{oily:3,meal:3,tteok:1},
  brew:{amt:'잎 5g · 물 200ml',t:100,s:30,how:['팔팔 끓는 물을 붓고 바로 따라 버려 잎을 깨워요.','다시 끓는 물을 붓고 30초 우려요.','10초씩 늘려 가며 여러 번 우려요.'],ice:'따뜻하게 마실 때 맛이 가장 좋아요.'},
  tip:'첫 물은 마시지 말고 잔을 데우는 데 쓰세요.',facts:[WAKE_LOW],alt:'bori'},
-{id:'milktea',n:'밀크티',e:'🧋',cat:'차',q:'로얄밀크티,버블티',caf:48,cs:'est',ml:300,su:2,milk:1,season:'both',taste:[4,1,2,0,4,5],
+{id:'milktea',n:'밀크티',e:'🧋',cat:'차',q:'로얄밀크티',caf:48,cs:'est',ml:300,su:2,milk:1,season:'both',taste:[4,1,2,0,4,5],
  line:'홍차 향을 감싼 달콤한 우유',sit:{relax:2,cold:3,rain:3,wake:1,sleep:-2,full:-1},food:{bread:3,spicy:2,cake:1},
  brew:{amt:'홍차 잎 6g · 물 150ml · 우유 150ml',t:90,s:240,how:['물을 끓여 불을 끄고 잎을 넣어 4분 우려요.','우유를 붓고 가장자리가 끓기 직전까지 데워요.','걸러서 설탕이나 꿀로 맛을 맞춰요.'],ice:'진하게 우린 홍차를 찬 우유에 섞어 하룻밤 두면 부드러워요.'},
  tip:'우유는 끓이지 마세요. 막이 생기고 비린 맛이 나요.',facts:[],alt:'rooibos'},
@@ -76,7 +81,7 @@ const D=[
 {id:'ssanghwa',n:'쌍화차',e:'🍲',cat:'전통차',q:'쌍화탕',caf:0,ml:150,su:2,season:'cold',taste:[3,4,1,0,5,5],al:['견과류'],lic:1,herb:1,
  line:'한약재의 진한 향과 고소한 고명',sit:{cold:3,rain:2,relax:1},food:{tteok:3},
  brew:{amt:'쌍화차 1봉 · 물 150ml',t:95,s:60,how:['뜨거운 물에 풀거나 액상은 중탕으로 데워요.','대추채, 잣, 호두를 올려요.','고명과 함께 천천히 마셔요.'],ice:'따뜻하게 마실 때 맛이 가장 좋아요.'},
- tip:'감초 등 한약재가 들어 있어요. 약을 드신다면 약사에게 먼저 물어보세요.',facts:[['지치고 추울 때 마셔 온 차예요.','t']],alt:'daechu'},
+ tip:'감초 등 한약재가 들어 있어요. 약을 드신다면 약사에게 먼저 물어보세요.',facts:[['지치고 추울 때 마셔 온 차예요.','t'],LIC],alt:'daechu'},
 {id:'omija',n:'오미자차',e:'🍒',cat:'전통차',q:'오미자청',caf:0,ml:200,su:2,season:'both',taste:[3,1,2,5,4,2],
  line:'다섯 가지 맛, 선명한 새콤함',sit:{hot:3,gym:2,relax:1,guest:2,throat:1},food:{tteok:3,cake:1},
  brew:{amt:'말린 오미자 10g · 찬물 500ml',t:20,s:28800,how:['오미자를 가볍게 헹궈요.','찬물에 8시간 담가요. 끓이면 떫고 써져요.','걸러서 꿀로 맛을 맞춰요.'],ice:'원래 찬물에 우리는 차예요. 얼음과 배 조각을 띄워요.'},
@@ -85,7 +90,7 @@ const D=[
  line:'밥알이 동동, 시원한 엿기름 단맛',sit:{hot:3,guest:2,full:1,relax:1},food:{tteok:3,oily:1,spicy:2,meal:1},
  brew:{amt:'식혜 200ml',t:4,s:0,how:['냉장고에서 아주 차게 식혀요.','마시기 전에 흔들어 밥알을 고루 섞어요.','잣이나 대추채를 올려요.'],ice:'살얼음이 낄 만큼 차게 마셔요.'},
  tip:'당이 많아요. 식후 작은 잔으로 즐겨 보세요.',facts:[['잔치 음식 뒤에 후식으로 마셔 온 음료예요.','t']],alt:'bori'},
-{id:'sujeong',n:'수정과',e:'🍯',cat:'전통차',q:'계피차',caf:0,ml:200,su:3,season:'both',taste:[5,1,1,0,5,3],
+{id:'sujeong',n:'수정과',e:'🍯',cat:'전통차',q:'계피음료',caf:0,ml:200,su:3,season:'both',taste:[5,1,1,0,5,3],
  line:'계피와 생강의 알싸한 단맛',sit:{guest:3,cold:1,full:1,relax:1,rain:1},food:{tteok:3,oily:2,cake:1},
  brew:{amt:'계피 20g · 생강 20g · 물 1L · 설탕',t:100,s:1800,how:['계피와 생강을 따로 30분씩 끓여요.','걸러서 섞고 설탕으로 맛을 맞춰요.','차게 식혀 곶감을 넣어요.'],ice:'하룻밤 차게 두면 맛이 어우러져요.'},
  tip:'계피와 생강을 따로 끓여야 두 향이 모두 살아나요.',facts:[['잔치 음식 뒤에 후식으로 마셔 온 음료예요.','t']],alt:'ginger'},
@@ -105,7 +110,7 @@ const D=[
  line:'루비빛, 크랜베리 같은 새콤함',sit:{hot:3,gym:2,relax:1,guest:2},food:{cake:3,choc:2,oily:2,tteok:1},
  brew:{amt:'꽃받침 2g 또는 티백 1개 · 물 240ml',t:95,s:300,how:['95℃쯤 되는 물을 부어요.','5분 우려요.','꿀이나 과일로 신맛을 다듬어요.'],ice:'진하게 우려 탄산수와 얼음에 섞어요.'},
  tip:'많이 시면 우리는 시간을 3분으로 줄여 보세요.',facts:[['혈압이 조금 내려갔다는 연구들이 있어요. 약을 대신할 수는 없어요.','r','hib']],alt:'omija'},
-{id:'americano',n:'아메리카노',e:'☕',cat:'커피',q:'커피,블랙커피,아아',caf:126,cs:'est',ml:355,su:0,season:'both',taste:[0,4,1,2,4,3],
+{id:'americano',n:'아메리카노',e:'☕',cat:'커피',q:'커피,블랙커피,아아',caf:132,cs:'seoul',ml:250,su:0,season:'both',taste:[0,4,1,2,4,3],
  line:'깔끔하고 쌉쌀한 한 잔',sit:{wake:3,focus:3,guest:2,rain:2,hot:1,sleep:-2,hang:-2,full:-1},food:{cake:3,choc:3,bread:3,oily:2},
  brew:{amt:'에스프레소 2샷 · 물 240ml',t:85,s:0,how:['잔에 뜨거운 물을 먼저 담아요.','그 위에 에스프레소를 부으면 크레마가 남아요.','한 모금 마셔 보고 물로 농도를 맞춰요.'],ice:'얼음을 가득 담고 찬물을 부은 뒤 샷을 올려요.'},
  tip:'2샷 기준이에요. 카페인이 부담되면 1샷이나 디카페인으로 바꿔 보세요.',facts:[WAKE],alt:'decaf'},
@@ -117,11 +122,11 @@ const D=[
  line:'원두마다 다른 향을 천천히',sit:{wake:3,focus:3,relax:1,guest:3,rain:3,sleep:-2,hang:-2,full:-1},food:{cake:3,bread:3,choc:3},
  brew:{amt:'원두 15g · 물 240ml',t:92,s:180,how:['굵은 소금 크기로 갈아요.','물 30ml를 부어 30초 뜸을 들여요.','나머지 물을 두세 번 나눠 부어 3분 안에 끝내요.'],ice:'원두를 20g으로 늘리고 얼음 위에 바로 내려요.'},
  tip:'원두 1에 물 16이 기본이에요. 진하게는 15, 연하게는 17로 조절해요.',facts:[WAKE],alt:'decaf'},
-{id:'latte',n:'카페라떼',e:'🥛',cat:'커피',q:'라떼,카푸치노,플랫화이트',caf:126,cs:'est',ml:355,su:1,milk:1,season:'both',taste:[2,2,0,1,3,5],
+{id:'latte',n:'카페라떼',e:'🥛',cat:'커피',q:'라떼',caf:126,cs:'est',ml:355,su:1,milk:1,season:'both',taste:[2,2,0,1,3,5],
  line:'고소한 우유와 커피의 포근함',sit:{wake:3,relax:1,cold:2,rain:2,focus:2,sleep:-2,hang:-2,full:-1},food:{bread:3,cake:2,choc:2},
  brew:{amt:'에스프레소 2샷 · 우유 240ml',t:62,s:0,how:['우유를 60~65℃로 데워요. 단맛이 가장 잘 느껴져요.','고운 거품을 내요.','샷 위에 천천히 부어요.'],ice:'얼음과 찬 우유를 담고 샷을 마지막에 부어요.'},
  tip:'우유를 70℃ 넘게 데우면 단맛이 줄고 익은 냄새가 나요.',facts:[WAKE],alt:'decaf'},
-{id:'mix',n:'믹스커피',e:'☕',cat:'커피',q:'커피믹스,인스턴트커피,다방커피',caf:53,cs:'mfds',ml:100,su:2,milk:1,season:'both',taste:[4,2,0,0,3,4],
+{id:'mix',n:'믹스커피',e:'☕',cat:'커피',q:'커피믹스,다방커피',caf:53,cs:'mfds',ml:100,su:2,milk:1,season:'both',taste:[4,2,0,0,3,4],
  line:'달고 진한 추억의 한 잔',sit:{wake:3,focus:1,cold:2,rain:2,sleep:-2,hang:-2,full:-1},food:{tteok:2,bread:2},
  brew:{amt:'1봉 · 물 100ml',t:90,s:0,how:['물을 90℃쯤으로 준비해요.','커피를 먼저 넣고 물을 100ml만 부어요.','골고루 저어요. 물이 많으면 싱거워져요.'],ice:'뜨거운 물 50ml에 2봉을 녹이고 얼음을 가득 넣어요.'},
  tip:'종이컵 절반을 조금 넘는 양이 딱 맞아요.',facts:[WAKE_LOW],alt:'decaf'},
@@ -133,7 +138,7 @@ const D=[
  line:'단맛 없이 톡 쏘는 시원함',sit:{hot:3,gym:1,focus:1,full:0,guest:1,throat:-1},food:{oily:3,meal:3,cake:1,choc:1,spicy:0},
  brew:{amt:'탄산수 300ml',t:4,s:0,how:['병과 잔을 함께 차게 식혀요.','잔을 기울여 벽을 따라 부어요.','레몬이나 라임 한 조각을 넣어요.'],ice:'큰 얼음을 쓰면 탄산이 오래가요.'},
  tip:'차가울수록 탄산이 잘 녹아 더 톡 쏴요.',facts:[],alt:'bori'},
-{id:'cola',n:'콜라',e:'🥤',cat:'탄산',q:'코카콜라,펩시',caf:49,cs:'est',ml:355,su:3,season:'hot',carb:1,taste:[5,1,0,2,3,3],
+{id:'cola',n:'콜라',e:'🥤',cat:'탄산',q:'코카콜라,펩시',caf:46,cs:'est',ml:355,su:3,season:'hot',carb:1,taste:[5,1,0,2,3,3],
  line:'짜릿한 단맛과 캐러멜 향',sit:{hot:2,wake:1,gym:-1,sleep:-2,throat:-2,full:-1,hang:-1},food:{oily:3,meal:1,spicy:1},
  brew:{amt:'콜라 1캔 (355ml)',t:3,s:0,how:['3℃쯤으로 아주 차게 식혀요.','얼음을 가득 채워요.','레몬 한 조각을 넣고 천천히 따라요.'],ice:'얼음이 적으면 빨리 녹아 싱거워져요. 가득 채우세요.'},
  tip:'한 캔이면 하루 당류가 꽤 차요. 제로나 작은 캔도 있어요.',facts:[],alt:'sparkling'},
@@ -145,7 +150,7 @@ const D=[
  line:'달콤 쌉쌀한 붉은 과즙',sit:{hot:3,guest:2,relax:1,throat:-1},food:{oily:2,cake:2,choc:1},
  brew:{amt:'자몽청 3큰술 · 탄산수 200ml',t:4,s:0,how:['잔에 자몽청을 담아요.','얼음을 가득 넣어요.','탄산수를 천천히 부어 층을 만들어요.'],ice:'자몽 속껍질을 벗기면 쓴맛이 줄어요.'},
  tip:'자몽은 여러 약과 부딪혀요. 약을 드신다면 꼭 확인하세요.',facts:[],alt:'lemonade'},
-{id:'cocoa',n:'코코아',e:'🍫',cat:'그 밖에',q:'핫초코,핫초콜릿',caf:6,cs:'est',ml:240,su:3,milk:1,season:'cold',taste:[5,2,0,0,4,5],
+{id:'cocoa',n:'코코아',e:'🍫',cat:'우유·주스',q:'핫초코,핫초콜릿',caf:6,cs:'est',ml:240,su:3,milk:1,season:'cold',taste:[5,2,0,0,4,5],
  line:'마음까지 녹이는 달콤함',sit:{cold:3,relax:3,rain:3,sleep:0,full:-1},food:{bread:3,cake:0,tteok:1},
  brew:{amt:'코코아 가루 2큰술 · 우유 240ml',t:75,s:0,how:['가루에 우유 두 숟가락을 넣고 먼저 개요.','약한 불에서 남은 우유를 조금씩 부으며 저어요.','소금을 아주 조금 넣으면 단맛이 또렷해져요.'],ice:'진하게 갠 뒤 찬 우유와 얼음에 섞어요.'},
  tip:'무가당 코코아를 쓰면 단맛을 직접 맞출 수 있어요.',facts:[],alt:'daechu'}
@@ -154,7 +159,7 @@ const SIT=[['wake','☀️','잠 깨기'],['focus','💡','집중'],['relax','�
 const FOOD=[['cake','🍰','케이크'],['bread','🥐','빵·쿠키'],['choc','🍫','초콜릿'],['tteok','🍡','떡·한과'],['oily','🍗','기름진 음식'],['spicy','🌶️','매운 음식'],['meal','🍚','식사']];
 const TIME=[['am','아침'],['noon','낮'],['pm','오후'],['eve','저녁'],['night','밤']];
 const TASTE=['단맛','쓴맛','떫은맛','신맛','향','바디'];
-const CATS=[['차','🍵'],['전통차','🍯'],['허브차','🌿'],['커피','☕'],['탄산','🫧'],['그 밖에','🍫']];
-const API={SRC,D,SIT,FOOD,TIME,TASTE,CATS};
+const CATS=[['차','🍵'],['전통차','🍯'],['허브차','🌿'],['커피','☕'],['탄산','🫧'],['우유·주스','🥛']];
+const API={WAKE,WAKE_LOW,LIC,SRC,D,SIT,FOOD,TIME,TASTE,CATS};
 if(typeof module!=='undefined')module.exports=API;else root.CHA=API;
 })(typeof window!=='undefined'?window:globalThis);

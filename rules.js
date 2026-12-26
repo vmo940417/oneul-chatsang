@@ -3,9 +3,10 @@
  */
 (root=>{
 const W={sit:40,taste:30,food:15,time:15};
-const AL=[['milk','우유'],['barley','보리'],['nuts','견과류'],['aster','국화과 (쑥·돼지풀 등)']];
+const AL=[['milk','우유'],['barley','보리'],['nuts','견과류'],['aster','국화과 (쑥·돼지풀 등)'],['memil','메밀'],['soy','대두 (콩)'],['peanut','땅콩'],['peach','복숭아'],['tomato','토마토'],['oat','귀리']];
+const ALN={barley:'보리',nuts:'견과류',aster:'국화과',memil:'메밀',soy:'대두',peanut:'땅콩',peach:'복숭아',tomato:'토마토',oat:'귀리'};
 const MED=[['gf','자몽을 피하라고 들은 약'],['warf','와파린'],['iron','철분제'],['levo','갑상선호르몬제'],['theo','테오필린'],['lith','리튬'],['abx','항생제'],['bis','먹는 골다공증약'],['unk','그 밖의 약 · 이름 모름']];
-const ETC=[['preg','임신·수유 중'],['teen','어린이·청소년'],['sens','카페인에 예민해요'],['htn','고혈압'],['gerd','위식도역류'],['dm','당뇨']];
+const ETC=[['preg','임신·수유 중'],['teen','어린이·청소년'],['sens','카페인에 예민해요'],['htn','고혈압'],['gerd','위식도역류'],['dm','당뇨'],['ckd','콩팥병']];
 const LIKE=[['sweet','단맛',0],['bitter','쌉쌀한 맛',1],['astr','떫은맛',2],['sour','새콤한 맛',3],['aroma','진한 향',4],['body','묵직한 맛',5]];
 const norm=s=>String(s).toLowerCase().replace(/\s+/g,'');
 const frac=v=>v>=3?1:v===2?.86:v===1?.72:v===0?.5:v===-1?.25:.05;
@@ -19,20 +20,21 @@ function evaluate(d,ctx){
   const caf=d.caf||0;
   // 1. 위험: 점수를 내지 않는다
   if(d.milk&&has('al','milk'))danger.push('우유가 들어 있어요.');
-  if((d.al||[]).includes('보리')&&has('al','barley'))danger.push('보리가 들어 있어요.');
-  if((d.al||[]).includes('견과류')&&has('al','nuts'))danger.push('잣·호두 같은 견과류가 들어갈 수 있어요.');
-  if((d.al||[]).includes('국화과')&&has('al','aster'))danger.push('캐모마일은 국화과 식물이에요. 같은 과 알레르기가 있으면 반응할 수 있어요.');
+  for(const k in ALN)if((d.al||[]).includes(ALN[k])&&has('al',k))danger.push(k==='aster'?`${d.n}의 재료는 국화과 식물이에요. 같은 과 알레르기가 있으면 반응할 수 있어요.`:`${ALN[k]} 성분이 들어 있거나 들어갈 수 있어요.`);
   if(d.gf&&has('med','gf'))danger.push('자몽은 드시는 약의 농도를 크게 바꿀 수 있어요.');
   // 2. 약
   if(d.gf&&(has('med','warf')||has('med','unk')))W_('자몽은 여러 약과 부딪혀요. 약사에게 먼저 물어보세요.',40);
   if(d.gf&&has('med','levo'))W_('자몽은 갑상선호르몬제 흡수를 늦출 수 있어요. 약과 시간을 띄우세요.',65);
   if(d.cham&&has('med','warf'))W_('캐모마일과 와파린이 부딪혔다는 보고가 있어요. 드시기 전에 약사와 상의하세요.',40);
   if(d.id==='ssanghwa'&&p.med.length)W_('한약재가 여러 가지 들어 있어요. 약과 함께 드셔도 되는지 약사에게 물어보세요.',40);
-  if(d.herb&&!d.cham&&d.id!=='ssanghwa'&&(has('med','warf')||has('med','unk')))W_('허브차는 약과 부딪힐 수 있어요. 자주 드신다면 약사에게 확인하세요.',70);
+  if(d.herb&&!d.cham&&!d.gins&&d.id!=='ssanghwa'&&(has('med','warf')||has('med','unk')))W_('허브차는 약과 부딪힐 수 있어요. 자주 드신다면 약사에게 확인하세요.',70);
   if(d.id==='malcha'&&has('med','warf'))W_('말차는 잎을 통째로 마셔 비타민 K가 들어와요. 갑자기 양을 늘리지 마세요.',60);
+  if(d.gins&&has('med','warf'))W_('인삼·홍삼은 와파린 효과를 바꿀 수 있어요. 드시기 전에 의사·약사와 상의하세요.',40);
+  if(d.cran&&(has('med','warf')||has('med','unk')))W_('크랜베리는 와파린과 부딪힐 수 있어요. 약사에게 먼저 물어보세요.',40);
+  if(d.vk&&has('med','warf'))W_('비타민 K가 많은 잎채소예요. 와파린을 드신다면 갑자기 양을 늘리지 마세요.',40);
   const tannin=d.cat==='커피'||d.cat==='차';
   if(has('med','iron')&&(tannin||d.milk))W_('커피·차·우유는 철분 흡수를 줄여요. 철분제와 2시간 이상 띄우세요.',70);
-  if(has('med','levo')&&(tannin||d.milk))W_('커피·차·우유는 갑상선호르몬제 흡수를 줄일 수 있어요. 약을 드신 뒤 시간을 띄우세요.',70);
+  if(has('med','levo')&&(tannin||d.milk||(d.al||[]).includes('대두')))W_('커피·차·우유·콩은 갑상선호르몬제 흡수를 줄일 수 있어요. 약을 드신 뒤 시간을 띄우세요.',70);
   if(has('med','theo')&&caf>=20)W_('카페인이 테오필린의 부작용(두근거림·불면)을 키울 수 있어요.',45);
   if(has('med','lith')&&caf>=40)W_('카페인 양이 갑자기 바뀌면 리튬 농도가 흔들릴 수 있어요. 평소 마시던 만큼만 드세요.',65);
   if(has('med','abx')&&caf>=20)W_('일부 항생제는 카페인이 몸에 오래 남게 해요. 카페인을 줄이세요.',60);
@@ -44,6 +46,10 @@ function evaluate(d,ctx){
     else if(caf>=20)W_('카페인이 있어요. 임신부 권고량(하루 300mg 이하) 안에서 드세요.',70);
     if(d.herb)W_('임신·수유 중 안전성 자료가 충분하지 않아요. 의사와 상의하세요.',45);
     if(d.id==='ginger')W_('임신 중 생강을 많이 드시기 전에는 의사와 상의하세요.',65)}
+  if(has('etc','preg')&&d.prop)W_('율무는 임신 중에 피하는 재료로 알려져 있어요. 의사와 상의하세요.',45);
+  if((has('etc','preg')||has('etc','teen'))&&d.ferm)W_('발효 음료라 미량의 알코올이 있을 수 있어요. 다른 음료를 골라 보세요.',35);
+  if(has('etc','ckd')&&d.k)W_('칼륨이 많은 편이에요. 콩팥병이 있다면 드시기 전에 의사와 상의하세요.',35);
+  if(has('etc','ckd')&&(d.herb||d.lic))W_('콩팥병이 있다면 한약재·허브차는 드시기 전에 의사와 상의하세요.',45);
   if(has('etc','teen')&&caf>=20)W_('어린이·청소년은 체중 1kg당 하루 2.5mg 이하가 권고량이에요.',caf>=40?35:55);
   if(has('etc','sens')&&caf>=20)W_('카페인에 예민하시면 디카페인이나 무카페인을 골라 보세요.',caf>=40?40:60);
   if(has('etc','htn')&&d.lic)W_('감초가 들어 있어요. 혈압을 올릴 수 있으니 자주 드시지 마세요.',40);
@@ -63,7 +69,7 @@ function evaluate(d,ctx){
   let s=ctx.season==='mild'||d.season==='both'?.75:d.season===ctx.season?1:.4;
   if(ctx.time==='am'&&caf>=40)s+=.2;if((ctx.time==='eve'||late)&&caf<10)s+=.2;if(ctx.time==='pm'&&caf>=25&&caf<100)s+=.1;
   S.time=clamp(s,0,1);
-  let raw=0;for(const k in W)raw+=W[k]*S[k];
+  let raw=d.su>=3?-3:0;for(const k in W)raw+=W[k]*S[k];   // 당이 많은 음료는 동점일 때 뒤로
   const score=danger.length?null:Math.round(Math.min(raw,cap));
   // 6. 이유
   const D=root.CHA||(typeof require!=='undefined'?require('./data.js'):null),lab=(L,k)=>L.find(x=>x[0]===k)[2];
@@ -78,6 +84,8 @@ const band=s=>s===null?['위험','bad']:s>=85?['아주 잘 맞아요','great']:s
 /* 점수가 같으면 날짜(seed)에 따라 순서를 바꿔 매일 같은 음료만 나오지 않게 한다 */
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 function rank(list,ctx,seed=''){return list.map(d=>evaluate(d,ctx)).sort((a,b)=>(b.score??-1)-(a.score??-1)||hash(a.d.id+seed)-hash(b.d.id+seed))}
+/* 앞쪽 n개에 같은 분류가 max개를 넘지 않게 고른다 */
+function mix(rs,n,max=2){const c={},out=[];for(const r of rs){if((c[r.d.cat]||0)>=max)continue;c[r.d.cat]=(c[r.d.cat]||0)+1;out.push(r);if(out.length===n)break}return out}
 /* 검색: 이름, 별칭, 초성 */
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const cho=s=>[...s].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[Math.floor(n/588)]:c}).join('');
@@ -86,6 +94,6 @@ function search(q,list){const k=norm(q);if(!k)return[];const isCho=/^[ㄱ-ㅎ]+$
     names.forEach((n,i)=>{if(!n)return;const t=isCho?cho(n):n,b=i?0:.5;if(t===k)s=Math.max(s,4+b);else if(t.startsWith(k))s=Math.max(s,3+b);else if(t.includes(k))s=Math.max(s,2+b);else if(!isCho&&n.length>=2&&k.includes(n))s=Math.max(s,1+b)});return[s,d]})
     .filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 const ALCOHOL=/맥주|소주|와인|위스키|막걸리|사케|칵테일|하이볼|보드카|럼|꼬냑|뱅쇼|아이리시|깔루아|논알[코콜]/;
-const API={W,AL,MED,ETC,LIKE,evaluate,rank,band,search,timeOf,seasonOf,ALCOHOL};
+const API={W,AL,MED,ETC,LIKE,evaluate,rank,mix,band,search,timeOf,seasonOf,ALCOHOL};
 if(typeof module!=='undefined')module.exports=API;else root.RULE=API;
 })(typeof window!=='undefined'?window:globalThis);

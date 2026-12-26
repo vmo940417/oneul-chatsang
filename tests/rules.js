@@ -1,9 +1,9 @@
 // 자료와 점수 규칙 검사 (브라우저 없이)
-const C=require('../data.js'),R=require('../rules.js');let bad=0,n=0;
+const C=require('../data-more.js'),R=require('../rules.js');let bad=0,n=0;
 const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
 const by=id=>C.D.find(d=>d.id===id),ev=(id,o={})=>R.evaluate(by(id),Object.assign({time:'noon',season:'mild',sit:[],food:[],p:{}},o));
 const ids=new Set(C.D.map(d=>d.id)),keys=a=>new Set(a.map(x=>x[0]));
-ok('30종 이상',C.D.length>=30);ok('id 중복 없음',ids.size===C.D.length);
+ok('150종 '+C.D.length,C.D.length>=150);ok('id 중복 없음',ids.size===C.D.length);
 for(const d of C.D){ok(d.n+' 맛 6개',d.taste.length===6&&d.taste.every(x=>x>=0&&x<=5));ok(d.n+' 대신',ids.has(d.alt)&&d.alt!==d.id);
   ok(d.n+' 상황',Object.keys(d.sit).every(k=>keys(C.SIT).has(k)));ok(d.n+' 음식',Object.keys(d.food).every(k=>keys(C.FOOD).has(k)));
   ok(d.n+' 분류',keys(C.CATS).has(d.cat));ok(d.n+' 카페인 출처',!d.caf||d.cs==='est'||C.SRC[d.cs]);
@@ -17,6 +17,14 @@ ok('자몽 약',ev('gfade',{p:{med:['gf']}}).score===null);ok('자몽 + 모르�
 ok('와파린 + 캐모마일',ev('chamomile',{sit:['sleep'],p:{med:['warf']}}).score<=40);
 for(const d of C.D){if(d.caf>=20){ok(d.n+' 밤',ev(d.id,{time:'night'}).score<=30);ok(d.n+' 잠들기 전',ev(d.id,{sit:['sleep']}).score<=30)}
   if(d.su>=3)ok(d.n+' 당뇨',ev(d.id,{p:{etc:['dm']}}).score<=35);if(d.herb)ok(d.n+' 임신',ev(d.id,{p:{etc:['preg']}}).score<=45)}
+const nm=C.D.flatMap(d=>[...new Set([d.n,...(d.q||'').split(',')].filter(Boolean).map(x=>x.replace(/\s/g,'')))]),dup=nm.filter((x,i)=>nm.indexOf(x)!==i);
+for(const d of C.D){ok(d.n+' 이름으로 찾기',R.search(d.n,C.D)[0].id===d.id);if((d.sit.sleep||0)>0)ok(d.n+' 잠들기 전인데 카페인',d.caf<20);if((d.sit.wake||0)>=2)ok(d.n+' 잠 깨기 카페인',d.caf>=40);
+  if(d.caf>=20)ok(d.n+' 잠들기 전 표시',(d.sit.sleep||0)<0);if(d.cat==='허브차')ok(d.n+' 허브 주의',d.herb);if(d.carb)ok(d.n+' 목',(d.sit.throat||0)<=0)}
+const wrong=C.D.filter(d=>/라떼|라씨|밀크티|요거트|아이스크림/.test(d.n+d.brew.amt)&&!d.milk||/우유/.test(d.brew.amt)&&!d.milk&&d.id!=='misu').map(d=>d.n);ok('우유 표시 빠짐 '+wrong,!wrong.length);
+ok('겹치는 이름 '+dup,!dup.length);
+for(const [k,id] of [['memil','memil'],['soy','soymilk'],['peach','peachtea'],['tomato','tomato'],['nuts','hazel'],['oat','oat'],['peanut','yulmu'],['aster','gukhwa']])ok('알레르기 '+k,ev(id,{p:{al:[k]}}).score===null);
+ok('인삼 + 와파린',ev('hongsam',{p:{med:['warf']}}).score<=40);ok('크랜베리 + 와파린',ev('cranberry',{p:{med:['warf']}}).score<=40);ok('녹즙 + 와파린',ev('nokjeup',{p:{med:['warf']}}).score<=40);
+ok('콩팥병 칼륨',ev('coconut',{p:{etc:['ckd']}}).score<=35);ok('콤부차 임신',ev('kombucha',{p:{etc:['preg']}}).score<=35);ok('에너지음료 청소년',ev('energy',{p:{etc:['teen']}}).score<=35);
 // 상황별 1~3위가 안전하고 어울리는지
 for(const [k,,l] of C.SIT){const t=R.rank(C.D,{sit:[k],food:[],time:k==='sleep'?'night':'noon',season:'mild',p:{}}).slice(0,3);ok(l+' 상위 '+t.map(x=>x.d.n+x.score),(t[0].d.sit[k]||0)>=2&&t.every(x=>x.score>=70&&(x.d.sit[k]||0)>=1))}
 for(const [k,,l] of C.FOOD){const t=R.rank(C.D,{sit:[],food:[k],time:'noon',season:'mild',p:{}}).slice(0,3);ok(l+' 상위 '+t.map(x=>x.d.n+x.score),t.every(x=>(x.d.food[k]||0)>=2))}

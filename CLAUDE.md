@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v1)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v2)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
@@ -12,7 +12,7 @@
 - `NODE_PATH=$(npm root -g) node tests/app.js` : 화면. 사진은 `tests/out/`
 
 ## 구조
-- `data.js` 음료 자료·출처, `rules.js` 점수·안전·검색(화면과 분리), `app.js` 화면, `style.css` 밥상에서 가져온 부품 + 찻상 전용
+- `data.js` 음료 32종·출처·상황 목록, `data-more.js` 118종(한 줄에 한 음료, 형식은 파일 맨 위), `rules.js` 점수·안전·검색(화면과 분리), `app.js` 화면, `style.css` 밥상에서 가져온 부품 + 찻상 전용
 - 저장 키 `oneulchatsang.v1`. 술상·밥상과 주소(origin)가 같아 localStorage와 캐시를 함께 쓰므로 `localStorage.clear()`나 다른 앱의 캐시를 지우는 코드는 금지
 - 점수: 상황 40, 맛·취향 30, 음식 15, 계절·시간 15. 고르지 않은 항목은 0.7로 계산. 안전은 위험(점수 없음)과 상한(cap)으로 먼저 적용
 
@@ -24,6 +24,6 @@
 - 요청 없이 PR을 만들지 않음
 
 ## 남은 단계
-- 2단계: 음료 150종, 추정 카페인 수치의 출처 찾기
+- 추정(`est`) 카페인 수치의 출처 찾기: cspi.org, health.kdca.go.kr, news.seoul.go.kr 원문은 작업 환경 네트워크에서 막혀 있었음
 - 3단계: 하루 카페인 합계, 마신 기록, 찻장 개봉일, 백업
 - 4단계: 시작 화면, 첫 실행 안내, 사용법, 안드로이드 빌드, 플레이스토어 문안, 공유 카드
