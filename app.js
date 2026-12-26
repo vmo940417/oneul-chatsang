@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v12',KEY='oneulchatsang.v1';
+const APP_VERSION='v13',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -176,7 +176,12 @@ function best(o){return R.rank(D,ctx(o),seed()).filter(r=>r.score!==null&&st.fb[
 const fits=(d,ks)=>ks.some(k=>{const [a,b]=k.split('.');return d[a][b]>0});
 /* 건강 정보를 확인하기 전에는 약과 부딪히기 쉬운 것과 고카페인 음료를 홈에서 먼저 권하지 않는다 */
 const mild=d=>!d.gins&&!d.lic&&!d.prop&&d.id!=='energy';
-function homeList(){const ks=picks().map(x=>x.k),L=best().filter(r=>mild(r.d)&&(!cf||r.d.cat===cf)),a=L.filter(r=>r.score>=60&&(!ks.length||fits(r.d,ks)));return (cf?a:R.mix(a,15,4)).slice(0,15).concat(a.length?[]:L.slice(0,1))}
+/* 분류를 고르면 그 안에서 점수순 15개. 전체 음료는 분류(차 → 우유·주스)마다 하나씩, 점수가 가장 높은 것의 분류부터 차례로 돈다.
+ * 고른 상황에 맞는 것이 없는 분류는 그 분류에서 점수가 가장 높은 것으로 채운다. 60점 이상이 없는 분류는 건너뛴다 */
+function homeList(){const ks=picks().map(x=>x.k),L=best().filter(r=>mild(r.d)&&(!cf||r.d.cat===cf)),ok=L.filter(r=>r.score>=60),a=ok.filter(r=>!ks.length||fits(r.d,ks));
+  if(cf)return a.length?a.slice(0,15):L.slice(0,1);
+  const one=CATS.map(([c])=>a.find(r=>r.d.cat===c)||ok.find(r=>r.d.cat===c)).filter(Boolean),hi=Math.max(...one.filter(r=>!a.length||a.includes(r)).map(r=>r.score)),top=one.findIndex(r=>r.score===hi&&(!a.length||a.includes(r)));
+  return one.length?one.slice(top).concat(one.slice(0,top)):L.slice(0,1)}
 const sitHit=v=>{const t=R.norm(v);return t.length>1?ALLP.find(x=>x.k.startsWith('sit')&&(R.norm(x.n).includes(t)||x.s.split(',').some(y=>y.includes(t)||(y.length>1&&t.includes(y))))):null};
 function sugg(){if(!q)return '';const L=R.search(q,D).slice(0,8),h=sitHit(q);
   if(R.ALCOHOL.test(q))return '<div class="sg"><p>술과 논알코올 술은 다루지 않아요. 술은 오늘술상에서 찾아보세요.</p></div>';
@@ -318,6 +323,7 @@ const howto=()=>bar('앱 사용법')+`<p class="sub" style="margin:0 0 10px">화
   <section class="ht"><h2><span>✓</span>알아 두면 좋은 것</h2><ul><li>점수는 참고용이에요. 약이나 질환이 있으면 의사·약사와 상담하세요.</li><li>알레르기가 있으면 추천 음료도 원재료를 꼭 확인하세요. 모든 위험을 가려낼 수는 없어요.</li><li>휴대폰의 뒤로 가기를 누르면 언제나 직전 화면으로 돌아가요.</li><li>입력한 정보는 모두 이 휴대폰에만 저장돼요.</li></ul></section>`;
 const how=()=>bar('추천 원칙')+`<div class="ph"><span class="eb">추천 원칙</span><h2>음료와 내 상황을 맞추는 다섯 원칙</h2><p class="sub">점수가 어떻게 정해지는지 알려 드려요</p></div><div class="panel"><div class="legend">${[['great',`85점 이상 · ${R.band(90)[0]}`],['good',`70~84점 · ${R.band(75)[0]}`],['cond',`50~69점 · ${R.band(55)[0]}`],['bad',`50점 미만 · ${R.band(30)[0]}`],['bad','위험 · 점수 없이 표시']].map(([c,l])=>`<span><i style="background:var(--${c})"></i>${l}</span>`).join('')}</div>
   <p>네 항목을 더해 100점 만점으로 정하고, 안전 기준에 걸리면 점수에 상한을 둬요. 고르지 않은 항목은 중간 점수로 봐요.</p><p>결과 화면에서는 <b>안전 기준</b>과 <b>지금 상황</b>(상황·음식·시간)을 따로 보여 드려요. <b>내 취향</b>(좋았어요·별로였어요)은 점수에 넣지 않아요. 점수가 같을 때 좋아한 음료를 앞에 두고, 별로였던 음료는 추천에서 빼는 데만 써요.</p></div>
+  <div class="panel"><h2>오늘의 추천 순서</h2><p>“전체 음료”에서는 차·전통차·허브차·커피·탄산·우유·주스를 하나씩 차례로 보여드려요. 점수가 가장 높은 분류부터 시작하고, 지금 맞는 음료가 없는 분류는 건너뛰어요. 분류를 고르면 그 안에서 점수가 높은 순서예요.</p></div>
   <div class="panel"><h2>추천 다섯 원칙</h2><ol class="prin">${[['안전 먼저','점수 상한','알레르기 성분이 들었거나 약과 크게 부딪히면 점수를 매기지 않고 “위험”으로 표시해요. 그보다 가벼운 주의는 다른 점이 좋아도 정해 둔 점수를 넘지 못해요.'],['상황','40점','졸림, 휴식, 감기 기운처럼 지금 고른 상황에 어울리는지 봐요.'],['맛과 취향','30점','내 건강 정보에서 고른 좋아하는 맛과 싫어하는 맛을 봐요.'],['음식 궁합','15점','케이크, 떡, 기름진 음식처럼 함께 먹는 것과 어울리는지 봐요.'],['계절과 시간','15점','더운 날과 추운 날, 아침과 밤에 어울리는지 봐요. 당이 많은 음료는 3점을 빼요.']].map(([n,p,t])=>`<li><b>${n}</b><small>${p}</small><p>${t}</p></li>`).join('')}</ol></div>
   <div class="panel"><h2>'연구'와 '전통' 표시</h2><p>'연구'는 사람을 대상으로 한 연구나 공공기관 자료가 있다는 뜻이고, 효과를 보장하지는 않아요. '전통'은 예부터 그렇게 마셔 왔다는 뜻이에요. 맛, 우리는 법, 어울림은 일반적인 방법을 앱에서 정리한 것이라 포장지 안내가 다르면 그쪽을 따르세요.</p></div><div class="panel"><h2>하루 카페인 권고량</h2><p>성인 400mg 이하, 임신부 300mg 이하, 어린이·청소년은 체중 1kg당 2.5mg 이하예요. (식품의약품안전처)</p></div>`;
 const about=()=>bar('안전 안내와 출처')+`<div class="panel"><h2>의료기기가 아니에요</h2><p>오늘찻상은 의료기기가 아니며 질병의 진단, 치료, 예방을 목적으로 하지 않아요. 앱을 보고 드시던 약을 끊거나 바꾸지 마세요.</p></div><div class="panel"><h2>급할 때</h2><p>숨쉬기 어렵거나 얼굴이 붓는 등 심한 반응이 있으면 바로 119에 연락하세요.</p></div><div class="panel"><h2>점수의 한계</h2><p>모든 알레르기와 약을 가려낼 수는 없어요. 원재료를 확인하고, 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. 돌이 안 된 아기에게는 꿀이 든 음료를 주지 마세요.</p></div><div class="panel"><h2>자료 출처</h2><ul class="src">${Object.values(SRC).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]} ↗</a></li>`).join('')}</ul></div>`;
