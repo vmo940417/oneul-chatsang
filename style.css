@@ -365,6 +365,7 @@ input[type=date]{font:inherit;font-size:calc(16px*var(--fs));border:1px solid va
 .pv p{margin:6px 0}
 .pv ul{margin:6px 0;padding-left:20px}
 .pv li{margin:4px 0}
+.ob.top{align-items:flex-start;bottom:auto;height:100%}.ob.top .obc{max-height:100%;border-radius:0 0 24px 24px;padding-top:calc(16px + env(safe-area-inset-top))}
 .track.z::after{display:none}.track.z i{left:0;background:var(--pick)}.fits .t{color:var(--ink)}.prin p{color:var(--mu)}
 .tb button{position:relative}.act .brew{border:0;background:none;padding:0 0 12px;margin:0}.act .taste{padding-bottom:14px}.act .fct{list-style:none;padding:0}
 .act .brew li,.act .brew p{color:var(--ink);font-size:inherit}

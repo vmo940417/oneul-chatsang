@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v8',KEY='oneulchatsang.v1';
+const APP_VERSION='v9',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -98,6 +98,7 @@ function pkr(k,id=k){const o=pkO===id,on=PK[k].L().filter(x=>PK[k].on(x.k)),ob=i
   const sel=on.map(x=>`<button type="button" class="chip x" data-pt="${k}" data-v="${x.k}" aria-label="${x.n} 빼기">${x.e?x.e+' ':''}${x.n}<b aria-hidden="true">×</b></button>`).join('')||(ob?'':k==='now'?fineChip():noneChip(k));
   return `<div class="pkr"><form class="pkf" data-pf="${id}">${I.find}<input id="pq-${id}" placeholder="${PK[k].ph}" aria-label="${PK[k].nm} 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${o?esc(pkQ):''}"><button type="button" data-pkt="${id}" aria-expanded="${o}" aria-controls="pl-${id}">${o?PK[k].done:'목록'}</button></form><div class="pkl" id="pl-${id}"${o?'':' hidden'}>${o?pkRows(k):''}</div>${sel?`<div class="pks"><div class="chips">${sel}</div></div>`:''}</div>`}
 function pkShow(id){pkO=id;pkQ='';document.querySelectorAll('.pkr').forEach(h=>{const f=h.querySelector('.pkf'),n=f.dataset.pf,k=kindOf(n),o=n===id,l=h.querySelector('.pkl'),b=h.querySelector('[data-pkt]');l.hidden=!o;l.innerHTML=o?pkRows(k):'';if(!o)f.querySelector('input').value='';b.textContent=o?PK[k].done:'목록';b.setAttribute('aria-expanded',o)});
+  if(id&&sh)setTimeout(()=>liftIn(document.querySelector(`[data-pf="${id}"]`)),320);
   if(id&&!sh)setTimeout(()=>{const f=document.querySelector(`[data-pf="${id}"]`),l=$('#pl-'+id);if(!f||l.hidden)return;const x=l.getBoundingClientRect(),vh=(window.visualViewport||{}).height||innerHeight;if(x.bottom>vh-84)scrollBy({top:Math.min(x.bottom-vh+84,f.getBoundingClientRect().top-72)})},320)}
 function resetPick(){foc='';uo=0;off=0}
 function pkSet(k,v){if(k==='now'){const [a,b]=v.split('.');tog(now[a],b);now.fine=false;now.mt=autoTime();resetPick()}else{const L=st.p[k==='cond'?'etc':k];tog(L,v);if(L.includes(v))delete st.conf[k]}save()}
@@ -252,7 +253,7 @@ const SPOP={style:()=>`${[['style','색 테마'],['bright','밝기'],['fs','글�
  tips:()=>`<ul class="tips">${[['초성만 입력','ㅇㄱㄹㅇ → 얼그레이, ㄴㅊ → 녹차'],['일부 글자만 입력','라떼 → 카페라떼와 고구마라떼가 모두 나와요'],['상황으로 찾기','졸림, 해장, 갈증처럼 적으면 상황에 맞는 음료를 보여 줘요'],['말로 찾기','음성 검색을 누르고 음료 이름만 말해 주세요']].map(([t,d])=>`<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>`};
 const popRow=(k,e,t,d)=>`<button class="row" data-pop="${k}" aria-expanded="${setOpen===k}"><span class="ic" aria-hidden="true">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span><em>›</em></button>${setOpen===k?`<div class="spop" id="spop">${SPOP[k]()}</div>`:''}`;
 const lab_=k=>UIS[k].find(x=>x[0]===st[k])[1];
-const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/log','📒','마신 기록',`오늘 카페인 ${mgOf(today())}mg`)+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('exp','⏰','개봉 알림',st.exp.on?`켜짐 · 향 좋은 기간 ${st.exp.days}일 전부터`:'꺼짐')+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요');
+const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('exp','⏰','개봉 알림',st.exp.on?`켜짐 · 향 좋은 기간 ${st.exp.days}일 전부터`:'꺼짐')+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/log','📒','마신 기록',`오늘 카페인 ${mgOf(today())}mg`);
 /* 앱 사용법: 사진은 tests/tools/howto.js로 만든다 */
 const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 음료를 검색하거나 ② 추천 음료를 눌러요. ③ 지금 상황과 ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
  ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 ② 타이머로 우려요. 마신 뒤 ③ 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
@@ -291,7 +292,12 @@ const SHEET={
 const addFind=()=>(addQ.trim()?R.search(addQ,D):CATS.flatMap(([c])=>D.filter(d=>d.cat===c&&zoneOf(d)===zone))).filter(d=>!st.shelf.includes(d.id));
 const addRows=()=>addFind().map(d=>`<button data-fadd="${d.id}"><span><span class="e" aria-hidden="true">${d.e}</span>${d.n}</span><em>＋</em></button>`).join('')||`<p>${addQ.trim()?'찾는 음료가 없거나 이미 넣었어요.':'모두 들어 있어요.'}</p>`;
 function addShelf(id){const d=by(id);if(!st.shelf.includes(id))st.shelf.push(id);st.shop=st.shop.filter(x=>x!==id);zone=zoneOf(d);addQ='';addNote=`${d.n}을(를) ${ZN.find(x=>x[0]===zone)[1]} 칸에 넣었어요`;save()}
-function drawSheet(){const s=$('#sheet');s.hidden=!sh;document.body.style.overflow=sh?'hidden':'';if(!sh||sh.k==='share'&&sh.on)return;const c=$('#obc'),y=c.scrollTop;c.innerHTML=SHEET[sh.k]();c.scrollTop=y;sh.on=1}
+/* 입력란이 있는 시트는 위에 붙이고 키보드를 뺀 보이는 높이에 맞춘다 */
+function fitSheet(){const s=$('#sheet'),v=window.visualViewport,t=!!sh&&['ob','state','add'].includes(sh.k);s.classList.toggle('top',t);s.style.top=t&&v?v.offsetTop+'px':'';s.style.height=t&&v?v.height+'px':''}
+if(window.visualViewport)for(const e of ['resize','scroll'])visualViewport.addEventListener(e,fitSheet);
+/* 입력란을 시트 맨 위로 올려 아래 목록이 보이게 한다 */
+const liftIn=f=>{const c=$('#obc');if(f&&sh)c.scrollTop+=f.getBoundingClientRect().top-c.getBoundingClientRect().top-8};
+function drawSheet(){const s=$('#sheet');s.hidden=!sh;fitSheet();document.body.style.overflow=sh?'hidden':'';if(!sh||sh.k==='share'&&sh.on)return;const c=$('#obc'),y=c.scrollTop;c.innerHTML=SHEET[sh.k]();c.scrollTop=y;sh.on=1}
 function openSheet(k,o){if(!sh)history.pushState({d:depth,sheet:1},'');pkO='';pkQ='';bub='';sh=Object.assign({k},o);drawSheet();$('#obc').scrollTop=0;$('#sht').focus()}
 function hideSheet(){if(!sh)return;if(sh.k==='ob'&&!st.ob){st.ob='skip';save()}sh=null;pkO='';pkQ='';bub='';drawSheet()}
 let after=null;
@@ -449,7 +455,7 @@ document.addEventListener('click',e=>{
   else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];if(k==='shelf'){st.open={};st.shop=[]}save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
 document.addEventListener('toggle',e=>{const t=e.target,L=t.classList;if(!L)return;if(L.contains('care'))careOpen=t.open;if(L.contains('ex'))exOpen=t.open;if(L.contains('act'))actOpen[t.open?'add':'delete'](t.dataset.act)},true);
 document.addEventListener('input',e=>{const x=e.target;if(x.id==='q'){q=x.value;$('#sg').innerHTML=sugg();$('#clr').hidden=!q}else if(x.id==='fq'){addQ=x.value;$('#fquick').innerHTML=addRows();$('#fnote').textContent=''}else if(x.id&&x.id.startsWith('pq-')){const k=x.id.slice(3);if(pkO!==k)pkShow(k);pkQ=x.value;$('#pl-'+k).innerHTML=pkRows(kindOf(k))}});
-document.addEventListener('focusin',e=>{const i=e.target.id||'';if(i.startsWith('pq-')&&pkO!==i.slice(3))pkShow(i.slice(3));if(i==='q')e.target.select()});
+document.addEventListener('focusin',e=>{const i=e.target.id||'';if(i.startsWith('pq-')&&pkO!==i.slice(3))pkShow(i.slice(3));if(i==='q')e.target.select();if(i==='fq')setTimeout(()=>liftIn($('#frf')),320)});
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.dataset.pf;
   if(id){const k=kindOf(id),L=pkQ.trim()?pkFind(k):[];if(L.length===1&&!PK[k].on(L[0].k)){pkSet(k,L[0].k);pkO='';pkQ='';redraw()}return}
   if(e.target.id==='frf'){const d=addQ.trim()&&addFind()[0];if(d){addShelf(d.id);redraw();$('#fq').focus()}else if(addQ.trim())$('#fnote').textContent='찾는 음료가 없거나 이미 넣었어요.';return}
