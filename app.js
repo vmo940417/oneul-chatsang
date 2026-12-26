@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v17',KEY='oneulchatsang.v1';
+const APP_VERSION='v18',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -372,6 +372,22 @@ function auto(){if(autoDone||sh||!TABS.includes(route()))return;
   autoDone=true;autoExp()}
 function autoExp(){if(sh||!st.ob||!TABS.includes(route())||st.expDay===condDay()||!expList().length)return;st.expDay=condDay();save();openSheet('exp')}
 
+/* 휴대폰 '뒤로'를 이어서 네 번 누르면 앱이 꺼진다(술상과 같음). 세 번째에 안내 팝업을 띄우고, 보던 화면을 기록 맨 앞 칸으로 옮겨 다음 '뒤로'가 곧 종료가 되게 한다.
+   화면을 누르거나 글을 쓰거나 새 화면을 열면 다시 센다. 앱이 스스로 되돌리는 것은 세지 않는다. hx는 기록의 실제 칸 번호(새로 고쳐도 이어짐) */
+const BACK_EXIT=4,hP=history.pushState.bind(history),hR=history.replaceState.bind(history),hG=history.go.bind(history);
+let hx=(history.state||{}).x||0,backN=0,selfBack=false,jump=null;
+history.pushState=(s,t,u)=>{hP({...s,x:hx+1},t,u);hx++;backN=0};history.replaceState=(s,t,u)=>hR({...s,x:hx},t,u);
+history.back=()=>{selfBack=true;hG(-1)};history.go=n=>{selfBack=true;hG(n)};
+for(const ev of ['click','input'])document.addEventListener(ev,()=>{backN=0;selfBack=false},true);
+const exitTip=()=>toast('한 번 더 누르면 앱이 종료돼요');
+function backEnd(){if(backN<BACK_EXIT-1||jump)return;if(route()!==at)land(true);if(!hx){if(backN===BACK_EXIT-1)exitTip();return}
+  const j=jump={y:scrollY,url:location.href};setTimeout(()=>{if(jump===j)jump=null},1000);hG(-hx)}
+addEventListener('popstate',e=>{const s=e.state||{},j=jump,self=selfBack;jump=null;selfBack=false;
+  if(j&&s.x===0){e.stopImmediatePropagation();hx=0;hR({d:0,x:0},'',j.url);depth=0;trail.length=0;trail[0]=at;scrollTo(0,j.y);requestAnimationFrame(()=>scrollTo(0,j.y));exitTip();return}
+  if(s.x===undefined){const n=++hx;backN=0;setTimeout(()=>{const c=history.state||{};if(hx===n&&c.x===undefined)hR({...c,x:n},'')},300);return}   // 주소를 직접 바꿔 생긴 칸은 잠시 뒤 번호를 적는다
+  const fwd=s.x>=hx;hx=s.x;if(fwd){backN=0;return}
+  if(!self)backN++;setTimeout(backEnd,0)},true);
+history.replaceState(history.state||{},'');
 /* 이동: 해시 주소를 써서 휴대폰 뒤로 가기와 화면의 ‹ 버튼이 같은 기록을 쓴다. depth는 이 앱에서 쌓은 화면 수 */
 const pos={},trail=[];let at='',depth=(history.state||{}).d||0;
 const route=()=>location.hash||'#/',PAGES={'#/sit':sitView,'#/shelf':shelfView,'#/cat':catView,'#/log':logView,'#/prof':prof,'#/set':setv,'#/how':how,'#/howto':howto,'#/about':about,'#/priv':priv};

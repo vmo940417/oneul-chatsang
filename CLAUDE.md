@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v17, `index.html`·`sw.js`의 `?v=17`도 같이)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v18, `index.html`·`sw.js`의 `?v=18`도 같이)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
@@ -18,6 +18,7 @@
 - 아래에서 올라오는 시트는 `SHEET`에 내용을 더하고 `openSheet('이름')`으로 연다(첫 안내 ob, 상황 state, 찻장 추가 add, 향 알림 exp, 공유 share). 뒤로 가기로 닫히도록 주소 기록을 하나 쌓음. 입력란이 있는 시트(ob·state·add)는 키보드에 안 가리게 위에 붙임(`fitSheet`)
 - 설정 메뉴 순서는 밥상과 같고(고치기 전에 밥상 원격 최신본의 `renderSet` 확인), 찻상에만 있는 마신 기록은 맨 끝
 - 앱 사용법 사진 `howto/`는 `tests/tools/howto.js`로 다시 만듦. 화면을 바꾸면 함께 갱신
+- 휴대폰 뒤로 가기를 이어서 네 번 누르면 종료, 세 번째에 안내 팝업(v18, `BACK_EXIT`, 세 앱 공통)
 - 색 테마는 `UIS.style`과 `style.css` 맨 위 `data-style`
 - 평가(`fb`)는 점수에 넣지 않음: 별로는 추천에서 빼고, 좋았어요는 같은 점수일 때 앞에 둠
 - 오늘 상황(`now`)은 새벽 4시 기준 하루만 저장
