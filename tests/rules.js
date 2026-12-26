@@ -30,6 +30,9 @@ for(const [k,,l] of C.SIT){const t=R.rank(C.D,{sit:[k],food:[],time:k==='sleep'?
 for(const [k,,l] of C.FOOD){const t=R.rank(C.D,{sit:[],food:[k],time:'noon',season:'mild',p:{}}).slice(0,3);ok(l+' 상위 '+t.map(x=>x.d.n+x.score),t.every(x=>(x.d.food[k]||0)>=2))}
 ok('취향 반영',ev('yuja',{p:{like:['sour']}}).score>ev('yuja',{p:{hate:['sour']}}).score);
 ok('검색 별칭',R.search('카모마일',C.D)[0].id==='chamomile');ok('검색 초성',R.search('ㄴㅊ',C.D)[0].id==='nokcha');ok('검색 커피',R.search('커피',C.D).length>=4);ok('없는 이름',!R.search('zzz',C.D).length);
+ok('권고량',R.limitOf([])===400&&R.limitOf(['preg'])===300&&R.limitOf(['teen'],40)===100&&R.limitOf(['teen'],null)===null&&R.limitOf(['teen'],180)===400);
+ok('오늘 합계 넘침',ev('americano',{had:300,limit:400}).score<=35&&ev('americano',{had:200,limit:400}).score>35&&ev('bori',{had:500,limit:400}).score>35);
+ok('날짜 세기',R.daysSince('2026-12-26',new Date(2026,11,26,0,1))===0&&R.daysSince('2026-12-26',new Date(2027,0,1,23,59))===6);
 ok('시간',R.timeOf(8)==='am'&&R.timeOf(23)==='night'&&R.timeOf(3)==='night');ok('계절',R.seasonOf(7)==='hot'&&R.seasonOf(11)==='cold'&&R.seasonOf(3)==='mild');
 if(process.argv[2]==='report')for(const [k,,l] of [...C.SIT,...C.FOOD]){const f=C.FOOD.some(x=>x[0]===k);console.log(l+': '+R.rank(C.D,{sit:f?[]:[k],food:f?[k]:[],time:k==='sleep'?'night':'noon',season:'mild',p:{}}).slice(0,6).map(x=>x.d.n+' '+x.score).join(', '))}
 console.log(`rules: 통과 ${n-bad}, 실패 ${bad}`);process.exit(bad?1:0);

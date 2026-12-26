@@ -60,6 +60,8 @@ function evaluate(d,ctx){
   const late=ctx.time==='night'||sit.includes('sleep');
   if(late&&caf>=20)W_('잠들기 전 카페인은 잠을 방해할 수 있어요.',30);
   else if(ctx.time==='eve'&&caf>=40)W_('자기 6시간 전에 마신 카페인도 잠을 줄일 수 있다는 연구가 있어요.',55);
+  // 오늘 이미 마신 카페인 (ctx.had: mg, ctx.limit: mg 또는 null)
+  if(ctx.had&&ctx.limit&&caf>=20&&ctx.had+caf>ctx.limit)W_(`한 잔 더 마시면 오늘 카페인이 약 ${ctx.had+caf}mg으로 권고량 ${ctx.limit}mg을 넘어요.`,35);
   // 5. 점수
   const S={};
   const pick=(arr,m)=>{const v=arr.map(k=>m[k]||0);const min=Math.min(...v),avg=v.reduce((a,b)=>a+frac(b),0)/v.length;return min<=-2?Math.min(avg,.35):avg};
@@ -84,6 +86,12 @@ const band=s=>s===null?['위험','bad']:s>=85?['아주 잘 맞아요','great']:s
 /* 점수가 같으면 날짜(seed)에 따라 순서를 바꿔 매일 같은 음료만 나오지 않게 한다 */
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 function rank(list,ctx,seed=''){return list.map(d=>evaluate(d,ctx)).sort((a,b)=>(b.score??-1)-(a.score??-1)||hash(a.d.id+seed)-hash(b.d.id+seed))}
+/* 하루 카페인 권고량(식품의약품안전처). 어린이·청소년은 몸무게를 알아야 하므로 모르면 null */
+function limitOf(etc,kg){const L=[400];if(etc.includes('preg'))L.push(300);if(etc.includes('teen')){if(!kg)return null;L.push(Math.floor(kg*2.5))}return Math.min(...L)}
+/* 개봉 뒤 향이 좋은 기간(일). 앱에서 정한 일반적인 기간이며 안전 기한이 아니다. 없으면 날짜만 센다 */
+const FRESH={'차':60,'전통차':90,'허브차':90,'커피':21};
+const dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const daysSince=(k,now)=>{const [y,m,d]=k.split('-').map(Number),n=new Date(now);return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(y,m-1,d))/864e5)};
 /* 앞쪽 n개에 같은 분류가 max개를 넘지 않게 고른다 */
 function mix(rs,n,max=2){const c={},out=[];for(const r of rs){if((c[r.d.cat]||0)>=max)continue;c[r.d.cat]=(c[r.d.cat]||0)+1;out.push(r);if(out.length===n)break}return out}
 /* 검색: 이름, 별칭, 초성 */
@@ -94,6 +102,6 @@ function search(q,list){const k=norm(q);if(!k)return[];const isCho=/^[ㄱ-ㅎ]+$
     names.forEach((n,i)=>{if(!n)return;const t=isCho?cho(n):n,b=i?0:.5;if(t===k)s=Math.max(s,4+b);else if(t.startsWith(k))s=Math.max(s,3+b);else if(t.includes(k))s=Math.max(s,2+b);else if(!isCho&&n.length>=2&&k.includes(n))s=Math.max(s,1+b)});return[s,d]})
     .filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 const ALCOHOL=/맥주|소주|와인|위스키|막걸리|사케|칵테일|하이볼|보드카|럼|꼬냑|뱅쇼|아이리시|깔루아|논알[코콜]/;
-const API={W,AL,MED,ETC,LIKE,evaluate,rank,mix,band,search,timeOf,seasonOf,ALCOHOL};
+const API={W,AL,MED,ETC,LIKE,evaluate,rank,mix,limitOf,FRESH,dayKey,daysSince,band,search,timeOf,seasonOf,ALCOHOL};
 if(typeof module!=='undefined')module.exports=API;else root.RULE=API;
 })(typeof window!=='undefined'?window:globalThis);
