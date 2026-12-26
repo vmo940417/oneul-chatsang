@@ -247,3 +247,26 @@ details.rc .chips{padding:0 14px 14px}
 .pkl p.pg{background:var(--gybg);font-weight:700;padding:6px 14px;font-size:calc(13px*var(--fs))}.fzs.one,.btns.one{grid-template-columns:1fr}.btns.fadds{margin-top:8px}.items .lk{min-height:40px}.items .dday{white-space:nowrap}
 a.row{color:inherit;text-decoration:none}
 .items input{font:inherit;border:1px solid var(--ln);background:var(--fld);color:var(--ink);border-radius:10px;min-height:40px;padding:2px 8px}.items li:first-child{border-top:0}
+/* 시작 화면 (밥상과 같은 방식). 사진 속 김(wisp)이 피어오르고, 결이 다른 김 두 장이 서로를 가리며 올라간다 */
+@font-face{font-family:"Oneul Chatsang Splash";src:url(splash/font.woff2) format("woff2");font-weight:700;font-display:block}
+#splash{--sw:max(100vw,50vh);position:fixed;inset:0;z-index:100;overflow:hidden;background:#1a0f08;color:#fff6e4;transition:opacity .5s ease,transform .5s ease}
+#splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
+#splash .sp-stage{position:absolute;bottom:0;left:50%;width:var(--sw);aspect-ratio:1/2;margin-left:calc(var(--sw)/-2);transform-origin:50% 72%}
+#splash.play .sp-stage{animation:spZoom 4s cubic-bezier(.25,.6,.3,1) forwards}
+@media(min-aspect-ratio:3/4){#splash{--sw:56vh}#splash .sp-stage{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
+#splash img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease}#splash.play img{opacity:1}
+#splash .st{position:absolute;left:14%;right:14%;top:33%;height:35%;opacity:0;-webkit-mask-image:radial-gradient(ellipse 46% 58% at 50% 60%,#000 20%,transparent 100%);mask-image:radial-gradient(ellipse 46% 58% at 50% 60%,#000 20%,transparent 100%)}
+#splash.play .st{opacity:.62;transition:opacity 1s .2s ease}
+#splash .st i{--h:calc(var(--sw)*1.152);position:absolute;inset:0;background:url(splash/steam-1.webp) 0 0/100% auto;-webkit-mask:url(splash/steam-2.webp) 0 0/130% auto;mask:url(splash/steam-2.webp) 0 0/130% auto;animation:spRise 6.5s linear infinite,spDrift 5.6s linear infinite}
+#splash .st i+i{--h:calc(var(--sw)*1.0138);background:url(splash/steam-2.webp) 40% 0/88% auto;-webkit-mask:none;mask:none;animation:spRise2 8s linear infinite;opacity:.45}
+#splash .wp{position:absolute;left:20%;top:43.7%;width:64%;aspect-ratio:640/420;background:url(splash/wisp.webp) 0 0/100% 100%;opacity:0;transform-origin:42% 100%}
+#splash.play .wp{animation:spWisp 4s .1s ease-out both}
+#splash .sp-quote{position:absolute;left:0;right:0;top:max(13vh,76px);text-align:center;padding:0 20px;text-shadow:0 2px 20px rgba(0,0,0,.75);animation:spFloat 3.6s ease-in-out forwards;font-family:"Oneul Chatsang Splash","Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR",serif}
+#splash .q1{font-size:clamp(24px,7.4vw,32px);font-weight:700;line-height:1.25;color:#f3cf8e;letter-spacing:.04em}#splash .q2{margin-top:12px;font-size:clamp(30px,9.4vw,42px);font-weight:700;line-height:1.25}
+#splash .w,#splash .bang{display:inline-block;opacity:0;animation:spWord .8s var(--d) cubic-bezier(.2,.8,.2,1) forwards}
+#splash .bang{animation:spBang .5s var(--d) cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes spZoom{from{transform:scale(1.1)}to{transform:none}}@keyframes spFloat{from{transform:translateY(6px) scale(.98)}to{transform:translateY(-8px) scale(1.02)}}
+@keyframes spWord{from{opacity:0;transform:translateY(16px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}@keyframes spBang{from{opacity:0;transform:scale(0) rotate(-20deg)}to{opacity:1;transform:scale(1)}}
+@keyframes spWisp{0%{opacity:0;transform:scale(.94,.6)}30%{opacity:1}100%{opacity:.7;transform:scale(1.05,1.3) skewX(-4deg)}}
+@keyframes spRise{to{background-position:0 calc(var(--h)*-1)}}@keyframes spRise2{to{background-position:40% calc(var(--h)*-1)}}@keyframes spDrift{to{-webkit-mask-position:0 calc(var(--sw)*-1.4976);mask-position:0 calc(var(--sw)*-1.4976)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}#splash .st{display:none}}

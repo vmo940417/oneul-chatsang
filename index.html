@@ -17,6 +17,15 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+<div class="sp-stage"><img src="splash/cup.webp" alt="" decoding="async" fetchpriority="high"><div class="st"><i></i><i></i></div><div class="wp"></div></div>
+<div class="sp-quote"><div class="q1"><span class="w" style="--d:.35s">분위기</span> <span class="w" style="--d:.7s">있게</span></div><div class="q2"><span class="w" style="--d:1.2s">맛있는</span> <span class="w" style="--d:1.5s">차</span> <span class="w" style="--d:1.75s">드세요</span><span class="bang" style="--d:2.15s">!!</span></div></div>
+</div>
+<script>
+/* 시작 화면: 앱을 새로 열 때 한 번, 3.4초. 누르면 바로 넘어간다 */
+{const s=document.getElementById('splash');let seen=navigator.webdriver;try{seen=seen||sessionStorage.getItem('oneulchatsang.splashed');sessionStorage.setItem('oneulchatsang.splashed','1')}catch(e){}
+if(seen)s.remove();else{const m=s.querySelector('img'),go=()=>s.classList.add('play');if(m.complete)go();else{m.onload=m.onerror=go;setTimeout(go,900)}const out=()=>{if(!s.isConnected||s.classList.contains('out'))return;s.classList.add('out');setTimeout(()=>s.remove(),500)};setTimeout(out,matchMedia('(prefers-reduced-motion: reduce)').matches?1400:3400);s.addEventListener('click',out)}}
+</script>
 <main>
   <div id="view"></div>
   <footer>오늘찻상의 점수와 설명은 참고용이에요. 의료기기가 아니며 진단·치료를 대신하지 않아요. 약을 드시거나 질환이 있거나 임신 중이라면 의사·약사와 상담하세요. <a class="lk" href="#/about">안전 안내와 출처</a> · <a class="lk" href="privacy.html">개인정보처리방침</a></footer>

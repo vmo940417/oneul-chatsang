@@ -1,7 +1,7 @@
 // 화면 검사: NODE_PATH=$(npm root -g) node tests/app.js  (화면 사진은 tests/out/)
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..'),OUT=path.join(__dirname,'out');fs.mkdirSync(OUT,{recursive:true});
-const TY={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'};
+const TY={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json','.webp':'image/webp','.woff2':'font/woff2'};
 let bad=0,n=0;const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
 (async()=>{
  const sv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':TY[path.extname(f)]||'text/plain'});r.end(b||'')})}).listen(0);
@@ -44,6 +44,10 @@ let bad=0,n=0;const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
  const f=await open();ok('첫 화면 안내',(await f.innerText('.mine')).includes('확인 전'));await f.goto(U+'#/prof');await f.click('[data-conf]');ok('해당 없음 확인',(await f.innerText('.mine')).includes('내 정보 반영 중'));let risky=[];for(let i=0;i<30;i++){await f.clock.setFixedTime(new Date(Date.parse('2026-12-26T14:30:00+09:00')+i*864e5));await f.evaluate(()=>dispatchEvent(new HashChangeEvent('hashchange')));const x=await f.innerText('.rec .bd b');if(/홍삼|인삼|쌍화|율무|에너지/.test(x))risky.push(x)}ok('정보 입력 전 첫 추천 '+risky,!risky.length);
  const d=await open({colorScheme:'dark'});await d.goto(U+'#/d/hongcha');await d.screenshot({path:path.join(OUT,'7-dark.png'),fullPage:true,animations:'disabled'});
  await d.evaluate(()=>navigator.serviceWorker.ready);await d.context().setOffline(true);await d.reload();ok('오프라인',(await d.innerText('#view')).includes('홍차'));
+ // 시작 화면
+ {const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await c.route(/jsdelivr/,r=>r.abort());await c.addInitScript(()=>Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false}));const s=await c.newPage();s.on('pageerror',e=>errs.push(e.message));
+ await s.goto(U);await s.waitForTimeout(1200);ok('시작 화면',await s.evaluate(async()=>{const e=document.querySelector('#splash');await document.fonts.ready;return e.classList.contains('play')&&e.querySelector('img').naturalWidth>0&&document.fonts.check('700 20px "Oneul Chatsang Splash"','차')&&e.innerText.replace(/\s+/g,' ').includes('분위기 있게 맛있는 차 드세요!!')}));await s.waitForTimeout(3300);ok('시작 화면 끝',!(await s.$('#splash')));await s.reload();ok('한 번만',!(await s.$('#splash')));
+ await s.evaluate(()=>sessionStorage.removeItem('oneulchatsang.splashed'));await s.reload();await s.click('#splash');await s.waitForTimeout(700);ok('눌러서 넘기기',!(await s.$('#splash')));await c.close()}
  ok('버전 일치',/oneulchatsang-(v\d+)/.exec(fs.readFileSync(ROOT+'/sw.js','utf8'))[1]===/APP_VERSION='(v\d+)'/.exec(fs.readFileSync(ROOT+'/app.js','utf8'))[1]);
  }catch(e){ok('중단: '+e.message.split('\n').slice(0,3).join(' | '),false)}
  ok('오류 '+errs.join(';'),!errs.length);console.log(`app: 통과 ${n-bad}, 실패 ${bad}`);await b.close();sv.close();process.exit(bad?1:0)})();
