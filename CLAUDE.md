@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v14, `index.html`·`sw.js`의 `?v=14`도 같이)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v15, `index.html`·`sw.js`의 `?v=15`도 같이)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
@@ -12,7 +12,7 @@
 - `NODE_PATH=$(npm root -g) node tests/app.js` : 화면. 사진은 `tests/out/`
 
 ## 구조
-- `data.js` 음료 32종·출처·상황 목록, `data-more.js` 118종(한 줄에 한 음료, 형식은 파일 맨 위), `health.js` 알레르기·질환·약 목록과 검색(오늘밥상에서 그대로 옮김), `rules.js` 점수·안전·검색(화면과 분리), `app.js` 화면, `style.css` 밥상에서 가져온 부품 + 찻상 전용
+- `data.js` 음료 32종·출처·상황 목록, `data-more.js` 120종(한 줄에 한 음료, 형식은 파일 맨 위), `health.js` 알레르기·질환·약 목록과 검색(오늘밥상에서 그대로 옮김), `rules.js` 점수·안전·검색(화면과 분리), `app.js` 화면, `style.css` 밥상에서 가져온 부품 + 찻상 전용
 - 화면 배치와 버튼 위치는 오늘밥상과 같게 유지: 홈(검색 → 음성/분류 버튼 → 내 상태 카드 → 최근 → 추천), 상황(카드 → 피할 음료 → 추천), 결과, 찻장, 설정. 부품 이름(`mine mrow pkr bsw rail pk mc fits act stp ob`)도 밥상과 같음. 찻상에만 있는 것: 카페인 줄, 마신 기록, 우리는 법과 타이머, 맛 취향. 화면을 고칠 때 밥상 `index.html`을 먼저 볼 것
 - 시작 화면은 `index.html` 맨 앞 `#splash`와 `style.css` 끝. 그림은 `tests/tools/splash.py 원본사진`으로 만들고, 문구를 바꾸면 `splash/font.woff2`(쓰는 글자만 담김)도 다시 만들 것. 자동 검사 브라우저(webdriver)에서는 나오지 않음
 - 아래에서 올라오는 시트는 `SHEET`에 내용을 더하고 `openSheet('이름')`으로 연다(첫 안내 ob, 상황 state, 찻장 추가 add, 향 알림 exp, 공유 share). 뒤로 가기로 닫히도록 주소 기록을 하나 쌓음. 입력란이 있는 시트(ob·state·add)는 키보드에 안 가리게 위에 붙임(`fitSheet`)

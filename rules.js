@@ -31,7 +31,8 @@ const seasonOf=m=>m>=5&&m<=8?'hot':m>=10||m<=1?'cold':'mild';   // m: 0~11. 6~9�
 /* ctx: {sit:[], food:[], time, season, p:{al,med,etc,like,hate}} */
 function evaluate(d,ctx){
   const p=migrate(Object.assign({al:[],med:[],etc:[],cond:[],drugs:[],like:[],hate:[]},ctx.p)),sit=ctx.sit||[],food=ctx.food||[],danger=[],warn=[],why=[];
-  const has=(k,v)=>p[k].includes(v),med=(...L)=>L.some(k=>p.med.includes(k)),cond=(...L)=>L.some(k=>p.cond.includes(k));let cap=100;const W_=(t,c)=>{warn.push(t);cap=Math.min(cap,c)};
+  const has=(k,v)=>p[k].includes(v),med=(...L)=>L.some(k=>p.med.includes(k)),cond=(...L)=>L.some(k=>p.cond.includes(k));let cap=100;const W_=(t,c,all)=>{warn.push(t);cap=Math.min(cap,c);if(!all)block=true};
+  let block=false;   // 조심할 점이 있으면 추천하지 않는다. 모든 음료에 똑같이 붙는 안내(all)는 빼고 본다
   const caf=d.caf||0,unk=p.drugs.some(x=>x.unk),anyMed=p.med.length>0||p.drugs.length>0;
   // 1. 위험: 점수를 내지 않는다
   for(const a of p.al)if(alHit(d,a))danger.push(a==='국화과'?`${d.n}의 재료는 국화과 식물이에요. 같은 과 알레르기가 있으면 반응할 수 있어요.`:`알레르기 성분(${a})이 들어 있거나 들어갈 수 있어요.`);
@@ -73,8 +74,8 @@ function evaluate(d,ctx){
   if(cond('ckd','ckd_d')&&d.k)W_('칼륨이 많은 편이에요. 콩팥병이 있다면 드시기 전에 의사와 상의하세요.',35);
   if(cond('ckd','ckd_d')&&(d.herb||d.lic))W_('콩팥병이 있다면 한약재·허브차는 드시기 전에 의사와 상의하세요.',45);
   if(cond('ckd','ckd_d')&&(d.id==='cola'||d.id==='zero'))W_('콜라에는 인이 들어 있어요. 콩팥병에서는 인을 줄여야 해요.',50);
-  if(cond('ckd_d'))W_('투석 중에는 음료도 하루 수분 제한량에 들어가요.',75);
-  if(cond('hf'))W_('수분 제한을 받고 있다면 음료도 수분량에 들어가요.',75);
+  if(cond('ckd_d'))W_('투석 중에는 음료도 하루 수분 제한량에 들어가요.',75,true);
+  if(cond('hf'))W_('수분 제한을 받고 있다면 음료도 수분량에 들어가요.',75,true);
   if(cond('hf')&&caf>=90)W_('카페인이 많은 편이에요. 심장 질환이 있으면 줄이세요.',55);
   if(has('etc','teen')&&caf>=20)W_('어린이·청소년은 체중 1kg당 하루 2.5mg 이하가 권고량이에요.',caf>=40?35:55);
   if(has('etc','sens')&&caf>=20)W_('카페인에 예민하시면 디카페인이나 무카페인을 골라 보세요.',caf>=40?40:60);
@@ -113,7 +114,7 @@ function evaluate(d,ctx){
   const lk=LIKE.filter(([k,,i])=>p.like.includes(k)&&d.taste[i]>=4).map(x=>x[1]);if(lk.length)why.push(['내 취향',`좋아하시는 ${lk.join('·')}이 살아 있어요`]);
   if(ctx.season!=='mild'&&d.season===ctx.season)why.push(['계절',ctx.season==='hot'?'더운 계절에 시원하게 즐기기 좋아요':'추운 계절에 따뜻하게 즐기기 좋아요']);
   if(!why.length)why.push(['맛',d.line]);
-  return {d,score,danger,warn:[...new Set(warn)],why,parts:S,cap}}
+  return {d,score,danger,warn:[...new Set(warn)],why,parts:S,cap,block}}
 const band=s=>s===null?['위험','bad']:s>=85?['아주 잘 맞아요','great']:s>=70?['잘 맞아요','good']:s>=50?['무난해요','cond']:['덜 맞아요','bad'];
 /* 점수가 같으면 날짜(seed)에 따라 순서를 바꿔 매일 같은 음료만 나오지 않게 한다 */
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};

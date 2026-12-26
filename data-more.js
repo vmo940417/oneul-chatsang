@@ -40,6 +40,8 @@ wuyi|무이암차|🫖|대홍포,암차|바위처럼 묵직한 볶은 향|232055
 saengcha|생보이차|🫖|보이생차|쌉쌀함 뒤에 오는 단맛|233143|focus2 guest2 wake1 full-1 sleep-2|oily3 meal2||35:est:237|b|boicha|leaf;잎 5g · 물 200ml;95;20|첫 물은 버리고, 쓰면 시간을 5초씩 줄여요.
 darjeeling|다즐링|🫖|홍차의 샴페인|청포도 같은 향의 가벼운 홍차|123252|guest3 focus2 relax2 rain2 wake2 sleep-2|cake3 bread3 tteok1||48:mayo:237|b|rooibos|leaf;잎 3g · 물 300ml;93;150|우유 없이 그대로 마셔야 향이 살아요.
 assam|아쌈|🫖|아삼|몰트 향이 진한 홍차|243145|wake2 cold2 rain2 focus2 sleep-2|bread3 cake2 oily2||48:mayo:237|c|hongcha|leaf;잎 3g · 물 300ml;98;240|밀크티를 만들 때 가장 잘 맞는 잎이에요.
+decafgreen|디카페인 녹차|🍵|디카프 녹차|카페인을 덜어 낸 풋풋한 녹차|112132|relax3 rain2 focus2 full1 sleep0 wake-2|tteok3 meal2 oily2||2:est:237|b|bori|leaf;잎 2g 또는 티백 1개 · 물 150ml;70;90|카페인이 조금은 남아 있어요. 오래 우리면 떫어져요.
+decafblack|디카페인 홍차|🫖|디카프 홍차|카페인을 덜어 낸 구수한 홍차|123133|relax3 rain3 cold2 sleep0 wake-2|cake3 bread3 choc2||3:est:237|b|rooibos|leaf;잎 3g 또는 티백 1개 · 물 300ml;95;180|우유를 넣으면 밤에도 부드럽게 마실 수 있어요.
 ceylon|실론티|🫖|우바,누와라엘리야|밝고 산뜻한 홍차|123243|wake2 focus2 guest2 rain2 sleep-2|cake3 bread2 oily2||48:mayo:237|b|rooibos|leaf;잎 3g · 물 300ml;96;180|아이스티로 만들기 좋은 맑은 빛깔이에요.
 lapsang|랍상소우총|🪵|정산소종,훈연홍차|소나무 연기를 입힌 홍차|133054|rain3 cold3 focus2 wake2 sleep-2|oily3 choc2 meal1||48:mayo:237|c|hojicha|leaf;잎 2g · 물 300ml;97;150|훈제 연어나 고기처럼 짭짤한 음식과 드셔 보세요.
 chai|차이|🫖|마살라차이,짜이|향신료를 넣고 끓인 밀크티|422055|cold3 rain3 relax2 wake1 sleep-2|bread3 spicy3 cake1|su2 milk|48:est:240|c|rooibos|boil;홍차 5g · 향신료 · 물과 우유 120ml씩;95;300|카다멈은 껍질을 눌러 터뜨려야 향이 나와요.
