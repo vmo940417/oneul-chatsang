@@ -35,4 +35,15 @@ ok('오늘 합계 넘침',ev('americano',{had:300,limit:400}).score<=35&&ev('ame
 ok('날짜 세기',R.daysSince('2026-12-26',new Date(2026,11,26,0,1))===0&&R.daysSince('2026-12-26',new Date(2027,0,1,23,59))===6);
 ok('시간',R.timeOf(8)==='am'&&R.timeOf(23)==='night'&&R.timeOf(3)==='night');ok('계절',R.seasonOf(7)==='hot'&&R.seasonOf(11)==='cold'&&R.seasonOf(3)==='mild');
 if(process.argv[2]==='report')for(const [k,,l] of [...C.SIT,...C.FOOD]){const f=C.FOOD.some(x=>x[0]===k);console.log(l+': '+R.rank(C.D,{sit:f?[]:[k],food:f?[k]:[],time:k==='sleep'?'night':'noon',season:'mild',p:{}}).slice(0,6).map(x=>x.d.n+' '+x.score).join(', '))}
+// 밥상과 같은 알레르기·질환·약 목록
+const H=require('../health.js');
+ok('목록 수',H.ALG.length===11&&H.COND.length===12&&H.MEDS.length===27&&R.ALNAMES.length===36);
+ok('v10 건강 정보 옮기기',JSON.stringify(R.migrate({al:['milk','aster'],med:['gf','unk','levo'],etc:['htn','preg']}))===JSON.stringify({al:['우유','국화과'],med:['gfa','levo'],etc:['preg'],drugs:[{n:'그 밖의 약',ing:'',unk:1}],cond:['htn']}));
+for(const [a,id] of [['사과','apple'],['오렌지','orange'],['바나나','bananamilk'],['토마토','tomato'],['옥수수','corn'],['배','baesuk'],['달걀','affo'],['밀','misu'],['국화과','gukhwa'],['귀리','oat']])ok('알레르기 '+a,ev(id,{p:{al:[a]}}).score===null);
+ok('알레르기 오탐 없음',ev('bpea',{p:{al:['우유']}}).score!==null&&ev('goguma',{p:{al:['돼지고기']}}).score!==null);
+ok('직접 넣은 알레르기',ev('ginger',{p:{al:['생강']}}).score===null&&ev('nokcha',{p:{al:['생강']}}).score!==null);
+for(const k of ['stat_sl','stat_u','ccb_fn','bp_u','imsup','gfa'])ok('자몽 위험 '+k,ev('gfade',{p:{med:[k]}}).score===null);
+for(const k of ['stat_a','ccb_am','gfc','warf','noac','levo','fexo'])ok('자몽 주의 '+k,ev('gfade',{p:{med:[k]}}).score<=65);
+ok('칼륨 올리는 약',ev('coconut',{p:{med:['ksp']}}).score<=55);ok('디곡신 감초',ev('ssanghwa',{p:{med:['dig']}}).score<=40);ok('모르는 약',ev('gfade',{p:{drugs:[{n:'x',unk:1}]}}).score<=40);
+for(const k of H.COND.map(x=>x[0]))ok('질환 반영 '+k,C.D.some(d=>ev(d.id,{p:{cond:[k]}}).score<ev(d.id).score));
 console.log(`rules: 통과 ${n-bad}, 실패 ${bad}`);process.exit(bad?1:0);
