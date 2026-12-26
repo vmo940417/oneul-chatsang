@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v15',KEY='oneulchatsang.v1';
+const APP_VERSION='v16',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -343,7 +343,7 @@ const SHEET={
  add:()=>{const Z=ZN.find(x=>x[0]===zone),L=addRows();return `<h2 id="sht" tabindex="-1">${Z[1]} 추가</h2><p class="obl">집에 있는 음료를 넣어 주세요. 초성으로도 찾을 수 있어요.</p><div class="seg">${ZN.map(([k,l])=>`<button data-zone="${k}" aria-selected="${zone===k}">${l} ${inZ(k).length}</button>`).join('')}</div>
   <form class="ask" id="frf"><input id="fq" placeholder="예: ${zone==='t'?'녹차, 얼그레이':'핸드드립, 우유'}" autocomplete="off" aria-label="음료 이름" value="${esc(addQ)}"><button type="submit">넣기</button></form><p class="nt" id="fnote" role="status">${esc(addNote)}</p><div class="grp"><h3>눌러서 넣기</h3><div class="pkl" id="fquick">${L}</div></div><div class="obf"><button class="yes" data-close="1">완료</button></div>`},
  exp:()=>{const L=expList(),gone=L.some(d=>left(d)<=0);return `<h2 id="sht" tabindex="-1">${gone?'🍵 향이 약해졌는지 확인해 주세요':'🍵 먼저 드시면 좋은 것이 있어요'}</h2><ul class="expl">${L.map(d=>{const [c,t]=fresh_(d);return `<li><span><b>${d.n}</b><small>${d.cat}</small></span><span class="dday ${c}">${t}</span></li>`}).join('')}</ul><p class="nt">향이 좋은 기간이에요. 먹어도 되는 기한은 포장지의 날짜를 따르세요.</p><button class="btn w" data-expgo="menu">찻장에서 마실 음료 보기</button><button class="btn g w" data-expgo="open">찻장 열기</button><button class="btn g w" data-close="1">오늘은 그만 보기</button>`},
- share:()=>`<h2 id="sht" tabindex="-1">이 음료 공유하기</h2><div class="scp" id="scp"></div><button class="btn w" id="scimg" disabled>카드 만드는 중…</button><button class="btn g w" id="sctxt">${navigator.share?'링크 보내기':'링크 복사'}</button><p class="nt" style="text-align:center">건강 정보와 상황은 카드에 넣지 않아요.</p><button class="btn g w" data-close="1">닫기</button>`,
+ share:()=>`<h2 id="sht" tabindex="-1">이 음료 공유하기</h2><div class="scp" id="scp"></div><button class="btn w" id="sctxt">${navigator.share?'링크 보내기':'링크 복사'}</button><p class="nt" style="text-align:center">건강 정보와 상황은 카드에 넣지 않아요.</p><button class="btn g w" data-close="1">닫기</button>`,
  ob:()=>{const [k,t,l]=OBS[sh.step],two=(no,yes,dis)=>`<button class="no" data-ob="none">${no}</button><button class="yes" data-ob="next"${dis?' disabled':''}>${yes}</button>`;let b='',f='';
   if(k==='intro'){b='<p class="obpriv">🔒 입력한 정보는 이 휴대폰의 브라우저에만 저장되고 어디로도 보내지 않아요. 오늘찻상은 의료기기가 아니며 진단·치료를 대신하지 않는 참고용 서비스예요. 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. <button class="lk" data-go="#/priv" style="padding:0">개인정보처리방침 보기</button></p>';f='<button class="yes" data-ob="next">시작하기</button>'}
   else if(k==='now'){b=pkr('now','ob-now');f=two('평소대로예요','다음',!picks().length)}
@@ -418,11 +418,9 @@ async function drawCard(r){const W=1080,HH=1350,X=84,M=W-X*2,d=r.d,F='"Pretendar
   c.textAlign='left';c.fillStyle='#fff';let z=100;for(;z>46;z-=6){c.font=`800 ${z}px ${F}`;if(c.measureText(d.n).width<=M)break}
   let y=790+z;c.fillText(d.n,X,y);y+=z*.9;c.globalAlpha=.85;c.font=`500 40px ${F}`;c.fillText(`${d.cat} · ${brewT(d)}`,X,y);y+=66;c.fillText(R.band(r.score)[0],X,y);
   c.globalAlpha=.7;c.textAlign='right';c.font=`700 36px ${F}`;c.fillText('오늘찻상',W-X,HH-60);return cv}
-async function share(d){const r=R.evaluate(d,ctx());if(r.score===null)return;const me=shot={r,file:null};openSheet('share');const b=$('#scimg'),box=$('#scp');
-  try{const cv=await drawCard(r),blob=await new Promise((ok,no)=>cv.toBlob(x=>x?ok(x):no(new Error('no image')),'image/jpeg',.92));if(shot!==me)return;cv.setAttribute('role','img');cv.setAttribute('aria-label',shareText(r));box.replaceChildren(cv);me.file=new File([blob],'oneul-chatsang.jpg',{type:'image/jpeg'});me.can=!!navigator.canShare&&navigator.canShare({files:[me.file]});b.disabled=false;b.textContent=me.can?'카드 이미지 보내기':'카드 이미지 저장'}
-  catch(x){if(shot===me){b.hidden=true;box.innerHTML='<p class="nt">그림을 만들지 못했어요. 링크로 보내 주세요.</p>'}}}
-async function sendImg(){const s=shot;if(!s||!s.file)return;if(s.can)try{return await navigator.share({files:[s.file],title:'오늘찻상',text:shareText(s.r)})}catch(x){if(x.name==='AbortError')return}
-  const a=document.createElement('a'),u=URL.createObjectURL(s.file);a.href=u;a.download=s.file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('이미지를 저장했어요')}
+async function share(d){const r=R.evaluate(d,ctx());if(r.score===null)return;const me=shot={r};openSheet('share');const box=$('#scp');
+  try{const cv=await drawCard(r);if(shot!==me)return;cv.setAttribute('role','img');cv.setAttribute('aria-label',shareText(r));box.replaceChildren(cv)}
+  catch(x){if(shot===me)box.innerHTML='<p class="nt">그림을 만들지 못했어요. 링크로 보내 주세요.</p>'}}
 async function sendText(){const s=shot;if(!s)return;const text=shareText(s.r),url=location.href.split('#')[0]+'#/d/'+s.r.d.id;if(navigator.share)try{return await navigator.share({title:'오늘찻상',text,url})}catch(x){if(x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요. 대화창에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}}
 /* 검색해서 열기: 이름, 초성, 상황을 차례로 본다 */
@@ -511,7 +509,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='bksave')bkSave();else if(b.id==='bkopen')$('#bkf').click();else if(b.id==='bkno'){bk=null;draw()}
   else if(b.id==='bkyes'){const ob=st.ob||'done';st=bk;st.ob=ob;bk=null;save();look();draw();toast('백업을 불러왔어요')}
   else if(s.shelf){tog(st.shelf,s.shelf);if(!st.shelf.includes(s.shelf))delete st.open[s.shelf];save();draw();toast(st.shelf.includes(s.shelf)?'찻장에 넣었어요':'찻장에서 뺐어요')}
-  else if(s.share)share(by(s.share));else if(b.id==='scimg')sendImg();else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
+  else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
   else if(b.id==='tmb')timer(b);else if(b.id==='voice')voice(b);
   else if(s.clr)arm(b,'모두 지우기',()=>{st.recent=[];save();draw();toast('최근 본 음료를 지웠어요')});
   else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];if(k==='shelf'){st.open={};st.shop=[]}save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
