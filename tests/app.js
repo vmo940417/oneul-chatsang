@@ -59,7 +59,7 @@ let bad=0,n=0;const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
  await h.screenshot({path:path.join(OUT,'14-prof.png'),fullPage:true});await h.reload();await h.waitForSelector('#pq-p-al');ok('다시 열어도 유지',(await V()).includes('갑각류')&&(await V()).includes('크레스토'));
  // v18 점검에서 고친 것
  const z=await open({viewport:{width:384,height:832}},{ob:'done',conf:true,p:{drugs:[{n:'모르는약',unk:1}],like:['aroma']}}),box=s=>z.$eval(s,e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]});
- ok('첫 화면에 추천이 다 보임',(await box('.recw'))[1]<=(await box('nav.tb'))[0]);
+ ok('홈 순서: 검색 → 내 상태 → 추천',(await box('#catb'))[1]<=(await box('.mine'))[0]&&(await box('.mine'))[1]<=(await box('.recw'))[0]);
  await z.click('#t-sit');await z.waitForSelector('#recs');ok('상황 추천에 인삼 없음',!/인삼|홍삼|쌍화|율무/.test(await z.innerText('#recs')+await z.innerText('#pk')));ok('질문은 한 번',!(await z.innerText('.mine')).includes('지금 상황은 어떠세요'));
  await z.evaluate(()=>location.hash='#/d/nokcha');await z.waitForSelector('#tmb');await z.click('#tmb');await z.click('#t-shelf');await z.waitForSelector('#tpill');ok('다른 화면에서도 타이머',(await z.innerText('#tpill')).includes('녹차'));await z.screenshot({path:path.join(OUT,'15-timer.png')});await z.clock.runFor(5000);await z.click('#tpill');await z.waitForSelector('#tmb');ok('타이머로 돌아가기',(await z.innerText('#tmb'))==='멈추기'&&!(await z.$('#tpill')));
  await z.click('#t-home');await z.clock.runFor(95000);ok('끝나면 알림',(await z.innerText('#toast')).includes('녹차, 다 됐어요')&&!(await z.$('#tpill')));
