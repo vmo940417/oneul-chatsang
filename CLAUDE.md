@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v11)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v12)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
