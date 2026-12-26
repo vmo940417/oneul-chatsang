@@ -1,7 +1,7 @@
 // 오늘찻상 서비스워커: 앱 파일만 저장해 인터넷 없이도 열리게 한다. 사용자가 입력한 정보는 여기 담지 않는다.
 // 앱 파일을 바꾸면 CACHE 번호와 app.js의 APP_VERSION을 함께 올린다
-const CACHE="oneulchatsang-v16";
-const SHELL=["./","index.html","style.css?v=16","data.js?v=16","data-more.js?v=16","health.js?v=16","rules.js?v=16","app.js?v=16","privacy.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","howto/01-home.webp","howto/02-result.webp","howto/03-brew.webp","howto/04-cat.webp","howto/05-sit.webp","howto/06-prof.webp","howto/07-shelf.webp","howto/08-add.webp","howto/09-share.webp","howto/10-set.webp","splash/cup.webp","splash/wisp.webp","splash/steam-1.webp","splash/steam-2.webp","splash/font.woff2"];
+const CACHE="oneulchatsang-v17";
+const SHELL=["./","index.html","style.css?v=17","data.js?v=17","data-more.js?v=17","health.js?v=17","rules.js?v=17","app.js?v=17","privacy.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","howto/01-home.webp","howto/02-result.webp","howto/03-brew.webp","howto/04-cat.webp","howto/05-sit.webp","howto/06-prof.webp","howto/07-shelf.webp","howto/08-add.webp","howto/09-share.webp","howto/10-set.webp","splash/cup.webp","splash/wisp.webp","splash/steam-1.webp","splash/steam-2.webp","splash/font.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("oneulchatsang-")&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
 // 새 버전이 바로 반영되도록 인터넷 먼저, 안 되면 저장해 둔 것

@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v16, `index.html`·`sw.js`의 `?v=16`도 같이)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v17, `index.html`·`sw.js`의 `?v=17`도 같이)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
@@ -37,4 +37,4 @@
 
 ## 남은 단계
 - 추정(`est`) 카페인 수치의 출처 찾기: cspi.org, health.kdca.go.kr, news.seoul.go.kr 원문은 작업 환경 네트워크에서 막혀 있었음
-- 개인정보처리방침의 문의 방법(스토어 등록 때 정함), 안드로이드 빌드, 플레이스토어 문안과 이미지
+- 안드로이드 빌드. 플레이스토어 문안과 이미지는 `store/`에 있음(화면을 바꾸면 `tests/tools/store.js`로 이미지를 다시 만들 것)
