@@ -12,6 +12,7 @@ let bad=0,n=0;const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
  const p=await open(),T=()=>p.innerText('#view'),shot=f=>p.screenshot({path:path.join(OUT,f+'.png'),fullPage:true,animations:'disabled'});
  ok('홈',(await T()).includes('오늘 뭐 마셔요?')&&(await T()).includes('오후'));await shot('1-home');
  await p.fill('#q','ㅇㄱㄹㅇ');ok('초성 검색',(await p.innerText('#sg')).includes('얼그레이'));await p.fill('#q','막걸리');ok('술 안내',(await p.innerText('#sg')).includes('오늘술상'));
+ await p.fill('#q','까페라떼');ok('까페로 쳐도 카페',(await p.innerText('#sg')).includes('카페라떼'));await p.fill('#q','까페');ok('까페 검색',(await p.innerText('#sg')).includes('카페모카'));await p.fill('#q','');
  await p.fill('#q','커피');ok('분류 이름 검색은 모두',await p.evaluate(()=>{const s=document.querySelector('#sg').innerText;return CHA.D.filter(d=>d.cat==='커피').every(d=>s.includes(d.n))}));await p.press('#q','Enter');ok('분류 검색 엔터는 목록 유지',!!(await p.$('#sg button'))&&!(await p.$('.brew')));await p.fill('#q','');
  await p.fill('#q','<img src=x>');ok('이스케이프',!(await p.$('#sg img')));await p.fill('#q','녹차');await p.press('#q','Enter');await p.waitForSelector('.brew');ok('결과',(await T()).includes('맛있게 마시는 법'));await shot('2-drink');
  await p.click('[data-shelf]');await p.click('[data-back]');ok('뒤로 → 홈',(await T()).includes('최근 본 음료'));

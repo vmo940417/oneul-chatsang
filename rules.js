@@ -23,7 +23,7 @@ function migrate(p){p=p||{};const L=a=>Array.isArray(a)?a:[],med=L(p.med),etc=L(
    cond:uniq([...L(p.cond),...etc.filter(k=>CKEY.includes(k))]).filter(k=>CKEY.includes(k)),etc:etc.filter(k=>!CKEY.includes(k))})}
 const ETC=[['preg','임신·수유 중'],['teen','어린이·청소년'],['sens','카페인에 예민해요']];
 const LIKE=[['sweet','단맛',0],['bitter','쌉쌀한 맛',1],['astr','떫은맛',2],['sour','새콤한 맛',3],['aroma','진한 향',4],['body','묵직한 맛',5]];
-const norm=s=>String(s).toLowerCase().replace(/\s+/g,'');
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/까페|까패|카패/g,'카페');
 const frac=v=>v>=3?1:v===2?.86:v===1?.72:v===0?.5:v===-1?.25:.05;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const timeOf=h=>h<5?'night':h<11?'am':h<14?'noon':h<17?'pm':h<21?'eve':'night';
