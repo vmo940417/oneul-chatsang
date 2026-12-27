@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v23',KEY='oneulchatsang.v1';
+const APP_VERSION='v24',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -328,7 +328,7 @@ const how=()=>bar('추천 원칙')+`<div class="ph"><span class="eb">추천 원�
   <div class="panel"><h2>오늘의 추천 순서</h2><p>“전체 음료”에서는 차·전통차·허브차·커피·탄산·우유·주스를 하나씩 차례로 보여드려요. 점수가 가장 높은 분류부터 시작해요. “안전 먼저” 주의가 붙는 음료는 추천하지 않아서, 건강 정보나 시간에 따라 빠지는 분류가 있을 수 있어요. 인삼차·홍삼차·쌍화차·율무차와 에너지음료는 몸 상태에 따라 조심할 점이 많아 먼저 권하지 않아요. 분류를 고르면 그 안에서 점수가 높은 순서예요.</p></div>
   <div class="panel"><h2>추천 다섯 원칙</h2><ol class="prin">${[['안전 먼저','최고 점수 제한','알레르기 성분이 들었거나 약과 함께 마시면 위험한 음료는 점수를 매기지 않고 “위험”으로 표시해요. 그보다 가벼운 주의가 있으면 다른 점이 좋아도 높은 점수를 주지 않아요.'],['상황','40점','졸림, 휴식, 감기 기운처럼 지금 고른 상황에 어울리는지 봐요.'],['맛과 취향','30점','내 건강 정보에서 고른 좋아하는 맛과 싫어하는 맛을 봐요.'],['음식 궁합','15점','케이크, 떡, 기름진 음식처럼 함께 먹는 것과 어울리는지 봐요.'],['계절과 시간','15점','더운 날과 추운 날, 아침과 밤에 어울리는지 봐요. 당이 많은 음료는 3점을 빼요.']].map(([n,p,t])=>`<li><b>${n}</b><small>${p}</small><p>${t}</p></li>`).join('')}</ol></div>
   <div class="panel"><h2>'연구'와 '전통' 표시</h2><p>'연구'는 사람을 대상으로 한 연구나 공공기관 자료가 있다는 뜻이고, 효과를 보장하지는 않아요. '전통'은 예부터 그렇게 마셔 왔다는 뜻이에요. 맛, 우리는 법, 어울림은 일반적인 방법을 앱에서 정리한 것이라 포장지 안내가 다르면 그쪽을 따르세요.</p></div><div class="panel"><h2>하루 카페인 권고량</h2><p>성인 400mg 이하, 임신부 300mg 이하, 어린이·청소년은 체중 1kg당 2.5mg 이하예요. (식품의약품안전처)</p></div>`;
-const about=()=>bar('안전 안내와 출처')+`<div class="panel"><h2>의료기기가 아니에요</h2><p>오늘찻상은 의료기기가 아니며 질병의 진단, 치료, 예방을 목적으로 하지 않아요. 앱을 보고 드시던 약을 끊거나 바꾸지 마세요.</p></div><div class="panel"><h2>급할 때</h2><p>숨쉬기 어렵거나 얼굴이 붓는 등 심한 반응이 있으면 바로 119에 연락하세요.</p></div><div class="panel"><h2>점수의 한계</h2><p>모든 알레르기와 약을 가려낼 수는 없어요. 원재료를 확인하고, 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. 돌이 안 된 아기에게는 꿀이 든 음료를 주지 마세요.</p></div><div class="panel"><h2>자료 출처</h2><ul class="src">${Object.values(SRC).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]} ↗</a></li>`).join('')}</ul></div>`;
+const about=()=>bar('안전 안내와 출처')+`<div class="panel"><h2>의료기기가 아니에요</h2><p>오늘찻상은 의료기기가 아니며 질병의 진단, 치료, 완화, 예방을 목적으로 하지 않아요. 앱을 보고 드시던 약을 끊거나 바꾸지 마세요.</p></div><div class="panel"><h2>급할 때</h2><p>숨쉬기 어렵거나 얼굴이 붓는 등 심한 반응이 있으면 바로 119에 연락하세요.</p></div><div class="panel"><h2>점수의 한계</h2><p>모든 알레르기와 약을 가려낼 수는 없어요. 원재료를 확인하고, 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. 돌이 안 된 아기에게는 꿀이 든 음료를 주지 마세요.</p></div><div class="panel"><h2>자료 출처</h2><p>주의 문구마다 근거와 확인한 정도를 따로 정리했어요. 의사·약사의 검수를 받지는 않았어요.</p><p><a class="lk srcl" href="sources.html">건강 정보 근거 자료 보기 ›</a></p><ul class="src">${Object.values(SRC).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]} ↗</a></li>`).join('')}</ul></div>`;
 /* 개인정보처리방침: 스토어용 페이지(privacy.html) 내용을 그대로 읽어 온다 */
 let pvH='';
 function priv(){if(!pvH)fetch('privacy.html').then(r=>r.text()).then(t=>{const m=new DOMParser().parseFromString(t,'text/html').querySelector('main');m.querySelector('h1').remove();m.querySelector('p').remove();pvH=m.innerHTML;if(route()==='#/priv')render()}).catch(()=>{const p=$('#pv');if(p)p.innerHTML='<p><a class="lk" href="privacy.html">개인정보처리방침 열기</a></p>'});return bar('개인정보처리방침')+`<div class="pv" id="pv">${pvH}</div>`}

@@ -47,4 +47,10 @@ for(const k of ['stat_a','ccb_am','gfc','warf','noac','levo','fexo'])ok('자몽 
 ok('칼륨 올리는 약',ev('coconut',{p:{med:['ksp']}}).score<=55);ok('디곡신 감초',ev('ssanghwa',{p:{med:['dig']}}).score<=40);ok('모르는 약',ev('gfade',{p:{drugs:[{n:'x',unk:1}]}}).score<=40);
 for(const k of H.COND.map(x=>x[0]))ok('질환 반영 '+k,C.D.some(d=>ev(d.id,{p:{cond:[k]}}).score<ev(d.id).score));
 for(const id of ['insam','hongsam']){for(const [k] of H.MEDS)ok('인삼 약 주의 '+k,ev(id,{p:{med:[k]}}).block);ok('인삼 모르는 약',ev(id,{p:{drugs:[{n:'x',unk:1}]}}).block);for(const k of ['dm','htn'])ok('인삼 질환 '+k,ev(id,{p:{cond:[k]}}).block)}
+// 근거 자료 페이지: 앱의 모든 주의 문구와 연구 문구가 실려 있는지, 없어진 문구가 남아 있지 않은지
+{const fs=require('fs'),path=require('path'),rd=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),un=s=>s.replace(/&#x27;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&'),W=rd('sources.html'),src=rd('rules.js');
+ const M=[...W.matchAll(/data-m="([^"]*)"/g)].flatMap(m=>un(m[1]).split('|')),L=src.split('\n').filter(l=>/W_\(|danger\.push\(/.test(l)&&!/const W_=/.test(l)).flatMap(l=>[...l.matchAll(/'([^']*)'|`([^`]*)`/g)].map(m=>m[1]||m[2]||'').filter(s=>/[가-힣]/.test(s)&&s.length>12));
+ ok('주의 문구를 찾음 '+L.length,L.length>=50);for(const s of L)ok('근거 자료에 있음: '+s,M.some(m=>s.includes(m)));for(const m of M)ok('앱에 있는 문구: '+m,src.includes(m));
+ const F=[...W.matchAll(/data-f="([^"]*)"/g)].map(m=>un(m[1])),R1=[...new Set(C.D.flatMap(d=>d.facts).filter(f=>f[1]==='r'||f[2]).map(f=>f[0]))];for(const s of R1)ok('연구 문구 근거: '+s,F.some(f=>s.includes(f)));
+ const miss=[...W.matchAll(/href="#([\w-]+)"/g)].map(m=>m[1]).filter(i=>!W.includes(`id="${i}"`));ok('출처 번호 이어짐 '+miss,!miss.length);ok('바깥 연결 https',[...W.matchAll(/<a href="(http[^"]+)"/g)].every(m=>m[1].startsWith('https://')))}
 console.log(`rules: 통과 ${n-bad}, 실패 ${bad}`);process.exit(bad?1:0);
