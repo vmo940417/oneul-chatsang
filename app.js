@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v29',KEY='oneulchatsang.v1';
+const APP_VERSION='v30',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -196,7 +196,7 @@ function sugg(){if(!q)return '';const L=R.search(q,D).slice(0,8),h=sitHit(q);
 const hero=(o={})=>`${top('차 먼저',{back:o.back,right:o.back?bubble('time'):''})}${o.back?'':`<div class="h1r"><h1>오늘 뭐 마셔요?</h1>${bubble('time')}</div><p class="sub">고른 음료가 내 건강과 지금 상황에 맞는지 알려 드려요</p>`}${o.mid||''}
   <form class="sbox" id="qf">${I.find}<input id="q" type="text" enterkeyhint="search" placeholder="음료 이름·상황 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q||o.v||'')}"><button type="button" class="clr" id="clr" aria-label="지우기"${q||o.v?'':' hidden'}>×</button><div id="sg">${sugg()}</div></form>
   <div class="acts">${SR?`<button class="sbtn" id="voice">${I.mic}음성 검색</button>`:''}<button class="sbtn" id="catb" aria-pressed="${!!o.cat}">${I.grid}분류/상황별 검색</button></div>`;
-/* 첫 화면: 내 상태 → 고르기 → 판단. 고르기 전에는 추천하지 않고, 추천은 '내 상황 먼저'에서만 한다 */
+/* 첫 화면: 내 상태 → 고르기 → 판단. 고르기 전에는 추천하지 않고, 추천은 '컨디션 먼저'에서만 한다 */
 function home(){const rc=st.recent.map(by);
   return hero({mid:mineCard()})+(rc.length?`<section class="sec"><details class="rc"><summary><span class="ic">${I.clock}</span><span class="rt"><b>최근 본 음료</b><small>${rc.slice(0,3).map(d=>d.n).join(' · ')}</small></span><span class="sub">${rc.length} ›</span></summary><div class="chips">${rc.map(d=>`<button class="chip" ${go_(d)}>${d.n}</button>`).join('')}</div><div class="rcx"><button class="lk" data-clr="recent">모두 지우기</button></div></details></section>`:'')
    +`<section class="sec"><button class="row" id="torec" data-go="#/sit"><span class="ic" aria-hidden="true">🍵</span><span class="rt"><b>뭘 마실지 모르겠어요</b><small>내 건강과 상황에 맞는 추천 보기</small></span><em>›</em></button></section>`}
@@ -235,9 +235,9 @@ function avoidRail(skip){
   const c={},pick=[];for(const x of L){if((c[x.d.cat]=(c[x.d.cat]||0)+1)<=3)pick.push(x);if(pick.length>=10)break}
   const why=({d,bad})=>d.caf>=20&&bad.some(x=>x.k==='sit.sleep')?`카페인이 약 ${d.caf}mg 있어 잠을 방해할 수 있어요.`:`'${bad.map(x=>x.n).join('·')}'에는 덜 어울려요.`;
   return rail('avoid','내 컨디션에 피해야 할 차 한잔',`${pick.length}개 · 옆으로 넘겨 보세요`,pick.map(x=>`<button class="mc sm no" ${go_(x.d)}><span class="nob">🚫 지금은 피하세요</span><span class="mh"><span><b class="n">${x.d.n}</b></span></span><p>${esc(why(x))}</p></button>`).join(''))}
-function sitView(){if(!sure())return top('내 상황 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">알레르기와 복용 약을 확인하면 맞는 음료를 추천해 드려요.</p><section class="mine" aria-label="내 상태">${gate()}${askSit()}${condPick()}</section>`;
+function sitView(){if(!sure())return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">알레르기와 복용 약을 확인하면 맞는 음료를 추천해 드려요.</p><section class="mine" aria-label="내 상태">${gate()}${askSit()}${condPick()}</section>`;
   const P=picks(),ks=P.map(x=>x.k),base=picksBest(),kind=base.filter(r=>!cf||r.d.cat===cf),good=kind.filter(r=>r.score>=60),f0=ks.length?good.filter(r=>fits(r.d,ks)):[],fit=f0.length>0,src=fit?f0:good.length?good:cf?kind.slice(0,1):kind,a=R.mix(src,6,3),recs=a.concat(src.filter(r=>!a.includes(r))).slice(0,15),n=recs.length,i=uo%n,r=recs[i],what=P.map(x=>x.n).join('·'),fd=r&&foods(r.d)[0];
-  return top('내 상황 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">고르는 대로 추천이 바로 바뀌어요.</p><section class="mine" aria-label="지금 상황">${askSit()}${condPick(1)}</section>${banners()}
+  return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">고르는 대로 추천이 바로 바뀌어요.</p><section class="mine" aria-label="지금 상황">${askSit()}${condPick(1)}</section>${banners()}
   <div class="sh" style="margin-top:20px"><h2>내 컨디션에 추천 차 한잔</h2>${bubble('cf')}</div><p class="sub" style="margin:-4px 0 10px">${!P.length?(now.fine?'내 건강 정보와 시간에 맞춰 골랐어요.':'상황을 고르면 그 상황에 어울리는 음료를 보여 드려요.'):fit?`내 건강 정보를 먼저 보고, <b>${what}</b>에 어울리는 음료를 골랐어요.`:`<b>${what}</b>에 맞는 ${cf||'음료'}${cf?' 종류':''}를 찾지 못해, 지금 시간에 맞는 음료를 보여 드려요.`}</p>
   ${r?mainCard(r,{open:1,eb:`${fit?what+'에 어울림':r.score<60?'참고로 보여 드려요':'지금은 이 한 잔'}${i?` · ${i+1}위`:''}`}):'<div class="calm">지금 건강 정보로는 안심하고 권할 음료를 찾지 못했어요.</div>'}
   ${n>1?rail('recs',fit?'내 컨디션에 도움이 되는 차 한잔':'지금의 추천',`${n}개 · 옆으로 넘겨 보세요`,recs.map((x,j)=>mini(x,{eb:`${j+1}위`})).join('')):''}
@@ -328,7 +328,7 @@ const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG(
 const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 내 건강과 ② 지금 상황을 먼저 확인하고 ③ 음료를 검색해요. ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
  ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 우려요. 마신 뒤 ② 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
  ['cat','분류/상황별로 찾기',[['04-cat','① 음료 종류나 ② 졸림·비 오는 날 같은 상황으로 골라요']],'마시고 싶은 음료가 떠오르지 않을 때 편해요.'],
- ['user','내 상황 먼저 — 지금 상황으로 추천받기',[['05-sit','① 시간과 ② 상황을 고르면 추천이 바로 바뀌어요'],['06-prof','알레르기·약·질환은 설정의 내 건강 정보에서 ① 검색하고 ② 골라요']],'상황을 고르면 피해야 할 음료도 아래에 보여 드려요. 고른 상황은 하루가 지나면 지워져요.'],
+ ['user','컨디션 먼저 — 지금 상황으로 추천받기',[['05-sit','① 시간과 ② 상황을 고르면 추천이 바로 바뀌어요'],['06-prof','알레르기·약·질환은 설정의 내 건강 정보에서 ① 검색하고 ② 골라요']],'상황을 고르면 피해야 할 음료도 아래에 보여 드려요. 고른 상황은 하루가 지나면 지워져요.'],
  ['shelf','내 찻장 — 집에 있는 것 중에 고르기',[['07-shelf','① 칸을 누르면 든 것이 보이고, 마실 수 있는 음료를 점수 순으로 보여 줘요'],['08-add','① 칸을 고르고 ② 음료를 넣어요']],'개봉일을 넣으면 향이 좋은 기간을 알려 드려요. 설정의 개봉 알림에서 바꿀 수 있어요.'],
  ['set','공유 · 설정',[['09-share','그림 카드에 건강 정보와 상황은 넣지 않아요'],['10-set','마신 기록, 화면 스타일, 데이터(백업·복원), 검색 팁']],'']];
 const howto=()=>bar('앱 사용법')+`<p class="sub" style="margin:0 0 10px">화면 사진의 빨간 번호를 따라 해 보세요. 사진을 누르면 크게 볼 수 있어요.</p>
@@ -337,7 +337,7 @@ const howto=()=>bar('앱 사용법')+`<p class="sub" style="margin:0 0 10px">화
   <section class="ht"><h2><span>✓</span>알아 두면 좋은 것</h2><ul><li>점수는 참고용이에요. 약이나 질환이 있으면 의사·약사와 상담하세요.</li><li>알레르기가 있으면 추천 음료도 원재료를 꼭 확인하세요. 모든 위험을 가려낼 수는 없어요.</li><li>휴대폰의 뒤로 가기를 누르면 언제나 직전 화면으로 돌아가요.</li><li>입력한 정보는 모두 이 휴대폰에만 저장돼요.</li></ul></section>`;
 const how=()=>bar('추천 원칙')+`<div class="ph"><span class="eb">추천 원칙</span><h2>음료와 내 상황을 맞추는 다섯 원칙</h2><p class="sub">점수가 어떻게 정해지는지 알려 드려요</p></div><div class="panel"><div class="legend">${[['great',`85점 이상 · ${R.band(90)[0]}`],['good',`70~84점 · ${R.band(75)[0]}`],['cond',`50~69점 · ${R.band(55)[0]}`],['bad',`50점 미만 · ${R.band(30)[0]}`],['bad','위험 · 점수 없이 표시']].map(([c,l])=>`<span><i style="background:var(--${c})"></i>${l}</span>`).join('')}</div>
   <p>네 항목을 더해 100점 만점으로 정하고, 조심할 점이 있는 음료는 점수가 일정 수준 위로 올라가지 못해요. 고르지 않은 항목은 중간 점수로 계산해요.</p><p>결과 화면에서는 <b>안전 기준</b>과 <b>지금 상황</b>(상황·음식·시간)을 따로 보여 드려요. <b>내 취향</b>(좋았어요·별로였어요)은 점수에 넣지 않아요. 점수가 같을 때 좋아한 음료를 앞에 두고, 별로였던 음료는 추천에서 빼는 데만 써요.</p></div>
-  <div class="panel"><h2>오늘의 추천 순서</h2><p>추천은 ‘내 상황 먼저’에서 보여 드려요. 고른 상황에 어울리는 음료를 점수가 높은 것부터 고르고, 앞쪽에는 같은 종류가 몰리지 않게 섞어요. “안전 먼저” 주의가 붙는 음료는 추천하지 않아서, 건강 정보나 시간에 따라 빠지는 종류가 있을 수 있어요. 인삼차·홍삼차·쌍화차·율무차와 에너지음료는 몸 상태에 따라 조심할 점이 많아 먼저 권하지 않아요. 음료 종류를 고르면 그 안에서 점수가 높은 순서예요.</p></div>
+  <div class="panel"><h2>오늘의 추천 순서</h2><p>추천은 ‘컨디션 먼저’에서 보여 드려요. 고른 상황에 어울리는 음료를 점수가 높은 것부터 고르고, 앞쪽에는 같은 종류가 몰리지 않게 섞어요. “안전 먼저” 주의가 붙는 음료는 추천하지 않아서, 건강 정보나 시간에 따라 빠지는 종류가 있을 수 있어요. 인삼차·홍삼차·쌍화차·율무차와 에너지음료는 몸 상태에 따라 조심할 점이 많아 먼저 권하지 않아요. 음료 종류를 고르면 그 안에서 점수가 높은 순서예요.</p></div>
   <div class="panel"><h2>추천 다섯 원칙</h2><ol class="prin">${[['안전 먼저','최고 점수 제한','알레르기 성분이 들었거나 약과 함께 마시면 위험한 음료는 점수를 매기지 않고 “위험”으로 표시해요. 그보다 가벼운 주의가 있으면 다른 점이 좋아도 높은 점수를 주지 않아요.'],['상황','40점','졸림, 휴식, 감기 기운처럼 지금 고른 상황에 어울리는지 봐요.'],['맛과 취향','30점','내 건강 정보에서 고른 좋아하는 맛과 싫어하는 맛을 봐요.'],['음식 궁합','15점','케이크, 떡, 기름진 음식처럼 함께 먹는 것과 어울리는지 봐요.'],['계절과 시간','15점','더운 날과 추운 날, 아침과 밤에 어울리는지 봐요. 당이 많은 음료는 3점을 빼요.']].map(([n,p,t])=>`<li><b>${n}</b><small>${p}</small><p>${t}</p></li>`).join('')}</ol></div>
   <div class="panel"><h2>'연구'와 '전통' 표시</h2><p>'연구'는 사람을 대상으로 한 연구나 공공기관 자료가 있다는 뜻이고, 효과를 보장하지는 않아요. '전통'은 예부터 그렇게 마셔 왔다는 뜻이에요. 맛, 우리는 법, 어울림은 일반적인 방법을 앱에서 정리한 것이라 포장지 안내가 다르면 그쪽을 따르세요.</p></div><div class="panel"><h2>하루 카페인 권고량</h2><p>성인 400mg 이하, 임신부 300mg 이하, 어린이·청소년은 체중 1kg당 2.5mg 이하예요. (식품의약품안전처)</p></div>`;
 const about=()=>bar('안전 안내와 출처')+`<div class="panel"><h2>의료기기가 아니에요</h2><p>오늘찻상은 의료기기가 아니며 질병의 진단, 치료, 완화, 예방을 목적으로 하지 않아요. 앱을 보고 드시던 약을 끊거나 바꾸지 마세요.</p></div><div class="panel"><h2>급할 때</h2><p>숨쉬기 어렵거나 얼굴이 붓는 등 심한 반응이 있으면 바로 119에 연락하세요.</p></div><div class="panel"><h2>점수의 한계</h2><p>모든 알레르기와 약을 가려낼 수는 없어요. 원재료를 확인하고, 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. 돌이 안 된 아기에게는 꿀이 든 음료를 주지 마세요.</p></div><div class="panel"><h2>자료 출처</h2><p>주의 문구마다 근거와 확인한 정도를 따로 정리했어요. 의사·약사의 검수를 받지는 않았어요.</p><p><a class="lk srcl" href="sources.html">건강 정보 근거 자료 보기 ›</a></p><ul class="src">${Object.values(SRC).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]} ↗</a></li>`).join('')}</ul></div>`;
