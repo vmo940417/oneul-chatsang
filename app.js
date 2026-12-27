@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v28',KEY='oneulchatsang.v1';
+const APP_VERSION='v29',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -252,13 +252,12 @@ const fresh_=d=>{const k=st.open[d.id],l=left(d);return !k?['','개봉 전']:l==
 const expList=()=>!st.exp.on?[]:st.shelf.map(by).filter(d=>left(d)!==null&&left(d)<=st.exp.days).sort((a,b)=>left(a)-left(b));
 /* 주의가 있어 추천에서 뺀 찻장 음료: 말없이 빠지지 않게 개수와 이유를 보여 준다 */
 const heldBox=L=>L.length?`<details class="care held"><summary>주의가 있어 추천에서 뺀 음료 ${L.length}개 보기</summary>${L.map(r=>row(r)).join('')}</details>`:'';
-function shelfView(){const mine=R.rank(st.shelf.map(by),ctx(),seed()),n=mine.length,old=st.shelf.map(by).filter(d=>left(d)!==null&&left(d)<=0),items=inZ(fview).sort((a,b)=>(left(a)??9999)-(left(b)??9999)),near=n&&sure()?picksBest().filter(r=>r.score>=70&&!st.shelf.includes(r.d.id)&&(!picks().length||fits(r.d,picks().map(x=>x.k)))):[];
+function shelfView(){const mine=R.rank(st.shelf.map(by),ctx(),seed()),n=mine.length,old=st.shelf.map(by).filter(d=>left(d)!==null&&left(d)<=0),items=inZ(fview).sort((a,b)=>(left(a)??9999)-(left(b)??9999));
   return top('내 찻장')+`<div class="h1r"><h1>${n?`${n}가지 있어요`:'찻장이 비어 있어요'}</h1>${n?bubble('time'):''}</div><p class="sub">${n?'지금 상태에 맞춰 마시기 좋은 순서로 골라 드려요.':'집에 있는 차와 커피를 넣으면 그중에서 점수 순으로 골라 드려요.'}</p>
   <div class="fzs">${ZN.map(([k,l,e])=>`<button class="fz" data-fview="${k}" aria-expanded="${fview===k}"><span aria-hidden="true">${e}</span><b>${l}</b><em>${inZ(k).length}</em><i aria-hidden="true">${fview===k?'▲':'▼'}</i></button>`).join('')}</div><div class="btns fadds">${ZN.map(([k,l])=>`<button class="btn" data-add="${k}">+ ${l} 추가</button>`).join('')}</div>
   ${old.length?`<button class="fover" data-fover="${zoneOf(old[0])}">⚠️ 향이 약해졌을 수 있는 것 ${old.length}개 (${old.slice(0,2).map(d=>d.n).join(', ')}${old.length>2?' 등':''}) · 눌러서 확인</button>`:''}
   ${fview?`<div class="fbox">${items.length?`<ul class="items">${items.map(d=>{const [c,t]=fresh_(d);return `<li><div><span class="in">${d.n}</span><span class="ty">${d.cat}</span></div><span class="dday ${c}">${t}</span><button class="rm" data-frm="${d.id}" aria-label="${d.n} 빼기">×</button><label>개봉일 <input type="date" data-od="${d.id}" value="${st.open[d.id]||''}" max="${R.dayKey(Date.now())}"></label></li>`}).join('')}</ul><p class="nt">향이 좋은 기간은 앱에서 정한 일반적인 기준이에요. 먹어도 되는 기한은 포장지의 날짜를 따르세요.</p>`:`<p class="nt">${ZN.find(x=>x[0]===fview)[1]} 칸이 비어 있어요.</p>`}</div>`:''}
-  ${n&&!sure()?statePill()+gateBox():n?statePill()+banners()+(mine.some(advise)?rail('cook','지금 마실 수 있는 음료',`${mine.filter(advise).length}개 · 점수 순`,mine.filter(advise).map((r,i)=>mini(r,{eb:`${i+1}위`})).join('')):'<div class="calm" style="margin-top:14px">지금은 찻장에 마음 편히 권할 음료가 없어요. 아래에서 이유를 확인해 보세요.</div>')+heldBox(mine.filter(r=>!advise(r))):''}
-  ${near.length?`<section class="sec"><div class="sh"><h2>하나 더 있으면</h2><small>찻장에 없는 추천 음료</small></div><ul class="near">${R.mix(near,5,1).map(r=>`<li><button ${go_(r.d)}><b>${r.d.n}</b><span>${r.score}점</span></button><p>${esc(reasons(r)[0][2])}</p></li>`).join('')}</ul></section>`:''}`}
+  ${n&&!sure()?statePill()+gateBox():n?statePill()+banners()+(mine.some(advise)?rail('cook','지금 마실 수 있는 음료',`${mine.filter(advise).length}개 · 점수 순`,mine.filter(advise).map((r,i)=>mini(r,{eb:`${i+1}위`})).join('')):'<div class="calm" style="margin-top:14px">지금은 찻장에 마음 편히 권할 음료가 없어요. 아래에서 이유를 확인해 보세요.</div>')+heldBox(mine.filter(r=>!advise(r))):''}`}
 /* 분류·상황 → 세부 분류 → 음료 */
 const SUBR={'차':[['밀크티·라떼',/밀크티|라떼|버블|차이/],['녹차·말차',/녹차|말차|호지|센차|옥로|용정/],['홍차',/홍차|얼그레이|다즐링|아쌈|실론|랍상|아이스티/],['우롱·백차·보이차',/./]],
  '전통차':[['곡물·콩차',/보리|옥수수|메밀|현미|결명자|율무|미숫|검은콩|숭늉/],['과일·열매차',/대추|유자|오미자|모과|매실|배숙|호박/],['뿌리·한방차',/생강|쌍화|삼차|구기자|도라지|우엉|돼지감자|둥굴레|계피|제호|헛개/],['꽃·잎차',/연잎|국화|쑥|감잎|민들레/],['그 밖에',/./]],

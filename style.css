@@ -304,9 +304,6 @@ input[type=date]{font:inherit;font-size:calc(16px*var(--fs));border:1px solid va
 .expl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
 .expl small{display:block;color:var(--mu);font-size:calc(12.5px*var(--fs))}
 .tb .bdg{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:999px;background:var(--bad);color:light-dark(#fff,#111);font:800 11px/18px var(--sans);text-align:center;padding:0 4px;font-style:normal}
-.near li{flex-wrap:wrap}
-.near li p{margin:2px 0 0;font-size:calc(13.5px*var(--fs));color:var(--mu)}
-.near li p b{color:var(--ink)}
 .act{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-top:8px;padding:0 14px}
 .act summary{min-height:50px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}
 .act summary::-webkit-details-marker{display:none}
@@ -317,9 +314,6 @@ input[type=date]{font:inherit;font-size:calc(16px*var(--fs));border:1px solid va
 .act p{margin:0 0 12px;color:var(--mu);font-size:calc(13.5px*var(--fs))}
 .act small{color:var(--mu)}
 .act .btn{margin:0 0 12px}
-.near{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
-.near li>button:first-child{width:100%;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;min-height:48px;font-size:calc(15px*var(--fs));display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.near span{color:var(--mu);font-size:calc(14px*var(--fs))}
 .ghost{position:fixed;z-index:5;overflow:hidden;margin:0;pointer-events:none;background:var(--bg)}
 .ghost,.ghost *{animation:none!important}
 .lay.pp{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
