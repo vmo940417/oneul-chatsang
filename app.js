@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v36',KEY='oneulchatsang.v1';
+const APP_VERSION='v37',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -319,7 +319,7 @@ const SPOP={style:()=>`${[['style','색 테마'],['bright','밝기'],['fs','글�
  tips:()=>`<ul class="tips">${[['초성만 입력','ㅇㄱㄹㅇ → 얼그레이, ㄴㅊ → 녹차'],['일부 글자만 입력','라떼 → 카페라떼와 고구마라떼가 모두 나와요'],['상황으로 찾기','졸림, 해장, 갈증처럼 적으면 상황에 맞는 음료를 보여 줘요'],['말로 찾기','음성 검색을 누르고 음료 이름만 말해 주세요']].map(([t,d])=>`<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>`};
 const popRow=(k,e,t,d)=>`<button class="row" data-pop="${k}" aria-expanded="${setOpen===k}"><span class="ic" aria-hidden="true">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span><em>›</em></button>${setOpen===k?`<div class="spop" id="spop">${SPOP[k]()}</div>`:''}`;
 const lab_=k=>UIS[k].find(x=>x[0]===st[k])[1];
-const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+'<button class="row" data-invite="1"><span class="ic" aria-hidden="true">📤</span><span class="rt"><b>친구에게 알리기</b><small>설치 페이지 링크 보내기</small></span><em>›</em></button>';
+const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황');
 /* 앱 사용법: 사진은 tests/tools/howto.js로 만든다 */
 const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 내 건강과 ② 지금 상황을 먼저 확인하고 ③ 음료를 검색해요. ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
  ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 우려요. 마신 뒤 ② 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
@@ -434,10 +434,6 @@ async function share(d){const r=R.evaluate(d,ctx());if(r.score===null||!sure())r
   catch(x){if(shot===me)box.innerHTML='<p class="nt">그림을 만들지 못했어요. 링크로 보내 주세요.</p>'}}
 async function sendText(){const s=shot;if(!s)return;const text=shareText(s.r),url=location.href.split('#')[0]+'#/d/'+s.r.d.id;if(navigator.share)try{return await navigator.share({title:'오늘찻상',text,url})}catch(x){if(x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요. 대화창에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}}
-/* 친구에게 알리기: 휴대폰 공유 창, 없으면 링크 복사 (술상과 같은 방식). 건강 정보는 넣지 않는다 */
-async function invite(){const url=new URL('./',location.href.split('#')[0]).href;
-  if(navigator.share)try{return await navigator.share({title:'오늘찻상',text:'상황에 맞는 차·커피·음료를 골라 주는 앱, 오늘찻상',url})}catch(x){if(x.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 대화창에 붙여 넣어 주세요')}catch(x){toast(url)}}
 /* 검색해서 열기: 이름, 초성, 상황을 차례로 본다 */
 function openQ(v){const t=v.trim(),L=R.search(t,D),h=sitHit(t);if(!t||R.ALCOHOL.test(t)||catQ(t))return false;if(h&&!(L[0]&&[L[0].n,...(L[0].q||'').split(',')].some(n=>R.norm(n)===R.norm(t))))return sitGo(h.k),true;if(!L[0])return false;note=R.norm(t)===R.norm(L[0].n)?'':`"${t}" → ${L[0].n}(으)로 찾았어요`;go('#/d/'+L[0].id);return true}
 function voice(b){let got=0;const r=new SR();r.lang='ko-KR';r.onresult=e=>{got=1;const v=e.results[0][0].transcript.trim().replace(/[.。]$/,'');if(!openQ(v)){q=v;render()}};
@@ -519,7 +515,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='bksave')bkSave();else if(b.id==='bkopen')$('#bkf').click();else if(b.id==='bkno'){bk=null;draw()}
   else if(b.id==='bkyes'){const ob=st.ob||'done';st=bk;st.ob=ob;bk=null;save();look();draw();toast('백업을 불러왔어요')}
   else if(s.shelf){tog(st.shelf,s.shelf);save();draw();toast(st.shelf.includes(s.shelf)?'찻장에 넣었어요':'찻장에서 뺐어요')}
-  else if(s.invite)invite();else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
+  else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
   else if(b.id==='voice')voice(b);
   else if(s.clr)arm(b,'모두 지우기',()=>{st.recent=[];save();draw();toast('최근 본 음료를 지웠어요')});
   else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
