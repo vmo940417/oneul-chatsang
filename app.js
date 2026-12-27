@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v31',KEY='oneulchatsang.v1';
+const APP_VERSION='v32',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -190,9 +190,12 @@ function homeList(){const ks=picks().map(x=>x.k),L=picksBest(),ok=L.filter(r=>r.
   const one=CATS.map(([c])=>a.find(r=>r.d.cat===c)||ok.find(r=>r.d.cat===c)||L.find(r=>r.d.cat===c)).filter(Boolean),hi=Math.max(...one.filter(r=>!a.length||a.includes(r)).map(r=>r.score)),top=one.findIndex(r=>r.score===hi&&(!a.length||a.includes(r)));
   return one.length?one.slice(top).concat(one.slice(0,top)):L.slice(0,1)}
 const sitHit=v=>{const t=R.norm(v);return t.length>1?ALLP.find(x=>x.k.startsWith('sit')&&(R.norm(x.n).includes(t)||x.s.split(',').some(y=>y.includes(t)||(y.length>1&&t.includes(y))))):null};
-function sugg(){if(!q)return '';const L=R.search(q,D).slice(0,8),h=sitHit(q);
+/* 분류 이름으로 찾으면 그 분류의 음료를 모두 보여 준다. '차'는 이름에 '차'가 든 음료 검색으로 둔다 */
+const CATQ={'커피':'커피','전통차':'전통차','허브차':'허브차','탄산':'탄산','탄산음료':'탄산','우유':'우유·주스','주스':'우유·주스','우유주스':'우유·주스','우유·주스':'우유·주스'};
+const catQ=v=>{const k=v.replace(/\s/g,'');return Object.hasOwn(CATQ,k)?CATQ[k]:''};
+function sugg(){if(!q)return '';const c=catQ(q),F=R.search(q,D),L=c?[...new Set([...F.filter(d=>R.norm(d.n)===R.norm(q)),...D.filter(d=>d.cat===c)])]:F.slice(0,8),h=sitHit(q);
   if(R.ALCOHOL.test(q))return '<div class="sg"><p>술과 논알코올 술은 다루지 않아요. 술은 오늘술상에서 찾아보세요.</p></div>';
-  return `<div class="sg">${h?`<button type="button" data-sitgo="${h.k}"><span>${h.e} <b>${h.n}</b>에 맞는 음료 보기</span><small>상황</small></button>`:''}${L.map(d=>`<button type="button" ${go_(d)}><span>${d.n}</span>${R.evaluate(d,ctx()).score===null?'<em class="rk">위험</em>':`<small>${d.cat}</small>`}</button>`).join('')}${L.length||h?'':`<p>“${esc(q)}”은(는) 아직 없어요. 다른 이름이나 초성으로 찾아보세요.</p><button type="button" data-go="#/cat"><span>분류에서 음료 고르기</span></button>`}</div>`}
+  return `<div class="sg">${c?`<p>${c} ${L.length}가지 · 아래로 넘겨 보세요</p>`:''}${h?`<button type="button" data-sitgo="${h.k}"><span>${h.e} <b>${h.n}</b>에 맞는 음료 보기</span><small>상황</small></button>`:''}${L.map(d=>`<button type="button" ${go_(d)}><span>${d.n}</span>${R.evaluate(d,ctx()).score===null?'<em class="rk">위험</em>':`<small>${d.cat}</small>`}</button>`).join('')}${L.length||h?'':`<p>“${esc(q)}”은(는) 아직 없어요. 다른 이름이나 초성으로 찾아보세요.</p><button type="button" data-go="#/cat"><span>분류에서 음료 고르기</span></button>`}</div>`}
 const hero=(o={})=>`${top('차 먼저',{back:o.back,right:o.back?bubble('time'):''})}${o.back?'':`<div class="h1r"><h1>오늘 뭐 마셔요?</h1>${bubble('time')}</div><p class="sub">고른 음료가 내 건강과 지금 상황에 맞는지 알려 드려요</p>`}${o.mid||''}
   <form class="sbox" id="qf">${I.find}<input id="q" type="text" enterkeyhint="search" placeholder="음료 이름·상황 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q||o.v||'')}"><button type="button" class="clr" id="clr" aria-label="지우기"${q||o.v?'':' hidden'}>×</button><div id="sg">${sugg()}</div></form>
   <div class="acts">${SR?`<button class="sbtn" id="voice">${I.mic}음성 검색</button>`:''}<button class="sbtn" id="catb" aria-pressed="${!!o.cat}">${I.grid}분류/상황별 검색</button></div>`;
@@ -442,7 +445,7 @@ async function share(d){const r=R.evaluate(d,ctx());if(r.score===null||!sure())r
 async function sendText(){const s=shot;if(!s)return;const text=shareText(s.r),url=location.href.split('#')[0]+'#/d/'+s.r.d.id;if(navigator.share)try{return await navigator.share({title:'오늘찻상',text,url})}catch(x){if(x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요. 대화창에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}}
 /* 검색해서 열기: 이름, 초성, 상황을 차례로 본다 */
-function openQ(v){const t=v.trim(),L=R.search(t,D),h=sitHit(t);if(!t||R.ALCOHOL.test(t))return false;if(h&&!(L[0]&&[L[0].n,...(L[0].q||'').split(',')].some(n=>R.norm(n)===R.norm(t))))return sitGo(h.k),true;if(!L[0])return false;note=R.norm(t)===R.norm(L[0].n)?'':`"${t}" → ${L[0].n}(으)로 찾았어요`;go('#/d/'+L[0].id);return true}
+function openQ(v){const t=v.trim(),L=R.search(t,D),h=sitHit(t);if(!t||R.ALCOHOL.test(t)||catQ(t))return false;if(h&&!(L[0]&&[L[0].n,...(L[0].q||'').split(',')].some(n=>R.norm(n)===R.norm(t))))return sitGo(h.k),true;if(!L[0])return false;note=R.norm(t)===R.norm(L[0].n)?'':`"${t}" → ${L[0].n}(으)로 찾았어요`;go('#/d/'+L[0].id);return true}
 function voice(b){let got=0;const r=new SR();r.lang='ko-KR';r.onresult=e=>{got=1;const v=e.results[0][0].transcript.trim().replace(/[.。]$/,'');if(!openQ(v)){q=v;render()}};
   r.onerror=e=>{got=1;toast(/not-allowed/.test(e.error)?'마이크 권한을 허용해 주세요':'음성을 알아듣지 못했어요. 다시 말씀해 주세요')};r.onend=()=>{b.removeAttribute('aria-pressed');if(!got)toast('음성을 알아듣지 못했어요. 다시 말씀해 주세요')};b.setAttribute('aria-pressed','true');toast('🎤 듣고 있어요… 음료 이름을 말씀해 주세요');try{r.start()}catch(e){}}
 function sitGo(k){if(!isOn(k))pkSet('now',k);q='';toast(`지금 상황에 '${ALLP.find(x=>x.k===k).n}'을(를) ${sure()?'넣고 맞는 음료를 찾았어요':'넣었어요'}`);go('#/sit')}
