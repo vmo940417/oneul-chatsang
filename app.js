@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v34',KEY='oneulchatsang.v1';
+const APP_VERSION='v35',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -156,10 +156,10 @@ const mrow=(l,b,i,a)=>`<button class="mrow" ${a}><span>${l}</span><b>${b}</b><i>
 const condPick=h=>`<div class="mcond">${h?'':'<h2>지금 상황은 어떠세요?</h2>'}${pkr('now')}</div>`;
 /* 시간대가 바뀌었는데 앞에서 고른 상황이 남아 있으면 카드 안에서 한 줄로 묻는다 */
 const askSit=()=>picks().length&&now.mt&&now.mt!==autoTime()?`<div class="mask" role="status"><p>${TIME.find(t=>t[0]===now.mt)[1]}에 고른 <b>${ptxt()}</b>, 아직 그대로인가요?</p><div><button data-still="1">그대로예요</button><button data-better="1">바뀌었어요</button></div></div>`:'';
-/* 상황을 고르는 동안에는 접지 않는다. 화면을 옮기면 한 줄로 접힌다 */
-function mineCard(res){const v=mgOf(today()),l=limit(),ok=sure(),ask=askSit(),fold=ok&&condSet()&&!ask&&(res||!picking),
+/* 상황을 고르는 동안에는 접지 않는다. 화면을 옮기면 한 줄로 접힌다. 첫 화면은 밥상처럼 늘 접어 두고, '아직 그대로인가요?'는 컨디션 먼저 탭과 음료 화면에서 묻는다 */
+function mineCard(res){const v=mgOf(today()),l=limit(),ok=sure(),ask=askSit(),fold=ok&&condSet()&&(res?!ask:!picking),
   caf=mrow('카페인',l&&v>l?`<em>오늘 ${v}mg · 권고량 넘음</em>`:`오늘 ${v}mg${l?` · ${l-v}mg 남음`:''}`,'기록','data-go="#/log"');
-  if(fold)return `<section class="mine" aria-label="내 상태"><div class="duo">${mrow('건강','반영 중','수정','data-go="#/prof"')}${mrow('상황',picks().length?condTxt():'평소대로','수정','data-state="1"')}</div>${caf}</section>`;
+  if(fold)return `<section class="mine" aria-label="내 상태"><div class="duo">${mrow('건강','반영 중','수정','data-go="#/prof"')}${mrow('컨디션',picks().length?condTxt():'평소대로','수정','data-state="1"')}</div>${caf}</section>`;
   return `<section class="mine" aria-label="내 상태">${ok?mrow('건강','내 정보 반영 중','조회·수정','data-go="#/prof"'):gate()}${caf}${ask}${res&&condSet()?mrow('상황',condTxt(),'바꾸기','data-state="1"'):condPick()}</section>`}
 const statePill=()=>`<button class="stp" data-state="1"><span>지금 상황</span><b>${condTxt()||'아직 안 골랐어요'}</b><i>${condTxt()?'바꾸기':'고르기'}</i></button>`;
 /* 건강 정보에 따른 안내: 접어 두고 눌렀을 때만 보여 준다 */
