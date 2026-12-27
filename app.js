@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v22',KEY='oneulchatsang.v1';
+const APP_VERSION='v23',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -9,7 +9,7 @@ const TABS=['#/','#/sit','#/shelf'];
 /* 화면 스타일 */
 const UIS={style:[['tea','홍차 브라운','linear-gradient(140deg,#6b3608,#96500f 55%,#e0a95a)'],['green','말차 그린','linear-gradient(140deg,#0f2a1f,#24503b 55%,#4f8a68)'],['navy','미드나잇 네이비','linear-gradient(140deg,#0f2340,#1f3f6e 55%,#3f6aa3)'],['wine','히비스커스 레드','linear-gradient(140deg,#4a0d22,#7a1f3d 55%,#a3385a)']],
  bright:[['auto','시스템 따라'],['light','라이트'],['dark','다크']],fs:[['s','작게'],['m','보통'],['l','크게'],['xl','아주 크게']]};
-const fresh=()=>({p:{al:[],med:[],drugs:[],cond:[],etc:[],until:{},like:[],hate:[]},conf:{},kg:null,shelf:[],shop:[],open:{},log:[],recent:[],fb:{},exp:{on:true,days:7},expDay:'',ob:'',view:'#/',now:null,style:'tea',fs:'m',bright:'auto'});
+const fresh=()=>({p:{al:[],med:[],drugs:[],cond:[],etc:[],until:{},like:[],hate:[]},conf:{},kg:null,shelf:[],open:{},log:[],recent:[],fb:{},exp:{on:true,days:7},expDay:'',ob:'',view:'#/',now:null,style:'tea',fs:'m',bright:'auto'});
 /* 저장된 값은 아는 것만 골라 읽는다 */
 const arr=(a,ok)=>Array.isArray(a)?[...new Set(a)].filter(ok):[];
 const DAY=/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,KEEP=60;
@@ -27,7 +27,7 @@ function cleanP(o){const p=R.migrate(o),s=fresh().p;for(const k in LISTS)s[k]=ar
 function clean(o){const s=fresh();if(!o||typeof o!=='object')return s;s.p=cleanP(o.p);
   if(o.kg>=5&&o.kg<=200)s.kg=+o.kg;s.shelf=arr(o.shelf,by);for(const i of s.shelf){const v=o.open&&o.open[i];if(typeof v==='string'&&DAY.test(v))s.open[i]=v}
   if(Array.isArray(o.log))s.log=o.log.filter(x=>x&&by(x.i)&&Number.isFinite(x.t)&&x.t>Date.now()-KEEP*864e5&&x.t<Date.now()+864e5&&[.5,1,1.5,2,2.5,3].includes(x.c)).map(({i,t,c})=>({i,t,c})).slice(-1000);
-  s.recent=arr(o.recent,by).slice(0,12);s.shop=arr(o.shop,by);for(const k in UIS)if(UIS[k].some(x=>x[0]===o[k]))s[k]=o[k];
+  s.recent=arr(o.recent,by).slice(0,12);for(const k in UIS)if(UIS[k].some(x=>x[0]===o[k]))s[k]=o[k];
   if(o.fb&&typeof o.fb==='object')for(const d of D)if(o.fb[d.id]===1||o.fb[d.id]===-1)s.fb[d.id]=o.fb[d.id];
   if(o.conf===true)s.conf={al:true,med:true,cond:true};else if(o.conf&&typeof o.conf==='object')for(const k of ['al','med','cond'])if(o.conf[k]===true)s.conf[k]=true;   // v7까지는 하나로 확인했다
   if(s.p.al.length)delete s.conf.al;if(s.p.med.length||s.p.drugs.length)delete s.conf.med;if(s.p.cond.length)delete s.conf.cond;
@@ -211,11 +211,10 @@ function mainCard(r,o){const d=r.d,hard=r.score===null,warn=reasons(r)[0][0]==='
   ${st.p.al.length?'<p class="est">원재료를 꼭 확인하세요.</p>':''}<p class="est med">참고용 정보이며 의료기기가 아니에요.${health()?' 약이나 질환이 있으면 드시기 전에 의사·약사와 상담하세요.':''}</p>
   ${hard?'<button class="btn w" data-other="1">다른 음료 보기</button>':`<div class="btns"><button class="btn g" ${o.open?'data-unext="1"':'data-other="1"'}>다른 음료 보기</button><button class="btn g" data-share="${d.id}">공유하기</button></div>`}
   ${o.open||hard?'':`<div class="fb"><span>마셔 봤다면</span><button data-fb="${d.id}" data-v="1" aria-pressed="${fv>0}">좋았어요</button><button data-fb="${d.id}" data-v="-1" aria-pressed="${fv<0}">별로였어요</button></div>${explain(r)}`}</article>`}
-/* 추천 다음 할 일: 마시는 법 · 준비물 · 맛 · 함께 먹을 것 · 알아 둘 것 */
+/* 추천 다음 할 일: 마시는 법 · 맛 · 함께 먹을 것 · 알아 둘 것 */
 function actBox(d){const b=d.brew,on=st.shelf.includes(d.id),fd=foods(d),box=(k,t,h)=>`<details class="act" data-act="${k}"${actOpen.has(k)?' open':''}><summary>${t}</summary>${h}</details>`;
   return `<section class="sec acts2"><div class="sh"><h2>마시기로 했다면</h2></div><div class="btns"><button class="btn g" data-shelf="${d.id}" aria-pressed="${on}">${on?'찻장에서 빼기':'찻장에 넣기'}</button><button class="btn" data-drank="${d.id}">마셨어요</button></div>
   ${box('how','🫖 맛있게 마시는 법',`<div class="brew"><div class="spec"><div class="a"><small>양</small><b>${b.amt}</b></div><div><small>온도</small><b>${b.t===null?'차게':b.t+'℃'}</b></div><div><small>시간</small><b>${b.s?dur(b.s):'바로'}</b></div></div><ol>${b.how.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>🧊 차갑게</b> ${b.ice}</p><p><b>💡 비법</b> ${d.tip}</p></div>`)}
-  ${on?'':box('buy','🛒 준비물과 장보기',`<ul><li><b>${b.amt}</b></li></ul>${st.shop.includes(d.id)?'<p>장보기 목록에 담겨 있어요. 내 찻장 탭에서 볼 수 있어요.</p>':`<button class="btn g w" data-shop="${d.id}">장보기에 담기</button>`}`)}
   ${box('taste','👅 맛',`<div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><i style="--v:${d.taste[i]*20}%"></i><small>${['없음','약함','약함','보통','강함','강함'][d.taste[i]]}</small></div>`).join('')}</div>`)}
   ${fd.length?box('food','🍪 함께하면 좋은 것',`<ul>${fd.map(([k,e,l])=>`<li>${e} ${l}</li>`).join('')}</ul>`):''}
   ${box('facts','📚 알아 두면 좋아요',`<ul class="fct">${d.facts.map(f=>`<li><span class="ev ${f[1]}">${f[1]==='r'?'연구':'전통'}</span>${f[0]}${link(f[2])}</li>`).join('')}<li><span class="ev">카페인</span>${d.caf?`${d.ml}ml 한 잔에 약 ${d.caf}mg${d.cs==='est'?'(추정)':''}. 제품과 우리는 법에 따라 달라요.`:'원래 들어 있지 않아요.'}${link(d.caf?d.cs:'')}</li>${d.su>=2?'<li><span class="ev">당류</span>단맛을 넣는 음료라 당이 많은 편이에요.</li>':''}</ul>`)}</section>`}
@@ -238,16 +237,15 @@ const inZ=z=>st.shelf.map(by).filter(d=>zoneOf(d)===z);
 const left=d=>{const k=st.open[d.id],f=R.FRESH[d.cat];return k&&f?f-R.daysSince(k,Date.now()):null};
 const fresh_=d=>{const k=st.open[d.id],l=left(d);return !k?['','개봉 전']:l===null?['',`개봉 ${R.daysSince(k,Date.now())}일째`]:l<=0?['over','향 약해짐']:[l<=7?'soon':'',`향 D-${l}`]};
 const expList=()=>!st.exp.on?[]:st.shelf.map(by).filter(d=>left(d)!==null&&left(d)<=st.exp.days).sort((a,b)=>left(a)-left(b));
-const shopBox=()=>st.shop.length?`<section class="sec shop"><div class="sh"><h2>장보기 목록</h2><small>${st.shop.length}개</small></div><ul>${st.shop.map(by).map(d=>`<li><b>${d.n}</b>${R.evaluate(d,ctx()).score===null?'<span class="al">위험</span>':''}<button class="btn g" data-bought="${d.id}">샀어요</button><button class="rm" data-shopx="${d.id}" aria-label="${d.n} 빼기">×</button></li>`).join('')}</ul></section>`:'';
 /* 주의가 있어 추천에서 뺀 찻장 음료: 말없이 빠지지 않게 개수와 이유를 보여 준다 */
 const heldBox=L=>L.length?`<details class="care held"><summary>주의가 있어 추천에서 뺀 음료 ${L.length}개 보기</summary>${L.map(r=>row(r)).join('')}</details>`:'';
 function shelfView(){const mine=R.rank(st.shelf.map(by),ctx(),seed()),n=mine.length,old=st.shelf.map(by).filter(d=>left(d)!==null&&left(d)<=0),items=inZ(fview).sort((a,b)=>(left(a)??9999)-(left(b)??9999)),near=n?picksBest().filter(r=>r.score>=70&&!st.shelf.includes(r.d.id)&&(!picks().length||fits(r.d,picks().map(x=>x.k)))):[];
   return top('내 찻장')+`<div class="h1r"><h1>${n?`${n}가지 있어요`:'찻장이 비어 있어요'}</h1>${n?bubble('time'):''}</div><p class="sub">${n?'지금 상태에 맞춰 마시기 좋은 순서로 골라 드려요.':'집에 있는 차와 커피를 넣으면 그중에서 점수 순으로 골라 드려요.'}</p>
   <div class="fzs">${ZN.map(([k,l,e])=>`<button class="fz" data-fview="${k}" aria-expanded="${fview===k}"><span aria-hidden="true">${e}</span><b>${l}</b><em>${inZ(k).length}</em><i aria-hidden="true">${fview===k?'▲':'▼'}</i></button>`).join('')}</div><div class="btns fadds">${ZN.map(([k,l])=>`<button class="btn" data-add="${k}">+ ${l} 추가</button>`).join('')}</div>
   ${old.length?`<button class="fover" data-fover="${zoneOf(old[0])}">⚠️ 향이 약해졌을 수 있는 것 ${old.length}개 (${old.slice(0,2).map(d=>d.n).join(', ')}${old.length>2?' 등':''}) · 눌러서 확인</button>`:''}
-  ${fview?`<div class="fbox">${items.length?`<ul class="items">${items.map(d=>{const [c,t]=fresh_(d);return `<li><div><span class="in">${d.n}</span><span class="ty">${d.cat}</span></div><span class="dday ${c}">${t}</span><button class="rm" data-frm="${d.id}" aria-label="${d.n} 빼기">×</button><label>개봉일 <input type="date" data-od="${d.id}" value="${st.open[d.id]||''}" max="${R.dayKey(Date.now())}"></label></li>`}).join('')}</ul><p class="nt">향이 좋은 기간은 앱에서 정한 일반적인 기준이에요. 먹어도 되는 기한은 포장지의 날짜를 따르세요.</p>`:`<p class="nt">${ZN.find(x=>x[0]===fview)[1]} 칸이 비어 있어요.</p>`}</div>`:''}${shopBox()}
+  ${fview?`<div class="fbox">${items.length?`<ul class="items">${items.map(d=>{const [c,t]=fresh_(d);return `<li><div><span class="in">${d.n}</span><span class="ty">${d.cat}</span></div><span class="dday ${c}">${t}</span><button class="rm" data-frm="${d.id}" aria-label="${d.n} 빼기">×</button><label>개봉일 <input type="date" data-od="${d.id}" value="${st.open[d.id]||''}" max="${R.dayKey(Date.now())}"></label></li>`}).join('')}</ul><p class="nt">향이 좋은 기간은 앱에서 정한 일반적인 기준이에요. 먹어도 되는 기한은 포장지의 날짜를 따르세요.</p>`:`<p class="nt">${ZN.find(x=>x[0]===fview)[1]} 칸이 비어 있어요.</p>`}</div>`:''}
   ${n?statePill()+banners()+(mine.some(advise)?rail('cook','지금 마실 수 있는 음료',`${mine.filter(advise).length}개 · 점수 순`,mine.filter(advise).map((r,i)=>mini(r,{eb:`${i+1}위`})).join('')):'<div class="calm" style="margin-top:14px">지금은 찻장에 마음 편히 권할 음료가 없어요. 아래에서 이유를 확인해 보세요.</div>')+heldBox(mine.filter(r=>!advise(r))):''}
-  ${near.length?`<section class="sec"><div class="sh"><h2>하나 더 있으면</h2><small>찻장에 없는 추천 음료</small></div><ul class="near">${R.mix(near,5,1).map(r=>`<li><button ${go_(r.d)}><b>${r.d.n}</b><span>${r.score}점</span></button><p>${esc(reasons(r)[0][2])}</p>${st.shop.includes(r.d.id)?'<p>장보기에 담았어요</p>':`<button class="lk" data-shop="${r.d.id}">장보기에 담기</button>`}</li>`).join('')}</ul></section>`:''}`}
+  ${near.length?`<section class="sec"><div class="sh"><h2>하나 더 있으면</h2><small>찻장에 없는 추천 음료</small></div><ul class="near">${R.mix(near,5,1).map(r=>`<li><button ${go_(r.d)}><b>${r.d.n}</b><span>${r.score}점</span></button><p>${esc(reasons(r)[0][2])}</p></li>`).join('')}</ul></section>`:''}`}
 /* 분류·상황 → 세부 분류 → 음료 */
 const SUBR={'차':[['밀크티·라떼',/밀크티|라떼|버블|차이/],['녹차·말차',/녹차|말차|호지|센차|옥로|용정/],['홍차',/홍차|얼그레이|다즐링|아쌈|실론|랍상|아이스티/],['우롱·백차·보이차',/./]],
  '전통차':[['곡물·콩차',/보리|옥수수|메밀|현미|결명자|율무|미숫|검은콩|숭늉/],['과일·열매차',/대추|유자|오미자|모과|매실|배숙|호박/],['뿌리·한방차',/생강|쌍화|삼차|구기자|도라지|우엉|돼지감자|둥굴레|계피|제호|헛개/],['꽃·잎차',/연잎|국화|쑥|감잎|민들레/],['그 밖에',/./]],
@@ -353,7 +351,7 @@ const SHEET={
   return `<div class="obh"><div class="obdots">${OBS.slice(1,5).map((x,i)=>`<i class="${i+1<=sh.step?'on':''}"></i>`).join('')}</div>${k==='done'?'':'<button class="obx" data-skip="1">나중에 할게요</button>'}</div><h2 id="sht" tabindex="-1">${t}</h2><p class="obl">${l}</p><div class="obb">${b}</div><div class="obf">${f}</div>`}};
 const addFind=()=>(addQ.trim()?R.search(addQ,D):CATS.flatMap(([c])=>D.filter(d=>d.cat===c&&zoneOf(d)===zone))).filter(d=>!st.shelf.includes(d.id));
 const addRows=()=>addFind().map(d=>`<button data-fadd="${d.id}"><span><span class="e" aria-hidden="true">${d.e}</span>${d.n}</span><em>＋</em></button>`).join('')||`<p>${addQ.trim()?'찾는 음료가 없거나 이미 넣었어요.':'모두 들어 있어요.'}</p>`;
-function addShelf(id){const d=by(id);if(!st.shelf.includes(id))st.shelf.push(id);st.shop=st.shop.filter(x=>x!==id);zone=zoneOf(d);addQ='';addNote=`${d.n}을(를) ${ZN.find(x=>x[0]===zone)[1]} 칸에 넣었어요`;save()}
+function addShelf(id){const d=by(id);if(!st.shelf.includes(id))st.shelf.push(id);zone=zoneOf(d);addQ='';addNote=`${d.n}을(를) ${ZN.find(x=>x[0]===zone)[1]} 칸에 넣었어요`;save()}
 /* 입력란이 있는 시트는 위에 붙이고 키보드를 뺀 보이는 높이에 맞춘다 */
 function fitSheet(){const s=$('#sheet'),v=window.visualViewport,t=!!sh&&['ob','state','add'].includes(sh.k);s.classList.toggle('top',t);s.style.top=t&&v?v.offsetTop+'px':'';s.style.height=t&&v?v.height+'px':''}
 if(window.visualViewport)for(const e of ['resize','scroll'])visualViewport.addEventListener(e,fitSheet);
@@ -499,9 +497,6 @@ document.addEventListener('click',e=>{
   else if(s.fview){fview=fview===s.fview?'':s.fview;draw()}else if(s.fover){fview=s.fover;draw();$('.fbox').scrollIntoView({block:'nearest'})}
   else if(s.add){zone=s.add;addQ='';addNote='';openSheet('add')}else if(s.zone){zone=s.zone;addQ='';addNote='';draw()}
   else if(s.fadd){addShelf(s.fadd);draw()}
-  else if(s.shop){if(!st.shop.includes(s.shop))st.shop.push(s.shop);save();draw();toast('장보기 목록에 담았어요. 내 찻장 탭에서 볼 수 있어요')}
-  else if(s.bought){const d=by(s.bought);addShelf(d.id);draw();toast(`${d.n}을(를) 찻장에 넣었어요`)}
-  else if(s.shopx){st.shop=st.shop.filter(x=>x!==s.shopx);save();draw()}
   else if(s.expgo){const f=()=>{fview=zoneOf(expList()[0]);redraw();const el=$('.fbox');if(el)el.scrollIntoView({block:'nearest'})};if(route()==='#/shelf')closeSheet(f);else{go('#/shelf');f()}}
   else if(s.expon){st.exp.on=s.expon==='1';save();draw()}else if(s.expd){st.exp.days=+s.expd;save();draw()}
   else if(s.frm){st.shelf=st.shelf.filter(x=>x!==s.frm);delete st.open[s.frm];save();draw();toast('찻장에서 뺐어요')}
@@ -520,7 +515,7 @@ document.addEventListener('click',e=>{
   else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
   else if(b.id==='voice')voice(b);
   else if(s.clr)arm(b,'모두 지우기',()=>{st.recent=[];save();draw();toast('최근 본 음료를 지웠어요')});
-  else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];if(k==='shelf'){st.open={};st.shop=[]}save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
+  else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];if(k==='shelf'){st.open={}}save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
 document.addEventListener('toggle',e=>{const t=e.target,L=t.classList;if(!L)return;if(L.contains('care')&&!L.contains('held'))careOpen=t.open;if(L.contains('ex'))exOpen=t.open;if(L.contains('act'))actOpen[t.open?'add':'delete'](t.dataset.act)},true);
 document.addEventListener('input',e=>{const x=e.target;if(x.id==='q'){q=x.value;$('#sg').innerHTML=sugg();$('#clr').hidden=!q}else if(x.id==='fq'){addQ=x.value;$('#fquick').innerHTML=addRows();$('#fnote').textContent=''}else if(x.id&&x.id.startsWith('pq-')){const k=x.id.slice(3);if(pkO!==k)pkShow(k);pkQ=x.value;$('#pl-'+k).innerHTML=pkRows(kindOf(k))}});
 document.addEventListener('focusin',e=>{const i=e.target.id||'';if(i.startsWith('pq-')&&pkO!==i.slice(3))pkShow(i.slice(3));if(i==='q')e.target.select();if(i==='fq')setTimeout(()=>liftIn($('#frf')),320)});
