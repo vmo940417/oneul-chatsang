@@ -14,7 +14,7 @@ const S=[
 ['phone-1','오늘 뭐 마실까?','지금 시간에 맞는 한 잔을 골라 드려요',{},async p=>{}],
 ['phone-2','기분과 상황에 맞게','지금 상태를 고르면 추천이 바뀌어요',{view:'#/sit'},async p=>{await p.click('#pq-now');await p.click('#pl-now [data-v="sit.relax"]');await p.evaluate(()=>scrollTo(0,0))}],
 ['phone-3','점수와 이유까지','왜 어울리는지 알려 드려요',{},async p=>{await p.fill('#q','얼그레이');await p.press('#q','Enter');await p.waitForSelector('.brew');await at(p,'#pk')}],
-['phone-4','맛있게 우리는 법','물 온도와 시간, 타이머까지',{},async p=>{await p.fill('#q','얼그레이');await p.press('#q','Enter');await p.waitForSelector('.brew');await at(p,'.brew',57)}],
+['phone-4','맛있게 우리는 법','양, 물 온도, 시간까지',{},async p=>{await p.fill('#q','얼그레이');await p.press('#q','Enter');await p.waitForSelector('.brew');await at(p,'.brew',57)}],
 ['phone-5','종류별로 둘러보기','차, 커피부터 전통 음료까지',{},async p=>{await p.click('#catb')}],
 ['phone-6','내 찻장','집에 있는 차를 한눈에 정리해요',{view:'#/shelf',shelf:['nokcha','earlgrey','chamomile','bori','drip','decaf']},async p=>{}],
 ['phone-7','오늘 마신 카페인','한 잔씩 기록하면 합계를 보여 줘요',{log:[[24,'09:10','drip'],[24,'15:00','nokcha'],[25,'10:20','americano'],[25,'16:00','bori'],[26,'08:40','drip'],[26,'13:10','nokcha']].map(([d,h,i])=>({i,t:day(d,h),c:1}))},async p=>{await p.evaluate(()=>location.hash='#/log');await p.waitForSelector('.bars')}],

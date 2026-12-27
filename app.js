@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v20',KEY='oneulchatsang.v1';
+const APP_VERSION='v21',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -214,7 +214,7 @@ function mainCard(r,o){const d=r.d,hard=r.score===null,warn=reasons(r)[0][0]==='
 /* 추천 다음 할 일: 마시는 법 · 준비물 · 맛 · 함께 먹을 것 · 알아 둘 것 */
 function actBox(d){const b=d.brew,on=st.shelf.includes(d.id),fd=foods(d),box=(k,t,h)=>`<details class="act" data-act="${k}"${actOpen.has(k)?' open':''}><summary>${t}</summary>${h}</details>`;
   return `<section class="sec acts2"><div class="sh"><h2>마시기로 했다면</h2></div><div class="btns"><button class="btn g" data-shelf="${d.id}" aria-pressed="${on}">${on?'찻장에서 빼기':'찻장에 넣기'}</button><button class="btn" data-drank="${d.id}">마셨어요</button></div>
-  ${box('how','🫖 맛있게 마시는 법',`<div class="brew"><div class="spec"><div class="a"><small>양</small><b>${b.amt}</b></div><div><small>온도</small><b>${b.t===null?'차게':b.t+'℃'}</b></div><div><small>시간</small><b>${b.s?dur(b.s):'바로'}</b></div></div><ol>${b.how.map(x=>`<li>${x}</li>`).join('')}</ol>${b.s&&b.s<=3600?`<div class="tmr"><output id="tm" aria-live="off">${mmss(b.s)}</output><button class="btn" id="tmb" data-s="${b.s}">타이머 시작</button></div><p class="nt">다른 화면을 봐도 계속 가요. 휴대폰 화면을 직접 끄면 알림이 늦을 수 있어요.</p>`:''}<p><b>🧊 차갑게</b> ${b.ice}</p><p><b>💡 비법</b> ${d.tip}</p></div>`)}
+  ${box('how','🫖 맛있게 마시는 법',`<div class="brew"><div class="spec"><div class="a"><small>양</small><b>${b.amt}</b></div><div><small>온도</small><b>${b.t===null?'차게':b.t+'℃'}</b></div><div><small>시간</small><b>${b.s?dur(b.s):'바로'}</b></div></div><ol>${b.how.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>🧊 차갑게</b> ${b.ice}</p><p><b>💡 비법</b> ${d.tip}</p></div>`)}
   ${on?'':box('buy','🛒 준비물과 장보기',`<ul><li><b>${b.amt}</b></li></ul>${st.shop.includes(d.id)?'<p>장보기 목록에 담겨 있어요. 내 찻장 탭에서 볼 수 있어요.</p>':`<button class="btn g w" data-shop="${d.id}">장보기에 담기</button>`}`)}
   ${box('taste','👅 맛',`<div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><i style="--v:${d.taste[i]*20}%"></i><small>${['없음','약함','약함','보통','강함','강함'][d.taste[i]]}</small></div>`).join('')}</div>`)}
   ${fd.length?box('food','🍪 함께하면 좋은 것',`<ul>${fd.map(([k,e,l])=>`<li>${e} ${l}</li>`).join('')}</ul>`):''}
@@ -270,7 +270,6 @@ function openTip(btn){const was=btn.getAttribute('aria-expanded')==='true';close
   const box=$('#cats'),t=document.createElement('div');t.className='ptip';t.dataset.key=k;t.innerHTML=tipHTML(k,null);box.appendChild(t);
   const p=box.getBoundingClientRect(),b=btn.getBoundingClientRect(),cx=b.left-p.left+b.width/2,w=Math.min(300,p.width-12),l=Math.max(5,Math.min(p.width-w-7,cx-w/2));t.style.cssText=`width:${w}px;left:${l}px;top:${b.bottom-p.top+6}px;--ax:${Math.max(18,Math.min(w-18,cx-l))}px`;
   roomTip(t)}
-const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const dur=s=>s>=3600?`${s/3600}시간`:s>=60?`${Math.floor(s/60)}분${s%60?` ${s%60}초`:''}`:`${s}초`;
 function link(k){const s=SRC[k];return s?`<br><a href="${s[1]}" target="_blank" rel="noopener">출처: ${s[0]} ↗</a>`:''}
 function drink(d){
@@ -317,7 +316,7 @@ const lab_=k=>UIS[k].find(x=>x[0]===st[k])[1];
 const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+popRow('exp','⏰','개봉 알림',st.exp.on?`켜짐 · 향 좋은 기간 ${st.exp.days}일 전부터`:'꺼짐')+setRow('#/log','📒','마신 기록',`오늘 카페인 ${mgOf(today())}mg`);
 /* 앱 사용법: 사진은 tests/tools/howto.js로 만든다 */
 const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 음료를 검색하거나 ② 추천 음료를 눌러요. ③ 지금 상황과 ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
- ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 ② 타이머로 우려요. 마신 뒤 ③ 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
+ ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 우려요. 마신 뒤 ② 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
  ['cat','분류/상황별로 찾기',[['04-cat','① 음료 종류나 ② 졸림·비 오는 날 같은 상황으로 골라요']],'마시고 싶은 음료가 떠오르지 않을 때 편해요.'],
  ['user','내 상황 먼저 — 지금 상황으로 추천받기',[['05-sit','① 시간과 ② 상황을 고르면 추천이 바로 바뀌어요'],['06-prof','알레르기·약·질환은 설정의 내 건강 정보에서 ① 검색하고 ② 골라요']],'지금 피할 음료도 함께 보여 드려요. 고른 상황은 하루가 지나면 지워져요.'],
  ['shelf','내 찻장 — 집에 있는 것 중에 고르기',[['07-shelf','① 칸을 누르면 든 것이 보이고, 마실 수 있는 음료를 점수 순으로 보여 줘요'],['08-add','① 칸을 고르고 ② 음료를 넣어요']],'개봉일을 넣으면 향이 좋은 기간을 알려 드려요. 설정의 개봉 알림에서 바꿀 수 있어요.'],
@@ -400,7 +399,7 @@ function render(){const h=route(),d=drinkOf(h),rs={},V=$('#view');V.querySelecto
   for(const [i,x] of [['t-home','#/'],['t-sit','#/sit'],['t-shelf','#/shelf']])$('#'+i).setAttribute('aria-selected',st.view===x);
   $('#foot').hidden=h==='#/about'||h==='#/priv';
   const n=expList().length,t=$('#t-shelf');let b=t.querySelector('.bdg');if(!n){if(b)b.remove();t.removeAttribute('aria-label')}else{if(!b){b=document.createElement('em');b.className='bdg';b.setAttribute('aria-hidden','true');t.append(b)}b.textContent=n>9?'9+':n;t.setAttribute('aria-label',`내 찻장, 향이 약해지는 것 ${n}개`)}
-  document.title=(d?d.n+' · ':'')+'오늘찻상';if(ti)tick()}
+  document.title=(d?d.n+' · ':'')+'오늘찻상'}
 function railNav(el){const m=el.scrollWidth-el.clientWidth-4;document.querySelectorAll(`[data-rail="${el.id}"]`).forEach(b=>{b.disabled=+b.dataset.dir<0?el.scrollLeft<=4:el.scrollLeft>=m;b.parentElement.hidden=m<=0})}
 let keep=false;
 function land(back){bub='';wipeK='';bk=null;sel=null;pkO='';pkQ='';why=false;exOpen=false;careOpen=false;full=false;setOpen=back&&route()==='#/set'?setOpen:'';if(!keep)from='';keep=false;const h=route(),d=drinkOf(h);trail[depth]=h;
@@ -414,22 +413,6 @@ const back=()=>depth?history.back():go('#/');
 /* 건강 정보에서 '완료': 설정 화면들을 건너뛰고 보던 화면으로 */
 function done(){toast('건강 정보를 점수에 반영했어요');let i=depth;while(i>=0&&['#/prof','#/set','#/how','#/about','#/howto','#/priv'].includes(trail[i]))i--;if(i<0||!trail[i])return go('#/');history.go(i-depth)}
 
-/* 타이머: 화면이 꺼졌다 켜져도 맞도록 끝나는 시각으로 잰다 */
-let ti=0,end=0,ac=null,tid='',wl=null;
-const tHere=()=>(drinkOf(route())||{}).id===tid;
-/* 우리는 동안 화면이 저절로 꺼지지 않게 한다. 오래 끓이는 것(10분 넘게)은 배터리를 위해 켜 두지 않는다 */
-async function wake(){if(!ti||wl||end-Date.now()>6e5||!navigator.wakeLock||document.hidden)return;try{const w=await navigator.wakeLock.request('screen');if(!ti||wl)return w.release();wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null})}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ti){tick();wake()}});
-function stopTimer(){clearInterval(ti);ti=0;if(wl){wl.release().catch(()=>{});wl=null}const p=$('#tpill');if(p)p.remove()}
-/* 다른 화면으로 가도 타이머는 계속 가고, 남은 시간을 아래에 띄운다. 누르면 그 음료로 돌아간다 */
-function tick(){const l=Math.max(0,Math.ceil((end-Date.now())/1000)),here=tHere(),o=here&&$('#tm'),b=here&&$('#tmb'),n=by(tid).n;let p=$('#tpill');
-  if(o){o.textContent=mmss(l);b.textContent=l?'멈추기':'다시 시작'}
-  if(here||!l){if(p)p.remove()}else{if(!p){p=document.createElement('button');p.id='tpill';p.dataset.go='#/d/'+tid;document.body.append(p)}p.textContent=`⏱ ${n} ${mmss(l)} ›`;p.classList.toggle('up',route()==='#/prof')}
-  if(!l){stopTimer();toast(`${n}, 다 됐어요. 맛있게 드세요!`);if(navigator.vibrate)navigator.vibrate([200,100,200]);beep()}}
-function timer(b){const s=+b.dataset.s;if(ti&&tHere()){stopTimer();$('#tm').textContent=mmss(s);b.textContent='타이머 시작';return}
-  stopTimer();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  tid=drinkOf(route()).id;end=Date.now()+s*1000;ti=setInterval(tick,200);tick();wake()}
-function beep(){if(!ac)return;[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3)})}
 /* 공유: 그림 카드 한 장과 문구로 보낸다. 그림은 휴대폰 안에서 그리고, 건강 정보·상황·이유는 넣지 않는다 */
 let shot=null;
 const shareText=r=>`오늘 ${tlab()}엔 ${r.d.n} 어때요? 오늘찻상 궁합 ${r.score}점 (${R.band(r.score)[0]}) · 보내는 사람 기준의 참고 점수예요\n맛있게 마시는 법: ${r.d.brew.amt} · ${brewT(r.d)}`;
@@ -535,7 +518,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='bkyes'){const ob=st.ob||'done';st=bk;st.ob=ob;bk=null;save();look();draw();toast('백업을 불러왔어요')}
   else if(s.shelf){tog(st.shelf,s.shelf);if(!st.shelf.includes(s.shelf))delete st.open[s.shelf];save();draw();toast(st.shelf.includes(s.shelf)?'찻장에 넣었어요':'찻장에서 뺐어요')}
   else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
-  else if(b.id==='tmb')timer(b);else if(b.id==='voice')voice(b);
+  else if(b.id==='voice')voice(b);
   else if(s.clr)arm(b,'모두 지우기',()=>{st.recent=[];save();draw();toast('최근 본 음료를 지웠어요')});
   else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];if(k==='shelf'){st.open={};st.shop=[]}save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
 document.addEventListener('toggle',e=>{const t=e.target,L=t.classList;if(!L)return;if(L.contains('care')&&!L.contains('held'))careOpen=t.open;if(L.contains('ex'))exOpen=t.open;if(L.contains('act'))actOpen[t.open?'add':'delete'](t.dataset.act)},true);
