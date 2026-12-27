@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v30',KEY='oneulchatsang.v1';
+const APP_VERSION='v31',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -77,7 +77,7 @@ const top=(l,o={})=>`<div class="top">${o.back?`<button class="ib bk" data-back=
 const bar=(t,g)=>`<header class="tbar"><button class="ib bk" data-back="1" aria-label="뒤로">${I.back}</button><h1>${esc(t)}</h1>${g?'<span></span>':`<button class="ib" data-go="#/set" aria-label="설정">${I.gear}</button>`}</header>`;
 /* 눌러서 여는 말풍선 목록 */
 const BUB={time:{t:'시간',L:()=>TIME.map(([k,l])=>[`data-time="${k}"`,l,time()===k])},
- cf:{t:'음료 종류',L:()=>[['','전체 음료'],...CATS.map(([n])=>[n,n])].map(([k,l])=>[`data-cf="${k}"`,l,cf===k])},
+ cf:{t:'음료 종류',L:()=>[['','전체 음료'],...CATS.filter(([n])=>n!=='차').map(([n])=>[n,n])].map(([k,l])=>[`data-cf="${k}"`,l,cf===k])},
  etc:{t:'임신·나이·카페인',none:'해당 없음',L:()=>R.ETC.map(([k,l])=>[`data-etc="${k}"`,l,st.p.etc.includes(k)])},
  ...Object.fromEntries([['style','색 테마'],['bright','밝기'],['fs','글자 크기']].map(([k,t])=>[k,{t,L:()=>UIS[k].map(([v,l,g])=>[`data-opt="${k}" data-v="${v}"`,l,st[k]===v,g])}]))};
 const bubble=(k,id=k,c='')=>{const B=BUB[k],L=B.L(),on=L.filter(x=>x[2]).map(x=>x[1]).join('·')||B.none||L[0][1],o=bub===id;return `<span class="bsw ${c}"><button type="button" class="bsb" data-bub="${id}" aria-expanded="${o}" aria-label="${B.t}: ${on}. 바꾸기">${on}<i aria-hidden="true"></i></button>${o?`<div class="bub" role="group" aria-label="${B.t}"><div>${L.map(([a,l,p,g])=>`<button type="button" ${a} aria-pressed="${p}"><span>${g?`<u style="background:${g}"></u>`:''}${l}</span>${p?'<em aria-hidden="true">✓</em>':''}</button>`).join('')}</div></div>`:''}</span>`};
