@@ -4,7 +4,7 @@
 
 ## 배포
 - 저장소 `vmo940417/oneul-chatsang`, 브랜치 `main`. GitHub Pages(main, 루트)를 켜면 https://vmo940417.github.io/oneul-chatsang/ 에 배포
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v21, `index.html`·`sw.js`의 `?v=21`도 같이)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`oneulchatsang-v…`)와 `app.js`의 APP_VERSION을 함께 올림 (현재 v22, `index.html`·`sw.js`의 `?v=22`도 같이)
 - 새 파일은 `index.html`과 `sw.js`의 SHELL에 추가
 
 ## 검사 (둘을 병렬 실행)
@@ -34,6 +34,7 @@
 - 효능은 치료·예방 표현 금지. 연구(`r`, 출처 필수)와 전통(`t`)을 구분하고, 근거를 못 찾으면 넣지 않음
 - 카페인은 출처가 있으면 출처 키, 없으면 `est`(화면에 '추정' 표시)
 - 약·질환 규칙은 밥상 규칙을 바탕으로 했고 의사·약사 검토를 받지 않음. 출시 전 검토 필요
+- 화면 문구는 처음 보는 사람도 바로 알아듣게: '띄우세요·부딪혀요·냉침·개다' 같은 말 대신 언제, 무엇을, 어떻게 하는지 씀. 약은 쓰임새를 함께 적음(예: 디곡신(심장약))
 - 요청 없이 PR을 만들지 않음
 
 ## 남은 단계

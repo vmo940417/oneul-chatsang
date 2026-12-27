@@ -32,15 +32,15 @@ const D=[
  tip:'떫다면 물이 너무 뜨거운 거예요. 온도부터 낮춰 보세요.',facts:[WAKE_LOW],alt:'bori'},
 {id:'malcha',n:'말차',e:'🍵',cat:'차',q:'맛차,가루녹차',caf:60,cs:'est',ml:80,su:0,season:'both',taste:[1,3,3,0,5,5],
  line:'진하고 부드러운 거품, 짙은 풀향',sit:{wake:2,focus:3,guest:2,relax:1,sleep:-2},food:{cake:3,tteok:3,choc:3},
- brew:{amt:'말차 2g · 물 70ml',t:75,s:20,how:['가루를 체에 쳐서 멍울을 없애요.','75℃ 물을 조금 부어 먼저 개요.','남은 물을 붓고 손목으로 빠르게 저어 거품을 내요.'],ice:'찬물이나 우유에 진하게 갠 말차를 부어요.'},
+ brew:{amt:'말차 2g · 물 70ml',t:75,s:20,how:['가루를 체에 쳐서 덩어리를 없애요.','75℃ 물을 조금 부어 덩어리 없이 먼저 풀어요.','남은 물을 붓고 손목으로 빠르게 저어 거품을 내요.'],ice:'말차를 물에 조금 진하게 풀어 찬물이나 우유에 부어요.'},
  tip:'잎을 통째로 마시는 차라 카페인이 우린 녹차보다 많은 편이에요.',facts:[WAKE_LOW],alt:'nokcha'},
 {id:'baekcha',n:'백차',e:'🌿',cat:'차',q:'백호은침,백모단,화이트티',caf:28,cs:'est',ml:237,su:0,season:'both',taste:[2,1,1,1,4,2],
  line:'은은한 꽃향과 맑은 단맛',sit:{relax:3,guest:3,focus:1,rain:1,sleep:-2},food:{tteok:2,cake:1},
- brew:{amt:'잎 3g · 물 200ml',t:85,s:180,how:['85℃쯤 되는 물을 준비해요.','잎에 천천히 붓고 3분 우려요.','여러 번 우려도 맛이 남아요. 두 번째부터 30초씩 늘려요.'],ice:'찬물에 6시간 냉침하면 단맛이 또렷해요.'},
- tip:'맛이 여려서 향이 강한 음식보다 담백한 다식과 잘 맞아요.',facts:[WAKE_LOW],alt:'chamomile'},
+ brew:{amt:'잎 3g · 물 200ml',t:85,s:180,how:['85℃쯤 되는 물을 준비해요.','잎에 천천히 붓고 3분 우려요.','여러 번 우려도 맛이 남아요. 두 번째부터 30초씩 늘려요.'],ice:'찬물에 잎을 넣어 냉장고에서 6시간 우리면 단맛이 또렷해요.'},
+ tip:'맛이 여려서 향이 강한 음식보다 담백한 한과와 잘 맞아요.',facts:[WAKE_LOW],alt:'chamomile'},
 {id:'oolong',n:'우롱차',e:'🫖',cat:'차',q:'오룡차,청차',caf:38,cs:'est',ml:237,su:0,season:'both',taste:[2,2,2,1,5,3],
  line:'꽃향과 구수함 사이, 긴 여운',sit:{focus:2,relax:2,guest:3,full:1,wake:1,rain:2,sleep:-2},food:{oily:3,cake:2,tteok:2,meal:3},
- brew:{amt:'잎 4g · 물 200ml',t:92,s:120,how:['잔과 주전자를 뜨거운 물로 데워요.','92℃쯤 되는 물을 붓고 2분 우려요.','잎이 펴지는 두 번째 잔이 향이 가장 좋아요.'],ice:'진하게 우려 얼음에 붓거나 찬물에 5시간 냉침해요.'},
+ brew:{amt:'잎 4g · 물 200ml',t:92,s:120,how:['잔과 주전자를 뜨거운 물로 데워요.','92℃쯤 되는 물을 붓고 2분 우려요.','잎이 펴지는 두 번째 잔이 향이 가장 좋아요.'],ice:'진하게 우려 얼음에 붓거나 찬물에 잎을 넣어 냉장고에서 5시간 우려요.'},
  tip:'기름진 음식을 먹은 뒤 입안을 깔끔하게 해 줘요.',facts:[WAKE_LOW],alt:'bori'},
 {id:'hongcha',n:'홍차',e:'🫖',cat:'차',q:'블랙티,잉글리시 브렉퍼스트',caf:48,cs:'mayo',ml:237,su:0,season:'both',taste:[1,3,3,1,4,4],
  line:'또렷한 향과 기분 좋은 떫은맛',sit:{wake:2,focus:2,guest:3,rain:3,relax:1,cold:2,sleep:-2},food:{cake:3,bread:3,choc:2,oily:2},
@@ -48,7 +48,7 @@ const D=[
  tip:'우유를 넣을 거라면 아쌈처럼 진한 잎을 1분 더 우려요.',facts:[WAKE_LOW],alt:'rooibos'},
 {id:'earlgrey',n:'얼그레이',e:'🫖',cat:'차',q:'베르가못,가향홍차',caf:48,cs:'mayo',ml:237,su:0,season:'both',taste:[1,2,3,2,5,3],
  line:'베르가못의 상큼한 감귤 향',sit:{wake:2,focus:2,relax:2,guest:3,rain:3,sleep:-2},food:{cake:3,bread:2,choc:3},
- brew:{amt:'잎 3g 또는 티백 1개 · 물 300ml',t:95,s:150,how:['95℃쯤 되는 물을 부어요.','뚜껑을 덮어 향을 가두고 2분 30초 우려요.','향을 먼저 맡고 마셔요.'],ice:'찬물에 6시간 냉침하면 향이 맑아요.'},
+ brew:{amt:'잎 3g 또는 티백 1개 · 물 300ml',t:95,s:150,how:['95℃쯤 되는 물을 부어요.','뚜껑을 덮어 향을 가두고 2분 30초 우려요.','향을 먼저 맡고 마셔요.'],ice:'찬물에 잎을 넣어 냉장고에서 6시간 우리면 향이 맑아요.'},
  tip:'레몬보다 우유나 꿀이 베르가못 향과 부드럽게 어울려요.',facts:[WAKE_LOW],alt:'rooibos'},
 {id:'boicha',n:'보이차',e:'🫖',cat:'차',q:'푸얼차,흑차,숙차',caf:35,cs:'est',ml:237,su:0,season:'cold',taste:[2,2,1,0,3,5],
  line:'흙내음과 묵직한 부드러움',sit:{full:1,relax:2,guest:2,cold:3,rain:3,sleep:-2},food:{oily:3,meal:3,tteok:1},
@@ -112,7 +112,7 @@ const D=[
  tip:'많이 시면 우리는 시간을 3분으로 줄여 보세요.',facts:[['혈압이 조금 내려갔다는 연구들이 있어요. 약을 대신할 수는 없어요.','r','hib']],alt:'omija'},
 {id:'americano',n:'아메리카노',e:'☕',cat:'커피',q:'커피,블랙커피,아아',caf:132,cs:'seoul',ml:250,su:0,season:'both',taste:[0,4,1,2,4,3],
  line:'깔끔하고 쌉쌀한 한 잔',sit:{wake:3,focus:3,guest:2,rain:2,hot:1,sleep:-2,hang:-2,full:-1},food:{cake:3,choc:3,bread:3,oily:2},
- brew:{amt:'에스프레소 2샷 · 물 240ml',t:85,s:0,how:['잔에 뜨거운 물을 먼저 담아요.','그 위에 에스프레소를 부으면 크레마가 남아요.','한 모금 마셔 보고 물로 농도를 맞춰요.'],ice:'얼음을 가득 담고 찬물을 부은 뒤 샷을 올려요.'},
+ brew:{amt:'에스프레소 2샷 · 물 240ml',t:85,s:0,how:['잔에 뜨거운 물을 먼저 담아요.','그 위에 에스프레소를 부으면 황금빛 거품(크레마)이 남아요.','한 모금 마셔 보고 물로 진하기를 맞춰요.'],ice:'얼음을 가득 담고 찬물을 부은 뒤 샷을 올려요.'},
  tip:'2샷 기준이에요. 카페인이 부담되면 1샷이나 디카페인으로 바꿔 보세요.',facts:[WAKE],alt:'decaf'},
 {id:'espresso',n:'에스프레소',e:'☕',cat:'커피',q:'샷',caf:63,cs:'mayo',ml:30,su:0,season:'both',taste:[1,5,1,2,5,5],
  line:'작은 잔에 눌러 담은 진한 향',sit:{wake:3,focus:2,sleep:-2,hang:-2,full:-1},food:{cake:2,choc:3,bread:1,meal:1},
@@ -120,8 +120,8 @@ const D=[
  tip:'시면 더 곱게 갈고, 쓰면 더 굵게 갈아 보세요. 카페인은 1샷 기준이에요.',facts:[WAKE_LOW],alt:'decaf'},
 {id:'drip',n:'핸드드립 커피',e:'☕',cat:'커피',q:'드립커피,브루잉,필터커피,싱글오리진',caf:96,cs:'mayo',ml:237,su:0,season:'both',taste:[1,3,1,3,5,3],
  line:'원두마다 다른 향을 천천히',sit:{wake:3,focus:3,relax:1,guest:3,rain:3,sleep:-2,hang:-2,full:-1},food:{cake:3,bread:3,choc:3},
- brew:{amt:'원두 15g · 물 240ml',t:92,s:180,how:['굵은 소금 크기로 갈아요.','물 30ml를 부어 30초 뜸을 들여요.','나머지 물을 두세 번 나눠 부어 3분 안에 끝내요.'],ice:'원두를 20g으로 늘리고 얼음 위에 바로 내려요.'},
- tip:'원두 1에 물 16이 기본이에요. 진하게는 15, 연하게는 17로 조절해요.',facts:[WAKE],alt:'decaf'},
+ brew:{amt:'원두 15g · 물 240ml',t:92,s:180,how:['굵은 소금 크기로 갈아요.','물 30ml를 부어 30초 동안 기다려요. 원두가 부풀면서 맛이 잘 우러나요.','나머지 물을 두세 번 나눠 부어 3분 안에 끝내요.'],ice:'원두를 20g으로 늘리고 얼음 위에 바로 내려요.'},
+ tip:'원두 1g에 물 16ml가 기본이에요. 진하게는 15ml, 연하게는 17ml로 맞춰요.',facts:[WAKE],alt:'decaf'},
 {id:'latte',n:'카페라떼',e:'🥛',cat:'커피',q:'라떼',caf:126,cs:'est',ml:355,su:1,milk:1,season:'both',taste:[2,2,0,1,3,5],
  line:'고소한 우유와 커피의 포근함',sit:{wake:3,relax:1,cold:2,rain:2,focus:2,sleep:-2,hang:-2,full:-1},food:{bread:3,cake:2,choc:2},
  brew:{amt:'에스프레소 2샷 · 우유 240ml',t:62,s:0,how:['우유를 60~65℃로 데워요. 단맛이 가장 잘 느껴져요.','고운 거품을 내요.','샷 위에 천천히 부어요.'],ice:'얼음과 찬 우유를 담고 샷을 마지막에 부어요.'},
@@ -132,7 +132,7 @@ const D=[
  tip:'종이컵 절반을 조금 넘는 양이 딱 맞아요.',facts:[WAKE_LOW],alt:'decaf'},
 {id:'decaf',n:'디카페인 커피',e:'☕',cat:'커피',q:'디카프',caf:2,cs:'mayo',ml:237,su:0,season:'both',taste:[1,3,1,2,4,3],
  line:'카페인은 덜고 향은 그대로',sit:{relax:3,rain:3,sleep:0,guest:2,wake:-2},food:{cake:3,choc:3,bread:3},
- brew:{amt:'원두 16g · 물 240ml',t:90,s:180,how:['일반 원두보다 조금 더 넣어요.','90℃ 물로 30초 뜸을 들여요.','3분 안에 내려요.'],ice:'진하게 내려 얼음에 부어요.'},
+ brew:{amt:'원두 16g · 물 240ml',t:90,s:180,how:['일반 원두보다 조금 더 넣어요.','90℃ 물로 30초 동안 기다려요. 원두가 부풀면서 맛이 잘 우러나요.','3분 안에 내려요.'],ice:'진하게 내려 얼음에 부어요.'},
  tip:'카페인이 조금은 남아 있어요. 제품마다 양이 달라요.',facts:[],alt:'rooibos'},
 {id:'sparkling',n:'탄산수',e:'🫧',cat:'탄산',q:'스파클링워터,소다수',caf:0,ml:300,su:0,season:'hot',carb:1,taste:[0,1,0,1,0,1],
  line:'단맛 없이 톡 쏘는 시원함',sit:{hot:3,gym:1,focus:1,full:0,guest:1,throat:-1},food:{oily:3,meal:3,cake:1,choc:1,spicy:0},
@@ -149,16 +149,16 @@ const D=[
 {id:'gfade',n:'자몽에이드',e:'🍊',cat:'탄산',q:'그레이프후르츠,자몽주스',caf:0,ml:350,su:3,gf:1,season:'hot',carb:1,taste:[4,3,0,4,4,2],
  line:'달콤 쌉쌀한 붉은 과즙',sit:{hot:3,guest:2,relax:1,throat:-1},food:{oily:2,cake:2,choc:1},
  brew:{amt:'자몽청 3큰술 · 탄산수 200ml',t:4,s:0,how:['잔에 자몽청을 담아요.','얼음을 가득 넣어요.','탄산수를 천천히 부어 층을 만들어요.'],ice:'자몽 속껍질을 벗기면 쓴맛이 줄어요.'},
- tip:'자몽은 여러 약과 부딪혀요. 약을 드신다면 꼭 확인하세요.',facts:[],alt:'lemonade'},
+ tip:'자몽은 함께 먹으면 안 되는 약이 많아요. 약을 드신다면 약사에게 꼭 물어보세요.',facts:[],alt:'lemonade'},
 {id:'cocoa',n:'코코아',e:'🍫',cat:'우유·주스',q:'핫초코,핫초콜릿',caf:6,cs:'est',ml:240,su:3,milk:1,season:'cold',taste:[5,2,0,0,4,5],
  line:'마음까지 녹이는 달콤함',sit:{cold:3,relax:3,rain:3,sleep:0,full:-1},food:{bread:3,cake:0,tteok:1},
- brew:{amt:'코코아 가루 2큰술 · 우유 240ml',t:75,s:0,how:['가루에 우유 두 숟가락을 넣고 먼저 개요.','약한 불에서 남은 우유를 조금씩 부으며 저어요.','소금을 아주 조금 넣으면 단맛이 또렷해져요.'],ice:'진하게 갠 뒤 찬 우유와 얼음에 섞어요.'},
+ brew:{amt:'코코아 가루 2큰술 · 우유 240ml',t:75,s:0,how:['가루에 우유 두 숟가락을 넣고 덩어리 없이 먼저 풀어요.','약한 불에서 남은 우유를 조금씩 부으며 저어요.','소금을 아주 조금 넣으면 단맛이 또렷해져요.'],ice:'우유를 조금만 넣어 진하게 푼 뒤 찬 우유와 얼음을 섞어요.'},
  tip:'무가당 코코아를 쓰면 단맛을 직접 맞출 수 있어요.',facts:[],alt:'daechu'}
 ];
 const SIT=[['wake','☀️','잠 깨기'],['focus','💡','집중'],['relax','🛋️','쉬고 싶어요'],['sleep','🌙','잠들기 전'],['throat','🧣','목이 칼칼해요'],['full','🫃','더부룩해요'],['hang','🥴','숙취'],['cold','🥶','추워요'],['hot','🥵','더워요'],['gym','🏃','운동 후'],['guest','🏠','손님이 와요'],['rain','🌧️','비 오는 날']];
 const FOOD=[['cake','🍰','케이크'],['bread','🥐','빵·쿠키'],['choc','🍫','초콜릿'],['tteok','🍡','떡·한과'],['oily','🍗','기름진 음식'],['spicy','🌶️','매운 음식'],['meal','🍚','식사']];
 const TIME=[['am','아침'],['noon','낮'],['pm','오후'],['eve','저녁'],['night','밤']];
-const TASTE=['단맛','쓴맛','떫은맛','신맛','향','바디'];
+const TASTE=['단맛','쓴맛','떫은맛','신맛','향','묵직함'];
 const CATS=[['차','🍵'],['전통차','🍯'],['허브차','🌿'],['커피','☕'],['탄산','🫧'],['우유·주스','🥛']];
 const API={WAKE,WAKE_LOW,LIC,SRC,D,SIT,FOOD,TIME,TASTE,CATS};
 if(typeof module!=='undefined')module.exports=API;else root.CHA=API;

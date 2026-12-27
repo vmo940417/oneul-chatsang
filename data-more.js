@@ -11,16 +11,16 @@ const HOW={
  herb:(a,t,s)=>[[`${t}℃쯤 되는 물을 부어요.`,`뚜껑을 덮어 향을 가두고 ${dur(s)} 우려요.`,'걸러서 향을 먼저 맡고 마셔요.'],'진하게 우려 식힌 뒤 얼음을 넣어요.'],
  grain:(a,t,s)=>[['물이 끓으면 재료를 넣어요.',`약한 불에서 ${dur(s)} 끓여요.`,'바로 건져 내요. 오래 두면 맛이 텁텁해져요.'],'식혀서 냉장고에 넣고 2~3일 안에 마셔요.'],
  boil:(a,t,s)=>[['재료를 깨끗이 씻어 찬물과 함께 올려요.',`끓기 시작하면 약한 불로 ${dur(s)} 더 끓여요.`,'체에 걸러 맛을 보고 꿀을 더해요.'],'차게 식혀 얼음을 띄워요.'],
- syrup:(a,t)=>[['잔에 청이나 꿀을 먼저 담아요.',`${t}℃쯤 되는 물을 부어요. 너무 뜨거우면 향이 날아가요.`,'바닥까지 잘 저어 마셔요.'],'물을 탄산수로 바꾸고 얼음을 넣으면 에이드가 돼요.'],
- powder:(a,t)=>[['잔에 가루를 담아요.',`${t}℃쯤 되는 물이나 우유를 조금 부어 먼저 개요.`,'나머지를 붓고 멍울이 없게 저어요.'],'가루를 진하게 갠 뒤 찬물이나 찬 우유와 얼음을 넣어요.'],
- milk:(a,t)=>[['바탕이 되는 차나 커피를 진하게 준비해요.',`우유를 ${t}℃쯤으로 데워 고운 거품을 내요.`,'바탕에 우유를 천천히 부어요.'],'얼음과 찬 우유를 담고 진한 바탕을 위에 부어요.'],
+ syrup:(a,t)=>[['잔에 청이나 꿀을 먼저 담아요.',t<40?'찬물을 부어요.':`${t}℃쯤 되는 물을 부어요. 너무 뜨거우면 향이 날아가요.`,'바닥까지 잘 저어 마셔요.'],'물을 탄산수로 바꾸고 얼음을 넣으면 에이드가 돼요.'],
+ powder:(a,t)=>[['잔에 가루를 담아요.',`${t<40?'찬':t+'℃쯤 되는'} 물이나 우유를 조금 부어 덩어리 없이 먼저 풀어요.`,'나머지를 붓고 잘 저어요.'],'가루를 물에 조금 진하게 푼 뒤 찬물이나 찬 우유와 얼음을 넣어요.'],
+ milk:(a,t)=>[['차나 커피를 진하게 준비해요.',`우유를 ${t}℃쯤으로 데워 고운 거품을 내요.`,'그 위에 우유를 천천히 부어요.'],'얼음과 찬 우유를 담고 진하게 만든 차나 커피를 위에 부어요.'],
  brewc:(a,t,s)=>[['원두를 내리기 직전에 갈아요.',`${t}℃쯤 되는 물로 ${dur(s)} 동안 추출해요.`,'다 내리면 바로 잔에 옮겨요. 오래 두면 써져요.'],'진하게 내려 얼음 위에 부어요.'],
- shot:(a,t,s)=>[['잔을 미리 데워요.',`${dur(s)} 동안 추출해요.`,'크레마가 살아 있을 때 바로 마셔요.'],'얼음과 함께 흔들면 거품이 고와요.'],
+ shot:(a,t,s)=>[['잔을 미리 데워요.',`${dur(s)} 동안 추출해요.`,'황금빛 거품(크레마)이 꺼지기 전에 바로 마셔요.'],'얼음과 함께 흔들면 거품이 고와요.'],
  cold:(a,t,s)=>[['재료를 찬물에 담가요.',`냉장고에서 ${dur(s)} 우려요.`,'고운 체에 걸러 마셔요.'],'그대로 얼음을 넣어 마셔요.'],
  ade:(a)=>[['잔에 과즙이나 청을 먼저 담아요.','얼음을 가득 넣어요.','탄산수를 천천히 붓고 한 번만 저어요.'],'얼린 과일을 얼음 대신 쓰면 싱거워지지 않아요.'],
  can:(a,t)=>[[`${t}℃쯤으로 차게 식혀요.`,'잔도 함께 차게 두면 맛이 오래가요.','잔을 기울여 벽을 따라 부어요.'],'큰 얼음을 쓰면 천천히 녹아 싱거워지지 않아요.'],
  blend:(a)=>[['재료를 깨끗이 씻어 작게 잘라요.','믹서에 넣고 곱게 갈아요.','갈자마자 마셔요. 두면 향이 날아가요.'],'얼음 대신 과일을 얼려 갈면 진하고 시원해요.'],
- shake:(a)=>[['재료를 모두 차갑게 준비해요.','믹서에 한꺼번에 넣고 거품이 날 때까지 갈아요.','되직하면 물이나 우유를 조금씩 더해요.'],'얼음을 넉넉히 넣어 갈면 더 시원해요.'],
+ shake:(a)=>[['재료를 모두 차갑게 준비해요.','믹서에 한꺼번에 넣고 거품이 날 때까지 갈아요.','너무 걸쭉하면 물이나 우유를 조금씩 더해요.'],'얼음을 넉넉히 넣어 갈면 더 시원해요.'],
  ein:()=>[['크림에 설탕을 조금 넣고 흐를 만큼만 저어 차게 둬요.','뜨거운 물에 에스프레소를 부어 진한 커피를 만들어요.','숟가락 뒷면에 대고 크림을 천천히 올려요.'],'커피를 얼음으로 식힌 뒤 크림을 올려요.'],
  warm:(a,t)=>[['냄비를 약한 불에 올려요.',`저어 가며 ${t}℃쯤까지 데워요.`,'끓기 전에 불을 꺼요.'],'데우지 않고 차게 마셔도 좋아요.'],
  dessert:(a)=>[['잔을 냉동실에서 차게 식혀요.','차가운 재료를 먼저 담아요.','마지막 재료를 올리고 바로 즐겨요.'],'원래 차갑게 즐기는 음료예요.']
@@ -39,7 +39,7 @@ dongfang|동방미인|🫖|오리엔탈 뷰티,백호오룡|익은 과일과 꿀
 wuyi|무이암차|🫖|대홍포,암차|바위처럼 묵직한 볶은 향|232055|rain3 cold3 relax2 focus1 sleep-2|oily3 meal3 choc2||38:est:237|c|boicha|leaf;잎 6g · 물 150ml;100;30|작은 잔에 나눠 여러 번 우려 마셔요.
 saengcha|생보이차|🫖|보이생차|쌉쌀함 뒤에 오는 단맛|233143|focus2 guest2 wake1 full-1 sleep-2|oily3 meal2||35:est:237|b|boicha|leaf;잎 5g · 물 200ml;95;20|첫 물은 버리고, 쓰면 시간을 5초씩 줄여요.
 darjeeling|다즐링|🫖|홍차의 샴페인|청포도 같은 향의 가벼운 홍차|123252|guest3 focus2 relax2 rain2 wake2 sleep-2|cake3 bread3 tteok1||48:mayo:237|b|rooibos|leaf;잎 3g · 물 300ml;93;150|우유 없이 그대로 마셔야 향이 살아요.
-assam|아쌈|🫖|아삼|몰트 향이 진한 홍차|243145|wake2 cold2 rain2 focus2 sleep-2|bread3 cake2 oily2||48:mayo:237|c|hongcha|leaf;잎 3g · 물 300ml;98;240|밀크티를 만들 때 가장 잘 맞는 잎이에요.
+assam|아쌈|🫖|아삼|구수한 맥아 향이 진한 홍차|243145|wake2 cold2 rain2 focus2 sleep-2|bread3 cake2 oily2||48:mayo:237|c|hongcha|leaf;잎 3g · 물 300ml;98;240|밀크티를 만들 때 가장 잘 맞는 잎이에요.
 decafgreen|디카페인 녹차|🍵|디카프 녹차|카페인을 덜어 낸 풋풋한 녹차|112132|relax3 rain2 focus2 full1 sleep0 wake-2|tteok3 meal2 oily2||2:est:237|b|bori|leaf;잎 2g 또는 티백 1개 · 물 150ml;70;90|카페인이 조금은 남아 있어요. 오래 우리면 떫어져요.
 decafblack|디카페인 홍차|🫖|디카프 홍차|카페인을 덜어 낸 구수한 홍차|123133|relax3 rain3 cold2 sleep0 wake-2|cake3 bread3 choc2||3:est:237|b|rooibos|leaf;잎 3g 또는 티백 1개 · 물 300ml;95;180|우유를 넣으면 밤에도 부드럽게 마실 수 있어요.
 ceylon|실론티|🫖|우바,누와라엘리야|밝고 산뜻한 홍차|123243|wake2 focus2 guest2 rain2 sleep-2|cake3 bread2 oily2||48:mayo:237|b|rooibos|leaf;잎 3g · 물 300ml;96;180|아이스티로 만들기 좋은 맑은 빛깔이에요.
@@ -60,7 +60,7 @@ insam|인삼차|🫚|수삼차|쌉쌀한 흙향과 은은한 단맛|241054|cold3
 hongsam|홍삼차|🫚|홍삼|찐 삼의 깊고 쌉쌀한 맛|231055|cold3 guest2|tteok3|su1 gins herb|0::150|c|daechu|powder;홍삼차 1봉 · 물 120ml;80|대추차에 섞으면 쌉쌀함이 순해져요.|기운이 없을 때 마셔 온 차예요.
 gugija|구기자차|🔴|구기자|말린 붉은 열매의 은은한 단맛|311132|relax2 cold2 guest1|tteok3 meal1|herb|0::200|b|daechu|boil;구기자 15g · 물 1L;95;1200|마른 팬에 살짝 볶으면 비린 맛이 사라져요.
 mogwa|모과차|🍐|모과청|향긋하고 새콤달콤한 겨울 차|512353|throat3 cold3 rain2 relax1|tteok2 cake1|su3|0::200|c|yuja|syrup;모과청 2큰술 · 물 180ml;85|모과는 떫어서 청으로 재워야 맛있어요.|목이 칼칼할 때 마셔 온 차예요.
-maesil|매실차|🟢|매실청|새콤달콤 입맛 도는 맛|411441|full2 hot3 gym1 hang2 guest1|oily3 meal2 spicy1|su3|0::200|h|omija|syrup;매실청 2큰술 · 물 200ml;60|청 1에 물 5가 알맞아요. 얼음을 넣으면 6까지 늘려요.|속이 더부룩할 때 마셔 온 차예요.
+maesil|매실차|🟢|매실청|새콤달콤 입맛 도는 맛|411441|full2 hot3 gym1 hang2 guest1|oily3 meal2 spicy1|su3|0::200|h|omija|syrup;매실청 2큰술 · 물 200ml;60|매실청 1숟가락에 물 5숟가락이 알맞아요. 얼음을 넣을 때는 물을 6숟가락까지 늘려도 돼요.|속이 더부룩할 때 마셔 온 차예요.
 doraji|도라지차|🤍|길경차|쌉쌀하고 은은한 뿌리 향|231043|throat3 cold2 rain1|tteok3|su1 herb|0::200|c|baesuk|boil;말린 도라지 10g · 배 반 개 · 물 1L;95;1800|배를 함께 끓이면 쓴맛이 줄어요.|목이 칼칼할 때 마셔 온 차예요.
 baesuk|배숙|🍐|배차,배생강차|배를 통째로 달인 달콤함|510143|throat3 cold3 guest2 relax1 rain1|tteok3|su2|0::200|c|mogwa|boil;배 1개 · 생강 3쪽 · 통후추 · 물 800ml;95;1800|배에 통후추를 박아 끓이면 은근한 알싸함이 돌아요.|목이 칼칼할 때 마셔 온 음료예요.
 ueong|우엉차|🪵|우엉|볶은 뿌리의 구수한 단맛|211043|relax2 hot1 rain1 full1 sleep1|meal3 oily3 tteok1|al:국화과|0::200|b|dunggulle|grain;볶은 우엉 5g · 물 1L;100;600|여러 번 볶은 우엉일수록 흙내가 덜해요.
@@ -69,7 +69,7 @@ gukhwa|국화차|🌼|감국차|가을 들꽃의 맑은 향|221051|relax3 guest3
 ssuk|쑥차|🌿|애엽차|봄 들판의 짙은 쑥 향|131053|cold3 rain2 relax2|tteok3|herb al:국화과|0::200|c|dunggulle|herb;말린 쑥 3g · 물 300ml;90;120|2분을 넘기면 써지니 짧게 우려요.
 gamnip|감잎차|🍃|감잎|순하고 부드러운 잎차|211132|relax2 sleep2 throat1 hot1|tteok2 meal2|herb|0::200|b|yeonip|herb;감잎 3g · 물 300ml;75;300|끓는 물보다 식힌 물로 우려야 순해요.
 hobak|호박차|🎃|늙은호박차|달큰하고 포근한 노란 차|411034|relax2 cold2 sleep1 rain1|tteok2 meal1||0::200|c|corn|grain;볶은 호박 15g · 물 1L;100;900|팥을 조금 넣으면 고소함이 더해져요.
-misu|미숫가루|🥛|미싯가루,선식|여러 곡물을 볶은 든든한 맛|410045|hot3 gym2 wake1 full-1|tteok1 meal0|su2 al:보리+대두|0::300|h|hyunmi|powder;가루 3큰술 · 물이나 우유 250ml;20|물에 먼저 개고 우유를 부어야 뭉치지 않아요. 우유를 못 드시면 물로만 타세요.
+misu|미숫가루|🥛|미싯가루,선식|여러 곡물을 볶은 든든한 맛|410045|hot3 gym2 wake1 full-1|tteok1 meal0|su2 al:보리+대두|0::300|h|hyunmi|powder;가루 3큰술 · 물이나 우유 250ml;20|물에 먼저 풀고 우유를 부어야 뭉치지 않아요. 우유를 못 드시면 물로만 타세요.
 kong|검은콩차|🫘|서리태차,콩차|볶은 콩의 진한 고소함|211044|relax2 cold2 rain1 sleep1|meal3 tteok2 oily1|al:대두|0::200|b|bori|grain;볶은 검은콩 30g · 물 1L;100;600|콩은 껍질이 터질 때까지 볶아야 비리지 않아요.
 mindeulle|민들레차|🌼|민들레뿌리차,포공영|커피를 닮은 쌉쌀한 뿌리 맛|131043|focus1 relax1 rain1|oily2 bread2|herb al:국화과|0::200|b|dunggulle|boil;볶은 뿌리 5g · 물 500ml;95;600|진하게 볶은 것을 고르면 커피 대신으로 좋아요.
 dwaeji|돼지감자차|🥔|뚱딴지차|볶은 뿌리채소의 고소한 단맛|310033|relax2 hot1 rain1|meal3 oily2|al:국화과|0::200|b|dunggulle|grain;볶은 돼지감자 10g · 물 1L;100;600|많이 마시면 배에 가스가 찰 수 있어요.
@@ -88,26 +88,26 @@ verbena|레몬버베나|🍋|버베나,버벤|우아한 레몬 향과 옅은 단
 rosehip|로즈힙|🌹|들장미열매|새콤한 붉은 열매 맛|212432|hot2 gym1 guest2 relax1|cake3 bread2 choc2|herb|0::240|b|hibiscus|herb;열매 3g · 물 240ml;95;420|열매가 단단하니 7분 이상 충분히 우려요.
 rosemary|로즈메리|🌿|로즈마리|솔잎처럼 또렷하고 시원한 향|121052|focus3 full1 cold1 relax1|oily3 bread2 meal1|herb|0::240|b|mint|herb;잎 1g · 물 240ml;95;240|향이 강해요. 한 줄기면 충분해요.
 spear|스피어민트|🌿|스페어민트,애플민트|부드럽고 달콤한 박하 향|211041|full2 hot2 relax2 sleep1 throat1|choc3 oily2 cake1|herb mint|0::240|b|mint|herb;잎 2g · 물 240ml;95;300|페퍼민트가 맵게 느껴지는 분께 좋아요.
-fennel|펜넬|🌱|회향차|아니스 닮은 달콤한 향|311042|full2 relax2 cold1|oily3 spicy2 meal2|herb|0::240|b|mint|herb;씨 2g · 물 240ml;98;420|씨를 살짝 빻아야 향이 나와요.|식사 뒤에 마셔 온 차예요.
+fennel|펜넬|🌱|회향차|달콤하고 시원한 향|311042|full2 relax2 cold1|oily3 spicy2 meal2|herb|0::240|b|mint|herb;씨 2g · 물 240ml;98;420|씨를 살짝 빻아야 향이 나와요.|식사 뒤에 마셔 온 차예요.
 linden|린덴|🌳|보리수꽃차,틸리아|꿀 향이 도는 연한 꽃차|211041|sleep3 relax3 throat1 cold2|cake2 tteok1|herb|0::240|c|chamomile|herb;꽃 2g · 물 240ml;95;300|꿀을 조금 넣으면 꽃향과 이어져요.
 rose|장미차|🌹|로즈티,로즈버드|은은하게 퍼지는 장미 향|212151|guest3 relax3 rain2|cake3 choc3 tteok1|herb|0::240|b|hibiscus|herb;꽃봉오리 5개 · 물 240ml;85;240|홍차에 두세 송이 섞어도 멋져요.
 elder|엘더플라워|🤍|딱총나무꽃차|청포도 닮은 달콤한 꽃향|311141|hot2 guest3 relax2|cake3 bread1|herb|0::240|h|linden|herb;꽃 2g · 물 240ml;90;300|식혀서 탄산수를 섞으면 여름 음료가 돼요.
 echi|에키네시아|🌸|에키나시아|풀향이 강한 담백한 꽃차|121032|throat1 cold2|bread1|herb al:국화과|0::240|c|linden|herb;꽃과 잎 2g · 물 240ml;95;480|페퍼민트와 섞으면 마시기 편해요.
-mate|마테차|🧉|예르바마테|훈연 향의 쌉쌀한 남미 차|143044|wake3 focus3 sleep-2 full-1|oily3 meal2 bread1|herb|85:est:237|b|rosemary|herb;잎 5g · 물 240ml;75;240|끓는 물을 부으면 많이 써져요. 75℃를 지켜요.
+mate|마테차|🧉|예르바마테|불에 그을린 향이 나는 쌉쌀한 남미 차|143044|wake3 focus3 sleep-2 full-1|oily3 meal2 bread1|herb|85:est:237|b|rosemary|herb;잎 5g · 물 240ml;75;240|끓는 물을 부으면 많이 써져요. 75℃를 지켜요.
 bpea|버터플라이피|🔵|나비완두꽃차,블루티|파란 빛깔의 순한 꽃차|110021|guest3 relax2 hot2 sleep1|cake2 tteok2|herb|0::240|b|yeonip|herb;꽃 5송이 · 물 240ml;95;240|레몬을 넣으면 파랑이 보라로 바뀌어요.`,
 '커피':`
 coldbrew|콜드브루|🧊|더치커피,콜드브류|찬물로 우려 둥글고 부드러움|231144|wake3 focus3 hot3 sleep-2 hang-2|cake3 choc3 bread2||150:est:300|h|decaf|cold;굵게 간 원두 60g · 물 700ml;4;43200|진하게 나오니 물이나 우유를 섞어 드세요.
 cappu|카푸치노|☕|카푸치노커피|폭신한 거품과 진한 커피|230044|wake2 cold3 rain3 relax1 sleep-2 hang-2|bread3 cake2 choc1|su1 milk|75:est:180|c|decaflatte|milk;에스프레소 1샷 · 우유 120ml;62|거품을 두툼하게 올리고 계핏가루를 뿌려요.
 flat|플랫화이트|☕|플랫 화이트|얇은 거품에 커피가 진한 라떼|230045|wake3 focus3 cold2 sleep-2 hang-2|bread3 cake2 choc2|su1 milk|126:est:180|b|decaflatte|milk;에스프레소 2샷 · 우유 120ml;60|거품을 아주 곱고 얇게 내는 게 핵심이에요.
 caramel|카라멜마키아토|🍮|캐러멜 마끼아또,마키아토|바닐라와 캐러멜의 달콤함|520045|wake2 relax2 cold2 full-1 sleep-2 hang-2|bread2 cake0|su3 milk|75:est:355|b|decaflatte|milk;에스프레소 1샷 · 우유 240ml · 시럽;62|시럽을 절반만 넣어도 소스 덕분에 충분히 달아요.
-mocha|카페모카|🍫|모카커피|초콜릿을 더한 진한 라떼|530045|wake2 cold3 relax2 rain2 full-1 sleep-2 hang-2|bread3 cake1|su3 milk|85:est:355|c|cocoa|milk;에스프레소 1샷 · 코코아 2큰술 · 우유 240ml;65|코코아를 샷에 먼저 개야 뭉치지 않아요.
+mocha|카페모카|🍫|모카커피|초콜릿을 더한 진한 라떼|530045|wake2 cold3 relax2 rain2 full-1 sleep-2 hang-2|bread3 cake1|su3 milk|85:est:355|c|cocoa|milk;에스프레소 1샷 · 코코아 2큰술 · 우유 240ml;65|코코아를 에스프레소에 먼저 풀어야 뭉치지 않아요.
 vanilla|바닐라라떼|🥛|바닐라 라떼|바닐라 향이 감싼 부드러운 라떼|420045|wake2 relax2 cold2 rain1 sleep-2 hang-2|bread3 cake1|su3 milk|75:est:355|b|decaflatte|milk;에스프레소 1샷 · 시럽 20ml · 우유 240ml;62|시럽은 뜨거운 샷에 먼저 녹여요.
 ein|아인슈페너|☕|비엔나커피,슈페너|찬 크림과 뜨거운 커피의 만남|430045|rain3 relax2 guest2 wake3 sleep-2 hang-2|cake2 choc3 bread1|su2 milk|126:est:200|c|decaf|ein;에스프레소 2샷 · 물 100ml · 크림;80|젓지 말고 크림과 커피를 한 모금에 함께 마셔요.
 affo|아포가토|🍨|아포가또|아이스크림에 부은 뜨거운 샷|530045|relax2 guest3 hot2 wake1 sleep-2 hang-1|cake1 choc2 bread2|su3 milk|63:est:120|h|cocoa|dessert;바닐라 아이스크림 1스쿱 · 에스프레소 1샷;80|잔을 얼려 두면 아이스크림이 천천히 녹아요.
 condens|연유라떼|🥛|베트남커피,카페쓰어다,돌체라떼|진한 커피와 연유의 묵직한 단맛|530045|wake3 hot2 rain1 full-1 sleep-2 hang-2|bread3 spicy2 tteok1|su3 milk|126:est:250|b|decaflatte|milk;진한 커피 60ml · 연유 2큰술 · 우유 100ml;60|연유를 바닥에 깔고 마시면서 섞어요.
 fpress|프렌치프레스|☕|프레스커피|기름기까지 담은 묵직한 맛|231145|wake3 focus2 rain3 guest2 sleep-2 hang-2 full-1|cake2 choc3 bread3||96:mayo:237|b|decaf|brewc;굵게 간 원두 15g · 물 240ml;94;240|천천히 누르고 마지막 한 모금은 남겨요.
 moka|모카포트|☕|모카포트커피|집에서 내리는 진한 커피|241145|wake3 rain2 focus2 cold1 sleep-2 hang-2 full-1|bread3 choc3 cake2||100:est:60|b|decaf|brewc;원두 15g · 물 150ml;92;240|뜨거운 물을 넣고 시작하면 탄 맛이 줄어요.
-instant|인스턴트 블랙커피|☕|블랙믹스,알커피,스틱커피|간편하고 구수한 커피|131032|wake3 focus2 sleep-2 hang-2 full-1|tteok2 bread2 cake2||60:est:200|b|decaf|powder;커피 가루 2g · 물 200ml;88|찬물 한 숟가락에 먼저 개면 부드러워요.
+instant|인스턴트 블랙커피|☕|블랙믹스,알커피,스틱커피|간편하고 구수한 커피|131032|wake3 focus2 sleep-2 hang-2 full-1|tteok2 bread2 cake2||60:est:200|b|decaf|powder;커피 가루 2g · 물 200ml;88|찬물 한 숟가락에 먼저 풀면 부드러워요.
 risto|리스트레토|☕|리스트레또|짧게 뽑아 달고 진한 샷|341255|wake3 focus2 sleep-2 hang-2 full-1|choc3 cake2 bread1||60:est:20|b|espresso|shot;원두 18g · 추출 20g;93;18|우유 음료에 넣으면 커피 맛이 또렷해요.
 dalgona|달고나커피|🍮|휘핑커피|저어 만든 거품과 찬 우유|520044|relax2 guest2 hot2 wake2 sleep-2 hang-2|bread2 cake0|su3 milk|60:est:250|h|cocoa|dessert;커피 가루·설탕·뜨거운 물 2큰술씩 · 우유 200ml;4|거품기로 뿔이 설 때까지 저어요.
 decaflatte|디카페인 라떼|🥛|디카페인 카페라떼|카페인 걱정을 던 고소함|220035|relax3 rain3 cold2 sleep0 wake-2|bread3 cake2 choc2|su1 milk|5:est:355|b|rooibos|milk;디카페인 2샷 · 우유 240ml;62|우유를 60℃쯤으로 데우면 설탕 없이도 달아요.
