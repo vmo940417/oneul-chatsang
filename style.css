@@ -192,7 +192,6 @@ footer{font-size:calc(12.5px*var(--fs));color:var(--mu);line-height:1.6;margin-t
 .lg{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:8px 10px;flex-wrap:wrap}.lg .ic{font-size:calc(22px*var(--fs))}.lg .rt{flex:1 1 90px;line-height:1.35}.lg .rt b,.lg .rt small{display:block}.lg small{color:var(--mu);font-size:calc(13px*var(--fs))}
 .stp2{display:flex;align-items:center;gap:4px;font-size:calc(14px*var(--fs))}.stp2 b{min-width:3em;text-align:center}.stp2 button,.lg .rm{width:44px;height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);font-size:18px;color:var(--ink)}.stp2 button:disabled{opacity:.35}.lg .rm{color:var(--mu);border:0;width:32px;background:none}
 .opn{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:4px 6px 6px;font-size:calc(14px*var(--fs));color:var(--mu)}.opn .lk{min-height:44px}
-.dday{font-size:calc(13px*var(--fs));font-weight:700;border-radius:999px;padding:2px 9px;color:var(--mu);background:var(--gybg)}.dday.soon{color:light-dark(#fff,#111);background:var(--cond)}.dday.over{color:light-dark(#fff,#111);background:var(--bad)}
 .bkq{border:1px solid var(--cond);background:var(--orbg);border-radius:14px;padding:12px}.panel .bkq p{color:var(--ink)}
 :root{--bar:light-dark(#96500f,#c88632)}
 /* 밥상과 같은 부품 (oneul-bapsang index.html에서 그대로) */
@@ -230,7 +229,6 @@ footer{font-size:calc(12.5px*var(--fs));color:var(--mu);line-height:1.6;margin-t
 .pks{margin-top:12px}.pks .chip.x{background:var(--soft);border-color:transparent;font-weight:600;border-radius:22px;text-align:left}.pks .chip.x span{font-weight:400;color:var(--mu)}
 .fzs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .fz{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px;border:2px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--ink);font-size:calc(16px*var(--fs))}.fz b,.fz span,.fz em{white-space:nowrap}.fz{padding:4px}.fz em{font-style:normal;font-weight:800;color:var(--pick)}.fz i{font-style:normal;font-size:10px;color:var(--mu)}.fz[aria-expanded=true]{border-color:var(--pick);background:var(--soft)}
-.fover{display:block;width:100%;margin-top:8px;min-height:44px;text-align:left;border:1px solid var(--bad);border-radius:12px;background:var(--sf);color:var(--bad);font-weight:700;padding:8px 12px;font-size:calc(14px*var(--fs))}.fbox{margin-top:8px;background:var(--sf);border:2px solid var(--pick);border-radius:14px;padding:2px 14px}
 .items{list-style:none;margin:4px 0 0;padding:0}
 .items li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .items .in{font-weight:700}.items .ty{font-size:calc(12.5px*var(--fs));color:var(--mu);margin-left:6px}.items .al{font-size:calc(12.5px*var(--fs));color:var(--bad);margin-left:6px;font-weight:700}
@@ -243,7 +241,7 @@ details.rc .rt{flex:1;line-height:1.35}details.rc .rt b{display:block;font-size:
 details.rc .chips{padding:0 14px 8px}
 details.rc .rcx{text-align:right;padding:0 14px 8px}details.rc .rcx .lk{min-height:44px;padding:6px 4px}
 /* 찻상에서 더한 것 */
-.pkl p.pg{background:var(--gybg);font-weight:700;padding:6px 14px;font-size:calc(13px*var(--fs))}.fzs.one,.btns.one{grid-template-columns:1fr}.btns.fadds{margin-top:8px}.items .lk{min-height:40px}.items .dday{white-space:nowrap}
+.pkl p.pg{background:var(--gybg);font-weight:700;padding:6px 14px;font-size:calc(13px*var(--fs))}.fzs.one,.btns.one{grid-template-columns:1fr}.btns.fadds{margin-top:8px}.items .lk{min-height:40px}
 a.row{color:inherit;text-decoration:none}
 .items input{font:inherit;border:1px solid var(--ln);background:var(--fld);color:var(--ink);border-radius:10px;min-height:40px;padding:2px 8px}.items li:first-child{border-top:0}
 /* 오늘밥상과 같은 부품: 시트, 상태 알약, 세 칸, 점수 막대, 할 일, 사용법 */
@@ -300,10 +298,6 @@ input[type=date]{font:inherit;font-size:calc(16px*var(--fs));border:1px solid va
 .fits .bad{color:var(--bad)}
 .fadds{margin-top:8px}
 @media (max-width:360px){.fz span{display:none}}
-.expl{list-style:none;margin:6px 0;padding:0}
-.expl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
-.expl small{display:block;color:var(--mu);font-size:calc(12.5px*var(--fs))}
-.tb .bdg{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:999px;background:var(--bad);color:light-dark(#fff,#111);font:800 11px/18px var(--sans);text-align:center;padding:0 4px;font-style:normal}
 .act{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-top:8px;padding:0 14px}
 .act summary{min-height:50px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}
 .act summary::-webkit-details-marker{display:none}

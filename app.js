@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v35',KEY='oneulchatsang.v1';
+const APP_VERSION='v36',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -9,7 +9,7 @@ const TABS=['#/','#/sit','#/shelf'];
 /* 화면 스타일 */
 const UIS={style:[['tea','홍차 브라운','linear-gradient(140deg,#6b3608,#96500f 55%,#e0a95a)'],['green','말차 그린','linear-gradient(140deg,#0f2a1f,#24503b 55%,#4f8a68)'],['navy','미드나잇 네이비','linear-gradient(140deg,#0f2340,#1f3f6e 55%,#3f6aa3)'],['wine','히비스커스 레드','linear-gradient(140deg,#4a0d22,#7a1f3d 55%,#a3385a)']],
  bright:[['auto','시스템 따라'],['light','라이트'],['dark','다크']],fs:[['s','작게'],['m','보통'],['l','크게'],['xl','아주 크게']]};
-const fresh=()=>({p:{al:[],med:[],drugs:[],cond:[],etc:[],until:{},like:[],hate:[]},conf:{},kg:null,shelf:[],open:{},log:[],recent:[],fb:{},exp:{on:true,days:7},expDay:'',ob:'',view:'#/',now:null,style:'tea',fs:'m',bright:'auto'});
+const fresh=()=>({p:{al:[],med:[],drugs:[],cond:[],etc:[],until:{},like:[],hate:[]},conf:{},kg:null,shelf:[],log:[],recent:[],fb:{},ob:'',view:'#/',now:null,style:'tea',fs:'m',bright:'auto'});
 /* 저장된 값은 아는 것만 골라 읽는다 */
 const arr=(a,ok)=>Array.isArray(a)?[...new Set(a)].filter(ok):[];
 const DAY=/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,KEEP=60;
@@ -25,13 +25,12 @@ function cleanP(o){const p=R.migrate(o),s=fresh().p;for(const k in LISTS)s[k]=ar
       if(u<R.dayKey(Date.now())){L.splice(L.indexOf(k),1);if(g==='meds')s.drugs=s.drugs.filter(x=>!drugKeys(x.n).includes(k))}else s.until[k]=u}}
   return s}
 function clean(o){const s=fresh();if(!o||typeof o!=='object')return s;s.p=cleanP(o.p);
-  if(o.kg>=5&&o.kg<=200)s.kg=+o.kg;s.shelf=arr(o.shelf,by);for(const i of s.shelf){const v=o.open&&o.open[i];if(typeof v==='string'&&DAY.test(v))s.open[i]=v}
+  if(o.kg>=5&&o.kg<=200)s.kg=+o.kg;s.shelf=arr(o.shelf,by);
   if(Array.isArray(o.log))s.log=o.log.filter(x=>x&&by(x.i)&&Number.isFinite(x.t)&&x.t>Date.now()-KEEP*864e5&&x.t<Date.now()+864e5&&[.5,1,1.5,2,2.5,3].includes(x.c)).map(({i,t,c})=>({i,t,c})).slice(-1000);
   s.recent=arr(o.recent,by).slice(0,12);for(const k in UIS)if(UIS[k].some(x=>x[0]===o[k]))s[k]=o[k];
   if(o.fb&&typeof o.fb==='object')for(const d of D)if(o.fb[d.id]===1||o.fb[d.id]===-1)s.fb[d.id]=o.fb[d.id];
   if(o.conf===true)s.conf={al:true,med:true,cond:true};else if(o.conf&&typeof o.conf==='object')for(const k of ['al','med','cond'])if(o.conf[k]===true)s.conf[k]=true;   // v7까지는 하나로 확인했다
   if(s.p.al.length)delete s.conf.al;if(s.p.med.length||s.p.drugs.length)delete s.conf.med;if(s.p.cond.length)delete s.conf.cond;
-  if(o.exp&&typeof o.exp==='object')s.exp={on:o.exp.on!==false,days:[3,7,14].includes(o.exp.days)?o.exp.days:7};if(typeof o.expDay==='string')s.expDay=o.expDay.slice(0,10);
   s.ob=['skip','done'].includes(o.ob)?o.ob:o.conf===true?'done':'';if(TABS.includes(o.view))s.view=o.view;
   if(o.now&&typeof o.now==='object')s.now={day:String(o.now.day),sit:arr(o.now.sit,k=>SIT.some(x=>x[0]===k)),food:arr(o.now.food,k=>FOOD.some(x=>x[0]===k)),fine:o.now.fine===true,mt:TIME.some(x=>x[0]===o.now.mt)?o.now.mt:''};
   return s}
@@ -249,17 +248,12 @@ function sitView(){if(!sure())return top('컨디션 먼저')+`<div class="h1r"><
 /* 내 찻장: 차 칸과 커피·음료 칸 */
 const zoneOf=d=>['차','전통차','허브차'].includes(d.cat)?'t':'c',ZN=[['t','차','🍵'],['c','커피·음료','☕']];
 const inZ=z=>st.shelf.map(by).filter(d=>zoneOf(d)===z);
-/* 향 좋은 기간이 며칠 남았는지. 개봉 전이거나 기준이 없는 분류면 null */
-const left=d=>{const k=st.open[d.id],f=R.FRESH[d.cat];return k&&f?f-R.daysSince(k,Date.now()):null};
-const fresh_=d=>{const k=st.open[d.id],l=left(d);return !k?['','개봉 전']:l===null?['',`개봉 ${R.daysSince(k,Date.now())}일째`]:l<=0?['over','향 약해짐']:[l<=7?'soon':'',`향 D-${l}`]};
-const expList=()=>!st.exp.on?[]:st.shelf.map(by).filter(d=>left(d)!==null&&left(d)<=st.exp.days).sort((a,b)=>left(a)-left(b));
 /* 주의가 있어 추천에서 뺀 찻장 음료: 말없이 빠지지 않게 개수와 이유를 보여 준다 */
 const heldBox=L=>L.length?`<details class="care held"><summary>주의가 있어 추천에서 뺀 음료 ${L.length}개 보기</summary>${L.map(r=>row(r)).join('')}</details>`:'';
-function shelfView(){const mine=R.rank(st.shelf.map(by),ctx(),seed()),n=mine.length,old=st.shelf.map(by).filter(d=>left(d)!==null&&left(d)<=0),items=inZ(fview).sort((a,b)=>(left(a)??9999)-(left(b)??9999));
+function shelfView(){const mine=R.rank(st.shelf.map(by),ctx(),seed()),n=mine.length,items=inZ(fview);
   return top('내 찻장')+`<div class="h1r"><h1>${n?`${n}가지 있어요`:'찻장이 비어 있어요'}</h1>${n?bubble('time'):''}</div><p class="sub">${n?'지금 상태에 맞춰 마시기 좋은 순서로 골라 드려요.':'집에 있는 차와 커피를 넣으면 그중에서 점수 순으로 골라 드려요.'}</p>
   <div class="fzs">${ZN.map(([k,l,e])=>`<button class="fz" data-fview="${k}" aria-expanded="${fview===k}"><span aria-hidden="true">${e}</span><b>${l}</b><em>${inZ(k).length}</em><i aria-hidden="true">${fview===k?'▲':'▼'}</i></button>`).join('')}</div><div class="btns fadds">${ZN.map(([k,l])=>`<button class="btn" data-add="${k}">+ ${l} 추가</button>`).join('')}</div>
-  ${old.length?`<button class="fover" data-fover="${zoneOf(old[0])}">⚠️ 향이 약해졌을 수 있는 것 ${old.length}개 (${old.slice(0,2).map(d=>d.n).join(', ')}${old.length>2?' 등':''}) · 눌러서 확인</button>`:''}
-  ${fview?`<div class="fbox">${items.length?`<ul class="items">${items.map(d=>{const [c,t]=fresh_(d);return `<li><div><span class="in">${d.n}</span><span class="ty">${d.cat}</span></div><span class="dday ${c}">${t}</span><button class="rm" data-frm="${d.id}" aria-label="${d.n} 빼기">×</button><label>개봉일 <input type="date" data-od="${d.id}" value="${st.open[d.id]||''}" max="${R.dayKey(Date.now())}"></label></li>`}).join('')}</ul><p class="nt">향이 좋은 기간은 앱에서 정한 일반적인 기준이에요. 먹어도 되는 기한은 포장지의 날짜를 따르세요.</p>`:`<p class="nt">${ZN.find(x=>x[0]===fview)[1]} 칸이 비어 있어요.</p>`}</div>`:''}
+  ${fview?`<div class="fbox">${items.length?`<ul class="items">${items.map(d=>`<li><div><span class="in">${d.n}</span><span class="ty">${d.cat}</span></div><button class="rm" data-frm="${d.id}" aria-label="${d.n} 빼기">×</button></li>`).join('')}</ul>`:`<p class="nt">${ZN.find(x=>x[0]===fview)[1]} 칸이 비어 있어요.</p>`}</div>`:''}
   ${n&&!sure()?statePill()+gateBox():n?statePill()+banners()+(mine.some(advise)?rail('cook','지금 마실 수 있는 음료',`${mine.filter(advise).length}개 · 점수 순`,mine.filter(advise).map((r,i)=>mini(r,{eb:`${i+1}위`})).join('')):'<div class="calm" style="margin-top:14px">지금은 찻장에 마음 편히 권할 음료가 없어요. 아래에서 이유를 확인해 보세요.</div>')+heldBox(mine.filter(r=>!advise(r))):''}`}
 /* 분류·상황 → 세부 분류 → 음료 */
 const SUBR={'차':[['밀크티·라떼',/밀크티|라떼|버블|차이/],['녹차·말차',/녹차|말차|호지|센차|옥로|용정/],['홍차',/홍차|얼그레이|다즐링|아쌈|실론|랍상|아이스티/],['우롱·백차·보이차',/./]],
@@ -322,18 +316,17 @@ const SPOP={style:()=>`${[['style','색 테마'],['bright','밝기'],['fs','글�
  data:()=>`<p>앱 버전 ${APP_VERSION} · 음료 ${D.length}종</p><p class="sl">백업 · 복원</p><p>모든 정보는 <b>이 휴대폰에만</b> 저장돼요. 폰을 바꾸거나 앱을 다시 설치하기 전에 백업 파일을 저장해 두세요.</p><p>백업 파일에는 <b>알레르기·약 정보가 그대로</b> 들어 있어요. 다른 사람에게 보내지 마세요.</p><button class="btn w" id="bksave">전체 백업 파일 저장</button><button class="btn g w" id="bkopen">백업 파일 불러오기</button><input type="file" id="bkf" accept=".json,application/json" hidden>
   ${bk?`<div class="bkq" role="alert"><p><b>지금 정보를 이 백업으로 바꿀까요?</b></p><p>${bkInfo(bk)}</p><p>지금 저장된 정보는 사라져요.</p><div class="btns"><button class="btn g" id="bkno">취소</button><button class="btn" id="bkyes">바꾸기</button></div></div>`:''}
   <p class="sl">정리</p>${wipeBtn('recent','최근 본 음료 지우기')}${wipeBtn('fb','내 음료 평가 지우기')}${wipeBtn('log','마신 기록 지우기')}${wipeBtn('shelf','찻장 비우기')}${wipeBtn('all','모든 정보 지우기')}<p style="margin-top:8px">모든 정보 지우기는 건강 정보와 화면 설정까지 지워요.</p>`,
- exp:()=>`<p>앱을 열 때 하루 한 번 알려 드리고, 내 찻장 탭에 개수를 표시해요. 앱을 닫아 둔 동안에는 알림이 가지 않아요.</p><div class="seg">${[['1','켜기'],['0','끄기']].map(([k,l])=>`<button data-expon="${k}" aria-selected="${st.exp.on===(k==='1')}">${l}</button>`).join('')}</div>${st.exp.on?`<p class="sl">며칠 전부터</p><div class="seg">${[3,7,14].map(n=>`<button data-expd="${n}" aria-selected="${st.exp.days===n}">${n}일</button>`).join('')}</div>`:''}`,
  tips:()=>`<ul class="tips">${[['초성만 입력','ㅇㄱㄹㅇ → 얼그레이, ㄴㅊ → 녹차'],['일부 글자만 입력','라떼 → 카페라떼와 고구마라떼가 모두 나와요'],['상황으로 찾기','졸림, 해장, 갈증처럼 적으면 상황에 맞는 음료를 보여 줘요'],['말로 찾기','음성 검색을 누르고 음료 이름만 말해 주세요']].map(([t,d])=>`<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>`};
 const popRow=(k,e,t,d)=>`<button class="row" data-pop="${k}" aria-expanded="${setOpen===k}"><span class="ic" aria-hidden="true">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span><em>›</em></button>${setOpen===k?`<div class="spop" id="spop">${SPOP[k]()}</div>`:''}`;
 const lab_=k=>UIS[k].find(x=>x[0]===st[k])[1];
-const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+popRow('exp','⏰','개봉 알림',st.exp.on?`켜짐 · 향 좋은 기간 ${st.exp.days}일 전부터`:'꺼짐')+setRow('#/log','📒','마신 기록',`오늘 카페인 ${mgOf(today())}mg`);
+const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황')+'<button class="row" data-invite="1"><span class="ic" aria-hidden="true">📤</span><span class="rt"><b>친구에게 알리기</b><small>설치 페이지 링크 보내기</small></span><em>›</em></button>';
 /* 앱 사용법: 사진은 tests/tools/howto.js로 만든다 */
 const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 내 건강과 ② 지금 상황을 먼저 확인하고 ③ 음료를 검색해요. ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
  ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 우려요. 마신 뒤 ② 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
  ['cat','분류/상황별로 찾기',[['04-cat','① 음료 종류나 ② 졸림·비 오는 날 같은 상황으로 골라요']],'마시고 싶은 음료가 떠오르지 않을 때 편해요.'],
  ['user','컨디션 먼저 — 지금 상황으로 추천받기',[['05-sit','① 시간과 ② 상황을 고르면 추천이 바로 바뀌어요'],['06-prof','알레르기·약·질환은 설정의 내 건강 정보에서 ① 검색하고 ② 골라요']],'상황을 고르면 피해야 할 음료도 아래에 보여 드려요. 고른 상황은 하루가 지나면 지워져요.'],
- ['shelf','내 찻장 — 집에 있는 것 중에 고르기',[['07-shelf','① 칸을 누르면 든 것이 보이고, 마실 수 있는 음료를 점수 순으로 보여 줘요'],['08-add','① 칸을 고르고 ② 음료를 넣어요']],'개봉일을 넣으면 향이 좋은 기간을 알려 드려요. 설정의 개봉 알림에서 바꿀 수 있어요.'],
- ['set','공유 · 설정',[['09-share','그림 카드에 건강 정보와 상황은 넣지 않아요'],['10-set','마신 기록, 화면 스타일, 데이터(백업·복원), 검색 팁']],'']];
+ ['shelf','내 찻장 — 집에 있는 것 중에 고르기',[['07-shelf','① 칸을 누르면 든 것이 보이고, 마실 수 있는 음료를 점수 순으로 보여 줘요'],['08-add','① 칸을 고르고 ② 음료를 넣어요']],''],
+ ['set','공유 · 설정',[['09-share','그림 카드에 건강 정보와 상황은 넣지 않아요'],['10-set','화면 스타일, 데이터(백업·복원), 검색 팁']],'']];
 const howto=()=>bar('앱 사용법')+`<p class="sub" style="margin:0 0 10px">화면 사진의 빨간 번호를 따라 해 보세요. 사진을 누르면 크게 볼 수 있어요.</p>
   <div class="chips hs hnav" id="hsh">${HOWTO.map(([k,t])=>`<button class="chip" data-j="${k}">${t.split(' — ')[0]}</button>`).join('')}</div>
   ${HOWTO.map(([k,t,F,tip],i)=>`<section class="ht" id="ht-${k}"><h2><span>${i+1}</span>${t}</h2><div class="hf${F.length>1?'':' one'}">${F.map(([f,c])=>`<figure><button data-zoom="howto/${f}.webp" aria-label="크게 보기"><img src="howto/${f}.webp" alt="${c}" width="540" height="1169" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('')}</div>${tip?`<p>${tip}</p>`:''}</section>`).join('')}
@@ -356,7 +349,6 @@ const SHEET={
  state:()=>`<h2 id="sht" tabindex="-1">지금 상황</h2><p class="obl">여러 개 고를 수 있어요. 고르는 대로 점수가 바로 바뀌어요.</p>${pkr('now','sh-now')}<div class="obf"><button class="no" data-clear="1">모두 풀기</button><button class="yes" data-close="1">완료</button></div>`,
  add:()=>{const Z=ZN.find(x=>x[0]===zone),L=addRows();return `<h2 id="sht" tabindex="-1">${Z[1]} 추가</h2><p class="obl">집에 있는 음료를 넣어 주세요. 초성으로도 찾을 수 있어요.</p><div class="seg">${ZN.map(([k,l])=>`<button data-zone="${k}" aria-selected="${zone===k}">${l} ${inZ(k).length}</button>`).join('')}</div>
   <form class="ask" id="frf"><input id="fq" placeholder="예: ${zone==='t'?'녹차, 얼그레이':'핸드드립, 우유'}" autocomplete="off" aria-label="음료 이름" value="${esc(addQ)}"><button type="submit">넣기</button></form><p class="nt" id="fnote" role="status">${esc(addNote)}</p><div class="grp"><h3>눌러서 넣기</h3><div class="pkl" id="fquick">${L}</div></div><div class="obf"><button class="yes" data-close="1">완료</button></div>`},
- exp:()=>{const L=expList(),gone=L.some(d=>left(d)<=0);return `<h2 id="sht" tabindex="-1">${gone?'🍵 향이 약해졌는지 확인해 주세요':'🍵 먼저 드시면 좋은 것이 있어요'}</h2><ul class="expl">${L.map(d=>{const [c,t]=fresh_(d);return `<li><span><b>${d.n}</b><small>${d.cat}</small></span><span class="dday ${c}">${t}</span></li>`}).join('')}</ul><p class="nt">향이 좋은 기간이에요. 먹어도 되는 기한은 포장지의 날짜를 따르세요.</p><button class="btn w" data-expgo="open">내 찻장에서 확인하기</button><button class="btn g w" data-close="1">오늘은 그만 보기</button>`},
  share:()=>`<h2 id="sht" tabindex="-1">이 음료 공유하기</h2><div class="scp" id="scp"></div><button class="btn w" id="sctxt">${navigator.share?'링크 보내기':'링크 복사'}</button><p class="nt" style="text-align:center">건강 정보와 상황은 카드에 넣지 않아요.</p><button class="btn g w" data-close="1">닫기</button>`,
  ob:()=>{const [k,t,l]=OBS[sh.step],two=(no,yes,dis)=>`<button class="no" data-ob="none">${no}</button><button class="yes" data-ob="next"${dis?' disabled':''}>${yes}</button>`;let b='',f='';
   if(k==='intro'){b='<p class="obpriv">🔒 입력한 정보는 이 휴대폰의 브라우저에만 저장되고 어디로도 보내지 않아요. 오늘찻상은 의료기기가 아니며 진단·치료를 대신하지 않는 참고용 서비스예요. 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. <button class="lk" data-go="#/priv" style="padding:0">개인정보처리방침 보기</button></p>';f='<button class="yes" data-ob="next">시작하기</button>'}
@@ -378,13 +370,12 @@ function hideSheet(){if(!sh)return;if(sh.k==='ob'&&!st.ob){st.ob='skip';save()}s
 let after=null;
 function closeSheet(f){after=f||null;if((history.state||{}).sheet)history.back();else{hideSheet();render();if(after){const g=after;after=null;g()}}}
 const openOb=i=>openSheet('ob',{step:i});
-/* 앱을 열었을 때 한 번: 첫 실행 안내, 빠진 정보, 향이 약해지는 것 알림 */
+/* 앱을 열었을 때 한 번: 첫 실행 안내, 빠진 정보 */
 let autoDone=false;
 function auto(){if(autoDone||sh||!TABS.includes(route()))return;
   if(!st.ob){autoDone=true;return openOb(0)}
   const m=missG()[0];if(m){autoDone=true;return openOb(OBS.findIndex(x=>x[0]===m[0]))}
-  autoDone=true;autoExp()}
-function autoExp(){if(sh||!st.ob||!TABS.includes(route())||st.expDay===condDay()||!expList().length)return;st.expDay=condDay();save();openSheet('exp')}
+  autoDone=true}
 
 /* 휴대폰 '뒤로'를 이어서 네 번 누르면 앱이 꺼진다(술상과 같음). 세 번째에 안내 팝업을 띄우고, 보던 화면을 기록 맨 앞 칸으로 옮겨 다음 '뒤로'가 곧 종료가 되게 한다.
    화면을 누르거나 글을 쓰거나 새 화면을 열면 다시 센다. 앱이 스스로 되돌리는 것은 세지 않는다. hx는 기록의 실제 칸 번호(새로 고쳐도 이어짐) */
@@ -411,7 +402,6 @@ function render(){const h=route(),d=drinkOf(h),rs={},V=$('#view');V.querySelecto
   V.querySelectorAll('.rail,.hs').forEach(el=>{const o=rs[el.id];if(o&&o[1]===el.textContent)el.scrollLeft=o[0];if(el.classList.contains('rail')){el.addEventListener('scroll',()=>railNav(el),{passive:true});railNav(el)}});
   for(const [i,x] of [['t-home','#/'],['t-sit','#/sit'],['t-shelf','#/shelf']])$('#'+i).setAttribute('aria-selected',st.view===x);
   $('#foot').hidden=h==='#/about'||h==='#/priv';
-  const n=expList().length,t=$('#t-shelf');let b=t.querySelector('.bdg');if(!n){if(b)b.remove();t.removeAttribute('aria-label')}else{if(!b){b=document.createElement('em');b.className='bdg';b.setAttribute('aria-hidden','true');t.append(b)}b.textContent=n>9?'9+':n;t.setAttribute('aria-label',`내 찻장, 향이 약해지는 것 ${n}개`)}
   document.title=(d?d.n+' · ':'')+'오늘찻상'}
 function railNav(el){const m=el.scrollWidth-el.clientWidth-4;document.querySelectorAll(`[data-rail="${el.id}"]`).forEach(b=>{b.disabled=+b.dataset.dir<0?el.scrollLeft<=4:el.scrollLeft>=m;b.parentElement.hidden=m<=0})}
 let keep=false;
@@ -444,6 +434,10 @@ async function share(d){const r=R.evaluate(d,ctx());if(r.score===null||!sure())r
   catch(x){if(shot===me)box.innerHTML='<p class="nt">그림을 만들지 못했어요. 링크로 보내 주세요.</p>'}}
 async function sendText(){const s=shot;if(!s)return;const text=shareText(s.r),url=location.href.split('#')[0]+'#/d/'+s.r.d.id;if(navigator.share)try{return await navigator.share({title:'오늘찻상',text,url})}catch(x){if(x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요. 대화창에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}}
+/* 친구에게 알리기: 휴대폰 공유 창, 없으면 링크 복사 (술상과 같은 방식). 건강 정보는 넣지 않는다 */
+async function invite(){const url=new URL('./',location.href.split('#')[0]).href;
+  if(navigator.share)try{return await navigator.share({title:'오늘찻상',text:'상황에 맞는 차·커피·음료를 골라 주는 앱, 오늘찻상',url})}catch(x){if(x.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 대화창에 붙여 넣어 주세요')}catch(x){toast(url)}}
 /* 검색해서 열기: 이름, 초성, 상황을 차례로 본다 */
 function openQ(v){const t=v.trim(),L=R.search(t,D),h=sitHit(t);if(!t||R.ALCOHOL.test(t)||catQ(t))return false;if(h&&!(L[0]&&[L[0].n,...(L[0].q||'').split(',')].some(n=>R.norm(n)===R.norm(t))))return sitGo(h.k),true;if(!L[0])return false;note=R.norm(t)===R.norm(L[0].n)?'':`"${t}" → ${L[0].n}(으)로 찾았어요`;go('#/d/'+L[0].id);return true}
 function voice(b){let got=0;const r=new SR();r.lang='ko-KR';r.onresult=e=>{got=1;const v=e.results[0][0].transcript.trim().replace(/[.。]$/,'');if(!openQ(v)){q=v;render()}};
@@ -509,12 +503,10 @@ document.addEventListener('click',e=>{
   else if(s.tab){tab=s.tab;draw()}else if(s.tile)openTip(b);
   else if('ps' in s||s.psb){const t=b.closest('.ptip');t.innerHTML=tipHTML(t.dataset.key,s.psb?null:s.ps);roomTip(t)}
   else if(s.rail){const el=$('#'+s.rail);el.scrollBy({left:+s.dir*(el.firstElementChild.offsetWidth+10),behavior:'smooth'})}
-  else if(s.fview){fview=fview===s.fview?'':s.fview;draw()}else if(s.fover){fview=s.fover;draw();$('.fbox').scrollIntoView({block:'nearest'})}
+  else if(s.fview){fview=fview===s.fview?'':s.fview;draw()}
   else if(s.add){zone=s.add;addQ='';addNote='';openSheet('add')}else if(s.zone){zone=s.zone;addQ='';addNote='';draw()}
   else if(s.fadd){addShelf(s.fadd);draw()}
-  else if(s.expgo){const f=()=>{fview=zoneOf(expList()[0]);redraw();const el=$('.fbox');if(el)el.scrollIntoView({block:'nearest'})};if(route()==='#/shelf')closeSheet(f);else{go('#/shelf');f()}}
-  else if(s.expon){st.exp.on=s.expon==='1';save();draw()}else if(s.expd){st.exp.days=+s.expd;save();draw()}
-  else if(s.frm){st.shelf=st.shelf.filter(x=>x!==s.frm);delete st.open[s.frm];save();draw();toast('찻장에서 뺐어요')}
+  else if(s.frm){st.shelf=st.shelf.filter(x=>x!==s.frm);save();draw();toast('찻장에서 뺐어요')}
   else if(s.fb){const v=+s.v;if(st.fb[s.fb]===v)delete st.fb[s.fb];else st.fb[s.fb]=v;save();draw()}
   else if(s.j)$('#ht-'+s.j).scrollIntoView({block:'start'});
   else if(s.zoom){const z=document.createElement('button'),m=new Image();z.className='zoom';z.setAttribute('aria-label','닫기');m.src=s.zoom;m.alt='';z.append(m);z.onclick=ev=>{ev.stopPropagation();z.remove()};document.body.append(z);z.focus()}
@@ -526,11 +518,11 @@ document.addEventListener('click',e=>{
   else if(s.del){st.log=st.log.filter(x=>x.t!==+s.del);save();draw();toast('기록을 지웠어요')}
   else if(b.id==='bksave')bkSave();else if(b.id==='bkopen')$('#bkf').click();else if(b.id==='bkno'){bk=null;draw()}
   else if(b.id==='bkyes'){const ob=st.ob||'done';st=bk;st.ob=ob;bk=null;save();look();draw();toast('백업을 불러왔어요')}
-  else if(s.shelf){tog(st.shelf,s.shelf);if(!st.shelf.includes(s.shelf))delete st.open[s.shelf];save();draw();toast(st.shelf.includes(s.shelf)?'찻장에 넣었어요':'찻장에서 뺐어요')}
-  else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
+  else if(s.shelf){tog(st.shelf,s.shelf);save();draw();toast(st.shelf.includes(s.shelf)?'찻장에 넣었어요':'찻장에서 뺐어요')}
+  else if(s.invite)invite();else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
   else if(b.id==='voice')voice(b);
   else if(s.clr)arm(b,'모두 지우기',()=>{st.recent=[];save();draw();toast('최근 본 음료를 지웠어요')});
-  else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];if(k==='shelf'){st.open={}}save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
+  else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
 document.addEventListener('toggle',e=>{const t=e.target,L=t.classList;if(!L)return;if(L.contains('care')&&!L.contains('held'))careOpen=t.open;if(L.contains('ex'))exOpen=t.open;if(L.contains('act'))actOpen[t.open?'add':'delete'](t.dataset.act)},true);
 document.addEventListener('input',e=>{const x=e.target;if(x.id==='q'){q=x.value;$('#sg').innerHTML=sugg();$('#clr').hidden=!q}else if(x.id==='fq'){addQ=x.value;$('#fquick').innerHTML=addRows();$('#fnote').textContent=''}else if(x.id&&x.id.startsWith('pq-')){const k=x.id.slice(3);if(pkO!==k)pkShow(k);pkQ=x.value;$('#pl-'+k).innerHTML=pkRows(kindOf(k))}});
 document.addEventListener('focusin',e=>{const i=e.target.id||'';if(i.startsWith('pq-')&&pkO!==i.slice(3))pkShow(i.slice(3));if(i==='q')e.target.select();if(i==='fq')setTimeout(()=>liftIn($('#frf')),320)});
@@ -542,13 +534,12 @@ document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.data
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const z=document.querySelector('.zoom');if(z)return z.remove();if(bub){bub='';return redraw()}if(pkO)return pkShow('');if(document.querySelector('.ptip'))return closeTip();if(sh)closeSheet()});
 document.addEventListener('change',e=>{const x=e.target;if(x.id==='bkf'&&x.files[0])bkRead(x.files[0]);
   else if(x.dataset.until){const k=x.dataset.until;if(DAY.test(x.value)&&x.value>=R.dayKey(Date.now()))st.p.until[k]=x.value;else delete st.p.until[k];save()}
-  else if(x.id==='kg'){const v=parseFloat(x.value);st.kg=v>=5&&v<=200?v:null;if(x.value&&!st.kg)toast('5~200 사이로 넣어 주세요');save();render()}
-  else if(x.dataset.od){const v=x.value;if(DAY.test(v)&&v<=R.dayKey(Date.now()))st.open[x.dataset.od]=v;else delete st.open[x.dataset.od];save();const y=scrollY;render();scrollTo(0,y)}});
+  else if(x.id==='kg'){const v=parseFloat(x.value);st.kg=v>=5&&v<=200?v:null;if(x.value&&!st.kg)toast('5~200 사이로 넣어 주세요');save();render()}});
 /* 켜 둔 채 날이 바뀌면 어제 고른 상황을 지우고 오늘 합계를 새로 그린다. 직접 고른 시간은 1분 넘게 다른 화면에 다녀오면 지금 시간으로 돌아온다 */
 let dk=R.dayKey(Date.now()),cd=condDay(),slot=autoTime(),hid=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}
   const k=R.dayKey(Date.now()),c=condDay(),t=autoTime();let re=k!==dk;dk=k;if(c!==cd){cd=c;Object.assign(now,{sit:[],food:[],fine:false,mt:''});resetPick();save();re=true}
-  if(t!==slot||(hid&&Date.now()-hid>=6e4&&now.time)){now.time=null;slot=t;re=true}hid=0;if(re&&!ti)redraw();setTimeout(autoExp,300)});
+  if(t!==slot||(hid&&Date.now()-hid>=6e4&&now.time)){now.time=null;slot=t;re=true}hid=0;if(re&&!ti)redraw()});
 look();
 if(!location.hash&&st.view!=='#/')history.replaceState({d:0},'',st.view);
 if((history.state||{}).sheet)history.replaceState({d:depth},'');
