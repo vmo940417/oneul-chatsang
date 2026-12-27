@@ -11,7 +11,7 @@ const at=(p,s,d=20)=>p.evaluate(([s,d])=>scrollTo(0,document.querySelector(s).ge
 const day=(d,h)=>Date.parse(`2026-12-${d}T${h}:00+09:00`);
 // [파일, 제목, 설명, 저장 내용, 화면까지 가는 동작]
 const S=[
-['phone-1','오늘 뭐 마실까?','지금 시간에 맞는 한 잔을 골라 드려요',{},async p=>{}],
+['phone-1','오늘 뭐 마실까?','고른 음료가 나에게 맞는지 알려 드려요',{},async p=>{}],
 ['phone-2','기분과 상황에 맞게','지금 상태를 고르면 추천이 바뀌어요',{view:'#/sit'},async p=>{await p.click('#pq-now');await p.click('#pl-now [data-v="sit.relax"]');await p.evaluate(()=>scrollTo(0,0))}],
 ['phone-3','점수와 이유까지','왜 어울리는지 알려 드려요',{},async p=>{await p.fill('#q','얼그레이');await p.press('#q','Enter');await p.waitForSelector('.brew');await at(p,'#pk')}],
 ['phone-4','맛있게 우리는 법','양, 물 온도, 시간까지',{},async p=>{await p.fill('#q','얼그레이');await p.press('#q','Enter');await p.waitForSelector('.brew');await at(p,'.brew',57)}],
