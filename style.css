@@ -201,7 +201,7 @@ footer{font-size:calc(12.5px*var(--fs));color:var(--mu);line-height:1.6;margin-t
 .mrow+*,.gate+*,.duo+*{border-top:1px solid var(--ln)}
 .duo{display:flex;flex-wrap:wrap;gap:0 14px}.duo .mrow{width:auto;flex:1 1 auto;border:0;min-width:0;gap:8px}.duo .mrow span{min-width:0}.duo .mrow b{font-weight:700}
 .gate{padding:14px 0}.gate h2{font-size:calc(18px*var(--fs));line-height:1.4}.gate p{margin:4px 0 12px;color:var(--mu);font-size:calc(14px*var(--fs));line-height:1.5}
-.unk{color:var(--mu)}.unk .ring{border-style:dashed}.focr{margin:-4px 0 10px}
+.unk{color:var(--mu)}.unk .ring{border-style:dashed}
 .mrow span{color:var(--mu);font-size:calc(13px*var(--fs));flex:none;min-width:3.4em;white-space:nowrap}.mrow b{flex:1;font-weight:500}.mrow em{font-style:normal;color:var(--cond);font-weight:700}
 .mrow i{font-style:normal;color:var(--pick);font-size:calc(13px*var(--fs));font-weight:700;flex:none}
 .mcond{padding:12px 0 8px}.mcond h2{font-size:calc(15px*var(--fs))}

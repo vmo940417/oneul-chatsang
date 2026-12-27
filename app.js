@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v26',KEY='oneulchatsang.v1';
+const APP_VERSION='v27',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -42,7 +42,7 @@ const autoTime=()=>R.timeOf(new Date().getHours()),condDay=()=>R.dayKey(Date.now
 const now={sit:[],food:[],time:null,fine:false,mt:''};
 if(st.now&&st.now.day===condDay())Object.assign(now,{sit:st.now.sit,food:st.now.food,fine:st.now.fine,mt:st.now.mt});
 const save=()=>{st.now={day:condDay(),sit:now.sit,food:now.food,fine:now.fine,mt:now.mt};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-let q='',bub='',tab='cat',foc='',uo=0,cf='',picking=false,why=false,exOpen=false,careOpen=false,full=false,from='',note='',fview='',setOpen='',sh=null,addQ='',addNote='',zone='t';
+let q='',bub='',tab='cat',uo=0,cf='',picking=false,why=false,exOpen=false,careOpen=false,full=false,from='',note='',fview='',setOpen='',sh=null,addQ='',addNote='',zone='t';
 const actOpen=new Set(['how']);
 const time=()=>now.time||autoTime();
 const ctx=o=>Object.assign({sit:now.sit,food:now.food,time:time(),season:R.seasonOf(new Date().getMonth()),p:st.p,had:mgOf(today()),limit:limit()},o);
@@ -78,7 +78,6 @@ const bar=(t,g)=>`<header class="tbar"><button class="ib bk" data-back="1" aria-
 /* 눌러서 여는 말풍선 목록 */
 const BUB={time:{t:'시간',L:()=>TIME.map(([k,l])=>[`data-time="${k}"`,l,time()===k])},
  cf:{t:'음료 종류',L:()=>[['','전체 음료'],...CATS.map(([n])=>[n,n])].map(([k,l])=>[`data-cf="${k}"`,l,cf===k])},
- foc:{t:'상황',L:()=>[['','모든 상황'],...picks().map(x=>[x.k,x.n])].map(([k,l])=>[`data-foc="${k}"`,l,foc===k])},
  etc:{t:'임신·나이·카페인',none:'해당 없음',L:()=>R.ETC.map(([k,l])=>[`data-etc="${k}"`,l,st.p.etc.includes(k)])},
  ...Object.fromEntries([['style','색 테마'],['bright','밝기'],['fs','글자 크기']].map(([k,t])=>[k,{t,L:()=>UIS[k].map(([v,l,g])=>[`data-opt="${k}" data-v="${v}"`,l,st[k]===v,g])}]))};
 const bubble=(k,id=k,c='')=>{const B=BUB[k],L=B.L(),on=L.filter(x=>x[2]).map(x=>x[1]).join('·')||B.none||L[0][1],o=bub===id;return `<span class="bsw ${c}"><button type="button" class="bsb" data-bub="${id}" aria-expanded="${o}" aria-label="${B.t}: ${on}. 바꾸기">${on}<i aria-hidden="true"></i></button>${o?`<div class="bub" role="group" aria-label="${B.t}"><div>${L.map(([a,l,p,g])=>`<button type="button" ${a} aria-pressed="${p}"><span>${g?`<u style="background:${g}"></u>`:''}${l}</span>${p?'<em aria-hidden="true">✓</em>':''}</button>`).join('')}</div></div>`:''}</span>`};
@@ -139,7 +138,7 @@ function pkr(k,id=k){const o=pkO===id,ob=id.startsWith('ob-'),S=pkSel(k),sel=(S.
 function pkShow(id){pkO=id;pkQ='';document.querySelectorAll('.pkr').forEach(h=>{const f=h.querySelector('.pkf'),n=f.dataset.pf,k=kindOf(n),o=n===id,l=h.querySelector('.pkl'),b=h.querySelector('[data-pkt]');l.hidden=!o;l.innerHTML=o?pkRows(k):'';if(!o)f.querySelector('input').value='';b.textContent=o?PK[k].done:'목록';b.setAttribute('aria-expanded',o)});
   if(id&&sh)setTimeout(()=>liftIn(document.querySelector(`[data-pf="${id}"]`)),320);
   if(id&&!sh)setTimeout(()=>{const f=document.querySelector(`[data-pf="${id}"]`),l=$('#pl-'+id);if(!f||l.hidden)return;const x=l.getBoundingClientRect(),vh=(window.visualViewport||{}).height||innerHeight;if(x.bottom>vh-84)scrollBy({top:Math.min(x.bottom-vh+84,f.getBoundingClientRect().top-72)})},320)}
-function resetPick(){foc='';uo=0}
+function resetPick(){uo=0}
 /* 함께 쓸 수 없는 항목(콩팥병 투석 전·중, 같은 계열 약)은 하나만 남긴다 */
 function turnOn(g,key){const L=g==='meds'?st.p.med:st.p.cond;for(const grp of H.EXCL)if(grp.includes(key))for(const o of grp)if(o!==key&&L.includes(o))turnOff(g,o);
   if(!L.includes(key))L.push(key);if(H.UNTIL[key]&&!st.p.until[key])st.p.until[key]=dayAfter(H.UNTIL[key][2])}
@@ -235,13 +234,13 @@ function avoidRail(skip){
   L.sort((a,b)=>a.v-b.v||(b.d.caf||0)-(a.d.caf||0));
   const c={},pick=[];for(const x of L){if((c[x.d.cat]=(c[x.d.cat]||0)+1)<=3)pick.push(x);if(pick.length>=10)break}
   const why=({d,bad})=>d.caf>=20&&bad.some(x=>x.k==='sit.sleep')?`카페인이 약 ${d.caf}mg 있어 잠을 방해할 수 있어요.`:`'${bad.map(x=>x.n).join('·')}'에는 덜 어울려요.`;
-  return rail('avoid','내 상황에 피해야 할 음료',`${pick.length}개 · 옆으로 넘겨 보세요`,pick.map(x=>`<button class="mc sm no" ${go_(x.d)}><span class="nob">🚫 지금은 피하세요</span><span class="mh"><span><b class="n">${x.d.n}</b></span></span><p>${esc(why(x))}</p></button>`).join(''))}
+  return rail('avoid','내 컨디션에 피해야 할 차 한잔',`${pick.length}개 · 옆으로 넘겨 보세요`,pick.map(x=>`<button class="mc sm no" ${go_(x.d)}><span class="nob">🚫 지금은 피하세요</span><span class="mh"><span><b class="n">${x.d.n}</b></span></span><p>${esc(why(x))}</p></button>`).join(''))}
 function sitView(){if(!sure())return top('내 상황 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">알레르기와 복용 약을 확인하면 맞는 음료를 추천해 드려요.</p><section class="mine" aria-label="내 상태">${gate()}${askSit()}${condPick()}</section>`;
-  const P=picks(),ks=foc?[foc]:P.map(x=>x.k),base=picksBest(),kind=base.filter(r=>!cf||r.d.cat===cf),good=kind.filter(r=>r.score>=60),f0=ks.length?good.filter(r=>fits(r.d,ks)):[],fit=f0.length>0,src=fit?f0:good.length?good:cf?kind.slice(0,1):kind,a=R.mix(src,6,3),recs=a.concat(src.filter(r=>!a.includes(r))).slice(0,15),n=recs.length,i=uo%n,r=recs[i],what=foc?P.find(x=>x.k===foc).n:P.map(x=>x.n).join('·'),fd=r&&foods(r.d)[0];
+  const P=picks(),ks=P.map(x=>x.k),base=picksBest(),kind=base.filter(r=>!cf||r.d.cat===cf),good=kind.filter(r=>r.score>=60),f0=ks.length?good.filter(r=>fits(r.d,ks)):[],fit=f0.length>0,src=fit?f0:good.length?good:cf?kind.slice(0,1):kind,a=R.mix(src,6,3),recs=a.concat(src.filter(r=>!a.includes(r))).slice(0,15),n=recs.length,i=uo%n,r=recs[i],what=P.map(x=>x.n).join('·'),fd=r&&foods(r.d)[0];
   return top('내 상황 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">고르는 대로 추천이 바로 바뀌어요.</p><section class="mine" aria-label="지금 상황">${askSit()}${condPick(1)}</section>${banners()}
-  <div class="sh" style="margin-top:20px"><h2>지금 잘 맞는 한 잔</h2>${bubble('cf')}</div>${P.length>1?`<div class="focr">${bubble('foc')}</div>`:''}<p class="sub" style="margin:-4px 0 10px">${!P.length?(now.fine?'내 건강 정보와 시간에 맞춰 골랐어요.':'상황을 고르면 그 상황에 어울리는 음료를 보여 드려요.'):fit?`내 건강 정보를 먼저 보고, <b>${what}</b>에 어울리는 음료를 골랐어요.`:`<b>${what}</b>에 맞는 ${cf||'음료'}${cf?' 종류':''}를 찾지 못해, 지금 시간에 맞는 음료를 보여 드려요.`}</p>
-  ${r?mainCard(r,{open:1,eb:`${fit?what+'에 어울림':r.score<60?'참고로 보여 드려요':'지금은 이 한 잔'}${i?` · ${i+1}위`:''}`}):'<div class="calm">지금 건강 정보로는 안심하고 권할 음료를 찾지 못했어요.</div>'}
-  ${n>1?rail('recs',fit&&(foc||P.length===1)?`${what}에 어울리는 음료`:fit?'상황에 어울리는 음료':'지금의 추천',`${n}개 · 옆으로 넘겨 보세요`,recs.map((x,j)=>mini(x,{eb:`${j+1}위`})).join('')):''}
+  <div class="sh" style="margin-top:20px"><h2>내 컨디션에 추천 차 한잔</h2>${bubble('cf')}</div><p class="sub" style="margin:-4px 0 10px">${!P.length?(now.fine?'내 건강 정보와 시간에 맞춰 골랐어요.':'상황을 고르면 그 상황에 어울리는 음료를 보여 드려요.'):fit?`내 건강 정보를 먼저 보고, <b>${what}</b>에 어울리는 음료를 골랐어요.`:`<b>${what}</b>에 맞는 ${cf||'음료'}${cf?' 종류':''}를 찾지 못해, 지금 시간에 맞는 음료를 보여 드려요.`}</p>
+  ${r?mainCard(r,{open:1,eb:`${fit?'내 컨디션에 도움이 되는 차 한잔':r.score<60?'참고로 보여 드려요':'지금은 이 한 잔'}${i?` · ${i+1}위`:''}`}):'<div class="calm">지금 건강 정보로는 안심하고 권할 음료를 찾지 못했어요.</div>'}
+  ${n>1?rail('recs',fit&&P.length===1?`${what}에 어울리는 음료`:fit?'상황에 어울리는 음료':'지금의 추천',`${n}개 · 옆으로 넘겨 보세요`,recs.map((x,j)=>mini(x,{eb:`${j+1}위`})).join('')):''}
   ${P.some(x=>x.k.startsWith('sit'))?avoidRail(new Set(recs.map(x=>x.d.id))):''}
   ${fd?`<p class="sub" style="margin-top:16px">곁들일 것: <b style="color:var(--ink)">${fd[2]}</b></p>`:''}`}
 /* 내 찻장: 차 칸과 커피·음료 칸 */
@@ -499,7 +498,7 @@ document.addEventListener('click',e=>{
   else if(s.etc){tog(st.p.etc,s.etc);save();draw()}
   else if(s.tg){const k=s.tg.slice(2),o={like:'hate',hate:'like'}[k];tog(st.p[k],s.v);st.p[o]=st.p[o].filter(x=>x!==s.v);save();draw()}
   else if(s.bub){bub=bub===s.bub?'':s.bub;draw()}else if(s.time){now.time=s.time;bub='';uo=0;draw()}
-  else if('cf' in s){cf=s.cf;uo=0;bub='';draw()}else if('foc' in s){foc=s.foc;uo=0;bub='';draw()}
+  else if('cf' in s){cf=s.cf;uo=0;bub='';draw()}
   else if(s.unext){uo++;why=false;draw()}else if(s.other)other()
   else if(s.why){why=!why;draw()}else if(s.full){full=!full;draw()}
   else if(s.sitgo)sitGo(s.sitgo);
