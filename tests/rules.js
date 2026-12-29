@@ -4,7 +4,7 @@ const ok=(l,v)=>{n++;if(!v){bad++;console.log('FAIL '+l)}};
 const by=id=>C.D.find(d=>d.id===id),ev=(id,o={})=>R.evaluate(by(id),Object.assign({time:'noon',season:'mild',sit:[],food:[],p:{}},o));
 const ids=new Set(C.D.map(d=>d.id)),keys=a=>new Set(a.map(x=>x[0]));
 ok('150종 '+C.D.length,C.D.length>=150);ok('id 중복 없음',ids.size===C.D.length);
-for(const d of C.D){ok(d.n+' 맛 6개',d.taste.length===6&&d.taste.every(x=>x>=0&&x<=5));ok(d.n+' 대신',ids.has(d.alt)&&d.alt!==d.id);
+for(const d of C.D){ok(d.n+' 맛 12개',d.taste.length===12&&d.taste.every(x=>x>=0&&x<=5));ok(d.n+' 대신',ids.has(d.alt)&&d.alt!==d.id);
   ok(d.n+' 상황',Object.keys(d.sit).every(k=>keys(C.SIT).has(k)));ok(d.n+' 음식',Object.keys(d.food).every(k=>keys(C.FOOD).has(k)));
   ok(d.n+' 분류',keys(C.CATS).has(d.cat));ok(d.n+' 카페인 출처',!d.caf||d.cs==='est'||C.SRC[d.cs]);
   ok(d.n+' 우리는 법',d.brew.amt&&d.brew.how.length===3&&d.brew.ice);

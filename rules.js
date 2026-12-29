@@ -22,7 +22,7 @@ function migrate(p){p=p||{};const L=a=>Array.isArray(a)?a:[],med=L(p.med),etc=L(
   return Object.assign({},p,{al:uniq(L(p.al).map(a=>OLDAL[a]||a)),med:uniq(med.map(k=>k==='gf'?'gfa':k).filter(k=>MKEY.includes(k))),drugs,
    cond:uniq([...L(p.cond),...etc.filter(k=>CKEY.includes(k))]).filter(k=>CKEY.includes(k)),etc:etc.filter(k=>!CKEY.includes(k))})}
 const ETC=[['preg','임신·수유 중'],['teen','어린이·청소년'],['sens','카페인에 예민해요']];
-const LIKE=[['sweet','단맛',0],['bitter','쌉쌀한 맛',1],['astr','떫은맛',2],['sour','새콤한 맛',3],['aroma','진한 향',4],['body','묵직한 맛',5]];
+const LIKE=[['sweet','단맛',0],['bitter','쌉쌀한 맛',1],['astr','떫은맛',2],['sour','새콤한 맛',3],['aroma','진한 향',4],['body','묵직한 맛',5],['roast','고소·구수한 맛',6],['fizz','톡 쏘는 청량감',7],['mint','박하의 시원함',8],['milk','우유의 부드러움',9],['floral','꽃향·과일향',10],['spicy','알싸한 맛',11]];
 const norm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/까페|까패|카패/g,'카페');
 const frac=v=>v>=3?1:v===2?.86:v===1?.72:v===0?.5:v===-1?.25:.05;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -102,7 +102,7 @@ function evaluate(d,ctx){
   const S={};
   const pick=(arr,m)=>{const v=arr.map(k=>m[k]||0);const min=Math.min(...v),avg=v.reduce((a,b)=>a+frac(b),0)/v.length;return min<=-2?Math.min(avg,.35):avg};
   S.sit=sit.length?pick(sit,d.sit):.7;S.food=food.length?pick(food,d.food):.7;
-  let t=.7;for(const [k,,i] of LIKE){if(p.like.includes(k))t+=(d.taste[i]-2.2)*.11;if(p.hate.includes(k))t-=Math.max(0,d.taste[i]-1)*.15}
+  let t=.7;for(const [k,,i] of LIKE){if(p.like.includes(k))t+=(i<6?d.taste[i]-2.2:Math.max(0,d.taste[i]-2.2))*.11;if(p.hate.includes(k))t-=Math.max(0,d.taste[i]-1)*.15}
   S.taste=clamp(t,0,1);
   let s=ctx.season==='mild'||d.season==='both'?.75:d.season===ctx.season?1:.4;
   if(ctx.time==='am'&&caf>=40)s+=.2;if((ctx.time==='eve'||late)&&caf<10)s+=.2;if(ctx.time==='pm'&&caf>=25&&caf<100)s+=.1;

@@ -158,7 +158,7 @@ const D=[
 const SIT=[['wake','☀️','잠 깨기'],['focus','💡','집중'],['relax','🛋️','쉬고 싶어요'],['sleep','🌙','잠들기 전'],['throat','🧣','목이 칼칼해요'],['full','🫃','더부룩해요'],['hang','🥴','숙취'],['cold','🥶','추워요'],['hot','🥵','더워요'],['gym','🏃','운동 후'],['guest','🏠','손님이 와요'],['rain','🌧️','비 오는 날']];
 const FOOD=[['cake','🍰','케이크'],['bread','🥐','빵·쿠키'],['choc','🍫','초콜릿'],['tteok','🍡','떡·한과'],['oily','🍗','기름진 음식'],['spicy','🌶️','매운 음식'],['meal','🍚','식사']];
 const TIME=[['am','아침'],['noon','낮'],['pm','오후'],['eve','저녁'],['night','밤']];
-const TASTE=['단맛','쓴맛','떫은맛','신맛','향','묵직함'];
+const TASTE=['단맛','쓴맛','떫은맛','신맛','향','묵직함','고소·구수','청량감','박하','우유 부드러움','꽃·과일향','알싸함'];
 const CATS=[['차','🍵'],['전통차','🍯'],['허브차','🌿'],['커피','☕'],['탄산','🫧'],['우유·주스','🥛']];
 const API={WAKE,WAKE_LOW,LIC,SRC,D,SIT,FOOD,TIME,TASTE,CATS};
 if(typeof module!=='undefined')module.exports=API;else root.CHA=API;

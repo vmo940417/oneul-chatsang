@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v38',KEY='oneulchatsang.v1';
+const APP_VERSION='v39',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -221,7 +221,7 @@ function mainCard(r,o){const d=r.d,ok=sure(),hard=r.score===null,warn=reasons(r)
 function actBox(d){const b=d.brew,on=st.shelf.includes(d.id),fd=foods(d),box=(k,t,h)=>`<details class="act" data-act="${k}"${actOpen.has(k)?' open':''}><summary>${t}</summary>${h}</details>`;
   return `<section class="sec acts2"><div class="sh"><h2>마시기로 했다면</h2></div><div class="btns"><button class="btn g" data-shelf="${d.id}" aria-pressed="${on}">${on?'찻장에서 빼기':'찻장에 넣기'}</button><button class="btn" data-drank="${d.id}">마셨어요</button></div>
   ${box('how','🫖 맛있게 마시는 법',`<div class="brew"><div class="spec"><div class="a"><small>양</small><b>${b.amt}</b></div><div><small>온도</small><b>${b.t===null?'차게':b.t+'℃'}</b></div><div><small>시간</small><b>${b.s?dur(b.s):'바로'}</b></div></div><ol>${b.how.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>🧊 차갑게</b> ${b.ice}</p><p><b>💡 비법</b> ${d.tip}</p></div>`)}
-  ${box('taste','👅 맛',`<div class="taste">${TASTE.map((t,i)=>`<div><span>${t}</span><i style="--v:${d.taste[i]*20}%"></i><small>${['없음','약함','약함','보통','강함','강함'][d.taste[i]]}</small></div>`).join('')}</div>`)}
+  ${box('taste','👅 맛',`<div class="taste">${TASTE.map((t,i)=>i>5&&!d.taste[i]?'':`<div><span>${t}</span><i style="--v:${d.taste[i]*20}%"></i><small>${['없음','약함','약함','보통','강함','강함'][d.taste[i]]}</small></div>`).join('')}</div>`)}
   ${fd.length?box('food','🍪 함께하면 좋은 것',`<ul>${fd.map(([k,e,l])=>`<li>${e} ${l}</li>`).join('')}</ul>`):''}
   ${box('facts','📚 알아 두면 좋아요',`<ul class="fct">${d.facts.map(f=>`<li><span class="ev ${f[1]}">${f[1]==='r'?'연구':'전통'}</span>${f[0]}${link(f[2])}</li>`).join('')}<li><span class="ev">카페인</span>${d.caf?`${d.ml}ml 한 잔에 약 ${d.caf}mg${d.cs==='est'?'(추정)':''}. 제품과 우리는 법에 따라 달라요.`:'원래 들어 있지 않아요.'}${link(d.caf?d.cs:'')}</li>${d.su>=2?'<li><span class="ev">당류</span>단맛을 넣는 음료라 당이 많은 편이에요.</li>':''}</ul>`)}</section>`}
 const foods=d=>FOOD.filter(([k])=>(d.food[k]||0)>=2).sort((x,y)=>d.food[y[0]]-d.food[x[0]]);

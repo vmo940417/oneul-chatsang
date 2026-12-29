@@ -161,5 +161,14 @@ for(const cat in T)for(const line of T[cat].trim().split('\n')){
   for(const f of fl.split(' ').filter(Boolean)){if(f.startsWith('su'))d.su=+f[2];else if(f.startsWith('al:'))d.al=f.slice(3).split('+');else d[f]=1}
   if(d.caf&&d.sit.wake>0)d.facts.push(d.caf>=75?C.WAKE:C.WAKE_LOW);if(old)d.facts.push([old,'t']);if(d.lic)d.facts.push(C.LIC);
   C.D.push(d)}
+/* 더한 맛 여섯 가지(세기 0~5): 고소·구수, 청량감, 박하, 우유 부드러움, 꽃·과일향, 알싸함. d.taste 뒤에 차례로 붙인다 */
+(()=>{const m=s=>Object.fromEntries(s.split(' ').map(x=>[x.slice(0,-1),+x.slice(-1)])),
+ T=[m('bori5 corn4 hyunminokcha4 hojicha5 memil5 hyunmi5 gyeolmyeong4 dunggulle5 yulmu5 misu5 kong5 ueong4 dwaeji4 sungnyung5 goklatte5 soymilk3 oat4 almond4 hazel4 mix3 drip3 americano3 latte3 oolong3 tieguanyin3 longjing3 goguma3'),
+  m('sparkling5 cola5 cider5 zero5 milkis3 creamsoda3 kombucha3'),
+  m('mint5 spear4 limemint4 balm3'),
+  m('milktea5 latte4 cappu4 flat4 decaflatte4 vanilla4 condens4 malchalatte4 bubble4 thaitea4 chai3 caramel3 mocha3 mix3 dalgona4 frappe3 ein3 affo3 goklatte4 goguma4 strawb4 bananamilk4 lassi4 yosmoothie4 milk5 cocoa4 soymilk4 oat3 almond3'),
+  m('chamomile5 jasmine5 gukhwa5 lavender5 rose5 elder5 linden4 hibiscus4 rosehip4 verbena3 balm3 lgrass3 bpea3 omija4 yuja5 yujaade5 mogwa4 maesil3 maesilade3 baesuk3 daechu3 lemonginger4 lemonade4 gfade4 lemontea4 peachtea5 peachade5 grapeade4 earlgrey4 darjeeling3 dongfang4 tieguanyin4 baekcha3 kombucha3 orange5 apple5 grape5 pomegranate4 cranberry4 mango5 watermelon4 strawb4 bananamilk3 lemonwater3'),
+  m('ginger5 sujeong5 sgdaechu5 gyepi5 chai5 gale4 lemonginger4 ssanghwa3 jehotang3 baesuk3')];
+ for(const d of C.D)if(d.taste.length===6)d.taste.push(...T.map((t,i)=>t[d.id]||(i===1&&d.carb?4:0)))})();
 if(typeof module!=='undefined')module.exports=C;
 })(typeof window!=='undefined'?window:globalThis);
