@@ -1,5 +1,5 @@
 /* 오늘찻상 음료 자료 2: 한 줄에 한 음료.
- * id|이름|그림|다른 이름|한 줄 맛|맛 6자리(단·쓴·떫·신·향·바디)|상황|음식|표시|카페인:출처:ml|계절(h/c/b)|대신|만드는 법|비법[|전통 이야기]
+ * id|이름|그림|다른 이름|한 줄 맛|맛 6자리(단·쓴·떫·신·향·바디)|컨디션|음식|표시|카페인:출처:ml|계절(h/c/b)|대신|만드는 법|비법[|전통 이야기]
  * 표시: su1~3 당류, milk, carb, herb(약·임신 주의), aster 국화과, gins 인삼, lic 감초, gf 자몽, cran 크랜베리, vk 비타민K, k 칼륨, ferm 발효, prop 임신 주의로 알려진 재료, al:보리+대두 알레르기
  * 만드는 법: 종류;양;온도;초  (종류는 아래 HOW)
  */
@@ -170,5 +170,25 @@ for(const cat in T)for(const line of T[cat].trim().split('\n')){
   m('chamomile5 jasmine5 gukhwa5 lavender5 rose5 elder5 linden4 hibiscus4 rosehip4 verbena3 balm3 lgrass3 bpea3 omija4 yuja5 yujaade5 mogwa4 maesil3 maesilade3 baesuk3 daechu3 lemonginger4 lemonade4 gfade4 lemontea4 peachtea5 peachade5 grapeade4 earlgrey4 darjeeling3 dongfang4 tieguanyin4 baekcha3 kombucha3 orange5 apple5 grape5 pomegranate4 cranberry4 mango5 watermelon4 strawb4 bananamilk3 lemonwater3'),
   m('ginger5 sujeong5 sgdaechu5 gyepi5 chai5 gale4 lemonginger4 ssanghwa3 jehotang3 baesuk3')];
  for(const d of C.D)if(d.taste.length===6)d.taste.push(...T.map((t,i)=>t[d.id]||(i===1&&d.carb?4:0)))})();
+/* 컨디션 점수(-2~3). 위 자료의 sit 가운데 숙취·불면(sleep)·운동 후는 그대로 쓰고 나머지 옛 컨디션은 여기서 버린다.
+ * 새 컨디션은 아래 목록으로 정한다. 맛·온도·카페인·탄산으로 고른 일반적인 어울림이며 효과를 뜻하지 않는다 */
+(()=>{const L={
+ flu:{3:'yuja lemonginger mogwa ginger sgdaechu baesuk honey doraji',2:'daechu gyepi chamomile linden sungnyung gukhwa mint',1:'bori ssuk hyunmi balm rooibos echi gamnip hobak milk'},
+ indig:{3:'maesil mint sungnyung',2:'fennel lgrass spear ginger chamomile bori hyunmi verbena',1:'balm memil sikhye ueong gyepi sgdaechu linden dunggulle lemonginger'},
+ drain:{3:'daechu sgdaechu misu goklatte omija',2:'honey ginger soymilk milk oat bananamilk ssanghwa insam hongsam yulmu sikhye kong hobak goguma ion orange coconut',1:'yuja lemonginger sungnyung cocoa gugija almond tomato lemonwater'},
+ period:{3:'ginger daechu sgdaechu rooibos chamomile',2:'gyepi linden balm lavender hobak yuja lemonginger milk cocoa goklatte goguma ssuk honey kong',1:'bori memil hyunmi sungnyung dunggulle verbena rose decafblack decaflatte'},
+ noap:{3:'omija maesil yuja orange lemonwater',2:'hibiscus rosehip lemonginger mogwa lassi tomato apple grape yosmoothie maesilade yujaade misu mango kombucha lemonade pomegranate watermelon jehotang',1:'sikhye cranberry gfade strawb limemint grapeade peachade lgrass mint sungnyung hobak'},
+ stress:{3:'chamomile lavender balm rooibos verbena rose linden',2:'baekcha jasmine mint hojicha decafblack decafgreen decaf decaflatte gukhwa yeonip memil daechu milk dunggulle hwangcha hyunmi cocoa lgrass bpea elder',1:'spear bori corn yuja omija kong oat hobak boicha sgdaechu'},
+ down:{3:'yuja rose cocoa jasmine verbena',2:'earlgrey balm lemonade orange hibiscus elder milktea dongfang darjeeling latte ein strawb goguma lemonginger yujaade omija bpea decaflatte lgrass mango chai',1:'daechu hongcha drip cappu vanilla mocha grapeade limemint rosemary mint baekcha tieguanyin peachtea milk'},
+ joy:{3:'lemonade grapeade limemint peachade creamsoda strawb mango bubble',2:'yujaade gfade maesilade tonic gale cider sparkling kombucha affo ein dalgona frappe elder hibiscus bpea omija pomegranate watermelon milkis cranberry grape yosmoothie peachtea rose',1:'cola zero earlgrey jasmine lassi orange apple ctonic caramel sujeong jehotang cocoa'},
+ tired:{3:'americano drip latte malcha omija daechu',2:'flat coldbrew hongcha earlgrey nokcha sencha assam ceylon malchalatte cappu orange lemonwater yuja honey misu mint rosemary ginger lemonginger milk goklatte ion',1:'mix espresso moka fpress milktea chai oolong hibiscus sgdaechu rooibos soymilk bananamilk rosehip'},
+ comfort:{3:'cocoa milktea goguma daechu milk goklatte chai',2:'rooibos chamomile latte cappu vanilla ein hojicha hobak yuja caramel mocha malchalatte oat decaflatte honey sgdaechu linden bananamilk condens',1:'mix yulmu sikhye soymilk earlgrey hongcha sungnyung bubble thaitea strawb affo rose lavender ginger'}
+ },ids=new Set(C.D.map(d=>d.id));
+ for(const k in L)for(const v in L[k])for(const id of L[k][v].split(' '))if(!ids.has(id))throw Error('컨디션 자료에 없는 음료: '+id);
+ const cold=d=>d.season==='hot'||d.carb,
+  LOW={flu:d=>d.carb?-2:d.caf>=40||cold(d)?-1:0,indig:d=>d.cat==='커피'&&d.caf>=40||d.id==='energy'?-2:d.carb||d.caf>=40||d.milk||d.taste[3]>=4&&d.id!=='maesil'?-1:0,drain:d=>d.id==='energy'?-2:d.caf>=75?-1:0,
+   period:d=>d.caf>=75?-2:d.caf>=40||cold(d)?-1:0,noap:d=>d.caf>=60?-1:0,stress:d=>d.id==='energy'?-2:d.caf>=75?-1:0};
+ for(const d of C.D){const o=d.sit,n={};for(const k of ['hang','sleep','gym'])if(o[k])n[k]=o[k];
+  for(const k in L){const hit=[3,2,1].find(v=>L[k][v].split(' ').includes(d.id)),v=hit||(LOW[k]?LOW[k](d):0);if(v)n[k]=v}d.sit=n}})();
 if(typeof module!=='undefined')module.exports=C;
 })(typeof window!=='undefined'?window:globalThis);

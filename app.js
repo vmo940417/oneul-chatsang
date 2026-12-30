@@ -1,7 +1,7 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v41',KEY='oneulchatsang.v1';
-const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
+const APP_VERSION='v42',KEY='oneulchatsang.v1';
+const {SRC,D,SIT,MOODS,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
 const LISTS={etc:R.ETC,like:R.LIKE,hate:R.LIKE};
@@ -32,19 +32,19 @@ function clean(o){const s=fresh();if(!o||typeof o!=='object')return s;s.p=cleanP
   if(o.conf===true)s.conf={al:true,med:true,cond:true};else if(o.conf&&typeof o.conf==='object')for(const k of ['al','med','cond'])if(o.conf[k]===true)s.conf[k]=true;   // v7까지는 하나로 확인했다
   if(s.p.al.length)delete s.conf.al;if(s.p.med.length||s.p.drugs.length)delete s.conf.med;if(s.p.cond.length)delete s.conf.cond;
   s.ob=['skip','done'].includes(o.ob)?o.ob:o.conf===true?'done':'';if(TABS.includes(o.view))s.view=o.view;
-  if(o.now&&typeof o.now==='object')s.now={day:String(o.now.day),sit:arr(o.now.sit,k=>SIT.some(x=>x[0]===k)),food:arr(o.now.food,k=>FOOD.some(x=>x[0]===k)),fine:o.now.fine===true,mt:TIME.some(x=>x[0]===o.now.mt)?o.now.mt:''};
+  if(o.now&&typeof o.now==='object')s.now={day:String(o.now.day),sit:arr(o.now.sit,k=>SIT.some(x=>x[0]===k)),fine:o.now.fine===true,mt:TIME.some(x=>x[0]===o.now.mt)?o.now.mt:''};
   return s}
 function load(){try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return fresh()}}
 let st=load();
-/* 오늘 고른 상황은 하루(새벽 4시 기준)만 기억한다 */
+/* 오늘 고른 컨디션은 하루(새벽 4시 기준)만 기억한다 */
 const autoTime=()=>R.timeOf(new Date().getHours()),condDay=()=>R.dayKey(Date.now()-4*36e5);
-const now={sit:[],food:[],time:null,fine:false,mt:''};
-if(st.now&&st.now.day===condDay())Object.assign(now,{sit:st.now.sit,food:st.now.food,fine:st.now.fine,mt:st.now.mt});
-const save=()=>{st.now={day:condDay(),sit:now.sit,food:now.food,fine:now.fine,mt:now.mt};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const now={sit:[],time:null,fine:false,mt:''};
+if(st.now&&st.now.day===condDay())Object.assign(now,{sit:st.now.sit,fine:st.now.fine,mt:st.now.mt});
+const save=()=>{st.now={day:condDay(),sit:now.sit,fine:now.fine,mt:now.mt};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 let q='',bub='',uo=0,cf='',picking=false,why=false,exOpen=false,careOpen=false,full=false,from='',note='',fview='',setOpen='',sh=null,addQ='',addNote='',zone='t';
 const actOpen=new Set(['how']);
 const time=()=>now.time||autoTime();
-const ctx=o=>Object.assign({sit:now.sit,food:now.food,time:time(),season:R.seasonOf(new Date().getMonth()),p:st.p,had:mgOf(today()),limit:limit()},o);
+const ctx=o=>Object.assign({sit:now.sit,time:time(),season:R.seasonOf(new Date().getMonth()),p:st.p,had:mgOf(today()),limit:limit()},o);
 const dayLog=k=>st.log.filter(x=>R.dayKey(x.t)===k),today=()=>dayLog(R.dayKey(Date.now())),mgOf=L=>Math.round(L.reduce((s,x)=>s+(by(x.i).caf||0)*x.c,0)),limit=()=>R.limitOf(st.p.etc,st.kg);
 const seed=()=>new Date().toDateString();
 const tlab=()=>TIME.find(x=>x[0]===time())[1];
@@ -61,7 +61,7 @@ const plain=r=>R.evaluate(r.d,ctx({p:{al:[],med:[],etc:[],like:st.p.like,hate:st
 function reasons(r,open){const pw=health()?plain(r):r.warn,hid=!open&&health();
   if(r.score===null)return hid?[['hd','!','내 건강 정보와 맞지 않는 음료예요. 드시지 마세요.','안전 먼저']]:r.danger.map(t=>['hd','!',t,'안전 먼저']);
   const w=[...new Set(r.warn.map(t=>hid&&!pw.includes(t)?'내 건강 정보 때문에 주의가 필요해요.':t))];
-  return [...w.map(t=>['no','!',t,t[0]==="'"?'상황':'안전 먼저']),...r.why.map(([k,t])=>['','✓',t,k])]}
+  return [...w.map(t=>['no','!',t,t[0]==="'"?'컨디션':'안전 먼저']),...r.why.map(([k,t])=>['','✓',t,k])]}
 const secret=r=>health()>0&&(r.score===null||r.warn.some(t=>!plain(r).includes(t)));
 const noWhy=(r,open)=>{const L=reasons(r,open).filter(x=>x[0]);return L.length?L:[['','·','아직 판단하지 않았어요. 알레르기와 복용 약에 따라 드시면 안 되는 음료일 수 있어요.']]};
 const okList=(r,n,open)=>`<ul class="ok">${(sure()?reasons(r,open):noWhy(r,open)).slice(0,n).map(([c,i,t,p])=>`<li class="${c}"><b aria-hidden="true">${i}</b><span>${p?`<strong>${p}</strong> · `:''}${esc(t)}</span></li>`).join('')}</ul>`;
@@ -89,12 +89,12 @@ const gate=()=>{const m=missG();return `<div class="gate"><h2>먼저 ${m.map(x=>
 const gateBox=()=>`<section class="mine" aria-label="건강 정보 확인">${gate()}</section>`;
 function setNone(g){if(st.conf[g])delete st.conf[g];else{st.p[g]=[];if(g==='med')st.p.drugs=[];for(const k in H.UNTIL)if(H.UNTIL[k][0]===(g==='med'?'meds':g))delete st.p.until[k];st.conf[g]=true}}
 /* 검색해서 고르기: 입력창이나 목록을 누르면 전체가 열리고, 글자를 넣으면 좁혀진다. 고른 것만 아래에 남는다 */
-const SYN={wake:'졸림,졸려,잠깨,기상,나른',focus:'공부,업무,집중력',relax:'휴식,스트레스,쉬고싶',sleep:'취침,자기전,잠자기전,잠이안와',throat:'목아픔,목이아파,목칼칼',full:'소화,과식,더부룩',hang:'해장,과음,술마신',cold:'추위,쌀쌀,으슬으슬',hot:'더위,갈증,목말라',gym:'운동,땀',guest:'손님,대접',rain:'장마,비와요',warf:'쿠마딘',levo:'신지로이드,씬지로이드',iron:'철분',bis:'포사맥스'};
-const ALLP=[...SIT.map(([k,e,n])=>({k:'sit.'+k,e,n,g:'상황',s:SYN[k]||''})),...FOOD.map(([k,e,n])=>({k:'food.'+k,e,n,g:'함께 먹는 것',s:''}))];
+const SYN={hang:'술병,과음,해장,술마신',flu:'몸살,기침,목감기,오한,으슬으슬,목칼칼,목이칼칼,목아픔,목이아파,추워',indig:'체함,체했어요,더부룩,속불편,과식,메스꺼움,소화안',drain:'기운없음,기운이없,기력,탈진,체력',sleep:'불면증,잠이안와,수면부족,자기전,취침',gym:'헬스,근력운동,러닝,땀',period:'생리통,월경',noap:'식욕부진,밥맛없음,입맛없,먹기싫',stress:'짜증,화남,답답',down:'슬픔,우울,무기력',joy:'기쁨,축하,행복,신나',tired:'피곤,피로,졸림,졸려,나른,지쳤',comfort:'외로움,속상함,힘들어',warf:'쿠마딘',levo:'신지로이드,씬지로이드',iron:'철분',bis:'포사맥스'};
+const ALLP=SIT.map(([k,e,n])=>({k:'sit.'+k,e,n,g:MOODS.includes(k)?'기분':'몸 상태',s:SYN[k]||''}));
 const isOn=k=>{const [a,b]=k.split('.');return now[a].includes(b)};
 const picks=()=>ALLP.filter(x=>isOn(x.k)),ptxt=()=>picks().map(x=>x.n).join(' · ');
-const condSet=()=>now.fine||picks().length>0,condTxt=()=>picks().length?ptxt():now.fine?'평소대로예요':'';
-const PK={now:{ph:'상황·음식 검색 (예: 졸림)',nm:'지금 상황',L:()=>ALLP,on:isOn,done:'상황 넣기'},
+const condSet=()=>now.fine||picks().length>0,condTxt=()=>picks().length?ptxt():now.fine?'괜찮아요':'';
+const PK={now:{ph:'컨디션 검색 (예: 숙취)',nm:'오늘 컨디션',L:()=>ALLP,on:isOn,done:'넣기'},
  al:{ph:'재료 검색 (예: 새우, 키위)',nm:'알레르기',done:'닫기'},
  med:{ph:'약 이름 검색 (예: 리피토)',nm:'복용 중인 약',done:'닫기'},
  cond:{ph:'질환 검색 (예: 당뇨)',nm:'질환',done:'닫기'}};
@@ -121,7 +121,7 @@ function pkRows(k){const {hit,sim}=pkFind(k),t=pkQ.trim();let g='';
   if(v&&!have&&k==='med'&&(!hit.length||sim))h+=`<button type="button" data-cadd="med" data-v="${esc(t)}"><span>“${esc(t)}” 직접 넣기<small>함께 마셔도 되는지 앱이 알 수 없어요. 약사에게 물어보세요</small></span><em>＋</em></button>`;
   if(!hit.length&&k==='cond')h+=`<p>“${esc(t)}”은(는) 아직 점수에 반영하지 못해요. 의사·영양사와 상담해 주세요.</p>`;
   return h}
-const fineChip=()=>`<button type="button" class="chip" data-fine="1" aria-pressed="${now.fine}"><span class="e" aria-hidden="true">🙂</span>평소대로예요</button>`;
+const fineChip=()=>`<button type="button" class="chip" data-fine="1" aria-pressed="${now.fine}"><span class="e" aria-hidden="true">🙂</span>괜찮아요</button>`;
 const noneChip=g=>`<button type="button" class="chip none" data-none="${g}" aria-pressed="${!!st.conf[g]}">없어요</button>`;
 const untilRow=g=>Object.entries(H.UNTIL).filter(([k,u])=>u[0]===g&&(g==='meds'?st.p.med:st.p.cond).includes(k)).map(([k,u])=>`<label class="until">${u[1]} <input type="date" data-until="${k}" value="${st.p.until[k]||''}" min="${R.dayKey(Date.now())}"> <span>지나면 자동으로 꺼져요</span></label>`).join('');
 /* 고른 것: 입력창 아래 칩과, 확인하지 못하는 것에 대한 안내 */
@@ -142,7 +142,7 @@ function resetPick(){uo=0}
 function turnOn(g,key){const L=g==='meds'?st.p.med:st.p.cond;for(const grp of H.EXCL)if(grp.includes(key))for(const o of grp)if(o!==key&&L.includes(o))turnOff(g,o);
   if(!L.includes(key))L.push(key);if(H.UNTIL[key]&&!st.p.until[key])st.p.until[key]=dayAfter(H.UNTIL[key][2])}
 function turnOff(g,key){const L=g==='meds'?st.p.med:st.p.cond,i=L.indexOf(key);if(i>=0)L.splice(i,1);delete st.p.until[key];if(g==='meds')st.p.drugs=st.p.drugs.filter(x=>!drugKeys(x.n).includes(key))}
-function pkSet(k,v){if(k==='now'){picking=!sh;const [a,b]=v.split('.');tog(now[a],b);now.fine=false;now.mt=autoTime();resetPick();save();return}
+function pkSet(k,v){if(k==='now'){picking=!sh;const [a,b]=v.split('.');if(MOODS.includes(b)&&!now[a].includes(b))now[a]=now[a].filter(x=>!MOODS.includes(x));tog(now[a],b);now.fine=false;now.mt=autoTime();resetPick();save();return}
   if(k==='al')tog(st.p.al,v);
   else if(k==='cond')st.p.cond.includes(v)?turnOff('cond',v):turnOn('cond',v);
   else{const n=v.slice(2);if(v[0]==='k')st.p.med.includes(n)?turnOff('meds',n):turnOn('meds',n);
@@ -152,15 +152,15 @@ function pkSet(k,v){if(k==='now'){picking=!sh;const [a,b]=v.split('.');tog(now[a
 function addCustom(k,v){const t=tidy(v);if(!H.nrm(t))return;if(k==='al'){if(!st.p.al.some(a=>H.nrm(a)===H.nrm(t)))st.p.al.push(t)}else if(!st.p.drugs.some(d=>H.nrm(d.n)===H.nrm(t)))st.p.drugs.push({n:t,ing:'',unk:1});delete st.conf[k];save()}
 /* 내 상태 카드 */
 const mrow=(l,b,i,a)=>`<button class="mrow" ${a}><span>${l}</span><b>${b}</b><i>${i} ›</i></button>`;
-const condPick=h=>`<div class="mcond">${h?'':'<h2>지금 상황은 어떠세요?</h2>'}${pkr('now')}</div>`;
-/* 시간대가 바뀌었는데 앞에서 고른 상황이 남아 있으면 카드 안에서 한 줄로 묻는다 */
-const askSit=()=>picks().length&&now.mt&&now.mt!==autoTime()?`<div class="mask" role="status"><p>${TIME.find(t=>t[0]===now.mt)[1]}에 고른 <b>${ptxt()}</b>, 아직 그대로인가요?</p><div><button data-still="1">그대로예요</button><button data-better="1">바뀌었어요</button></div></div>`:'';
-/* 상황을 고르는 동안에는 접지 않는다. 화면을 옮기면 한 줄로 접힌다. 첫 화면은 밥상처럼 늘 접어 두고, '아직 그대로인가요?'는 컨디션 먼저 탭과 음료 화면에서 묻는다 */
+const condPick=h=>`<div class="mcond">${h?'':'<h2>오늘 컨디션은 어떠세요?</h2>'}${pkr('now')}</div>`;
+/* 시간대가 바뀌었는데 앞에서 고른 컨디션이 남아 있으면 카드 안에서 한 줄로 묻는다 */
+const askSit=()=>picks().length&&now.mt&&now.mt!==autoTime()?`<div class="mask" role="status"><p>${TIME.find(t=>t[0]===now.mt)[1]}에 고른 <b>${ptxt()}</b>, 아직 그대로인가요?</p><div><button data-still="1">그대로예요</button><button data-better="1">괜찮아졌어요</button></div></div>`:'';
+/* 컨디션을 고르는 동안에는 접지 않는다. 화면을 옮기면 한 줄로 접힌다. 첫 화면은 밥상처럼 늘 접어 두고, '아직 그대로인가요?'는 컨디션 먼저 탭과 음료 화면에서 묻는다 */
 function mineCard(res){const v=mgOf(today()),l=limit(),ok=sure(),ask=askSit(),fold=ok&&condSet()&&(res?!ask:!picking),
   caf=mrow('카페인',l&&v>l?`<em>오늘 ${v}mg · 권고량 넘음</em>`:`오늘 ${v}mg${l?` · ${l-v}mg 남음`:''}`,'기록','data-go="#/log"');
-  if(fold)return `<section class="mine" aria-label="내 상태"><div class="duo">${mrow('건강','반영 중','수정','data-go="#/prof"')}${mrow('컨디션',picks().length?condTxt():'평소대로','수정','data-state="1"')}</div>${caf}</section>`;
-  return `<section class="mine" aria-label="내 상태">${ok?mrow('건강','내 정보 반영 중','조회·수정','data-go="#/prof"'):gate()}${caf}${ask}${res&&condSet()?mrow('상황',condTxt(),'바꾸기','data-state="1"'):condPick()}</section>`}
-const statePill=()=>`<button class="stp" data-state="1"><span>지금 상황</span><b>${condTxt()||'아직 안 골랐어요'}</b><i>${condTxt()?'바꾸기':'고르기'}</i></button>`;
+  if(fold)return `<section class="mine" aria-label="내 상태"><div class="duo">${mrow('건강','반영 중','수정','data-go="#/prof"')}${mrow('컨디션',picks().length?condTxt():'괜찮아요','수정','data-state="1"')}</div>${caf}</section>`;
+  return `<section class="mine" aria-label="내 상태">${ok?mrow('건강','내 정보 반영 중','조회·수정','data-go="#/prof"'):gate()}${caf}${ask}${res&&condSet()?mrow('컨디션',condTxt(),'바꾸기','data-state="1"'):condPick()}</section>`}
+const statePill=()=>`<button class="stp" data-state="1"><span>오늘 컨디션</span><b>${condTxt()||'아직 안 골랐어요'}</b><i>${condTxt()?'바꾸기':'고르기'}</i></button>`;
 /* 건강 정보에 따른 안내: 접어 두고 눌렀을 때만 보여 준다 */
 const NOTI={iron:'철분제: 물로 드세요. 커피·차·우유는 약 먹기 전후 2시간 동안 드시지 마세요.',levo:'갑상선 약: 물로 드세요. 커피·차·우유·두유는 약을 먹고 30분~1시간 뒤에 드세요.',bis:'먹는 골다공증약: 물로만 드시고, 다른 음료는 30~60분 뒤에 드세요.',gfa:'자몽과 함께 먹으면 안 되는 약: 자몽이 든 음료는 드시지 마세요.',warf:'와파린(피를 묽게 하는 약): 자몽·크랜베리·인삼·홍삼·허브차는 드시기 전에 의사·약사와 상의하세요.',abx:'항생제: 커피처럼 카페인이 든 음료는 줄이고, 우유는 약 먹기 전후 2시간 동안 드시지 마세요.',theo:'테오필린(천식약): 카페인을 함께 드시면 가슴이 두근거리거나 잠이 안 올 수 있어요.',lith:'리튬: 커피나 차를 평소보다 갑자기 늘리거나 줄이지 마세요.',unk:'목록에 없는 약: 함께 마셔도 되는지 앱이 알 수 없어요. 약사에게 물어보세요.',
  preg:'임신·수유 중: 임신부 카페인 권고량은 하루 300mg 이하예요.',teen:'어린이·청소년: 카페인은 하루에 몸무게 1kg당 2.5mg까지예요. (40kg이면 100mg)',sens:'카페인에 예민하면: 디카페인이나 무카페인을 먼저 골라 드려요.',htn:'고혈압: 카페인은 혈압을 잠시 올릴 수 있고, 감초가 든 음료는 자주 드시지 마세요.',gerd:'위식도역류: 카페인·탄산·박하가 든 음료와 신 음료를 드시면 속이 쓰릴 수 있어요.',dm:'당뇨: 당이 많은 음료는 점수를 낮춰요.',ckd:'콩팥병: 칼륨이 많은 음료(바나나우유·과일주스·코코넛워터 등)와 한약재·허브차는 드시기 전에 의사와 상의하세요.'};
@@ -178,12 +178,12 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function best(o){return R.rank(D,ctx(o),seed()).filter(r=>r.score!==null&&st.fb[r.d.id]!==-1).map((r,i)=>[r,i]).sort((a,b)=>b[0].score-a[0].score||(st.fb[b[0].d.id]||0)-(st.fb[a[0].d.id]||0)||a[1]-b[1]).map(x=>x[0])}
 /* 추천에는 '위험'과 '안전 먼저' 주의가 붙은 음료를 넣지 않는다 */
 const advise=r=>r.score!==null&&!r.block,picksBest=o=>best(o).filter(r=>advise(r)&&mild(r.d));
-/* 고른 상황·음식 가운데 하나라도 어울리는 음료 */
+/* 고른 컨디션·음식 가운데 하나라도 어울리는 음료 */
 const fits=(d,ks)=>ks.some(k=>{const [a,b]=k.split('.');return d[a][b]>0});
 /* 약과 부딪히기 쉬운 것(인삼·감초·율무)과 고카페인 음료는 어느 추천에도 먼저 넣지 않는다 */
 const mild=d=>!d.gins&&!d.lic&&!d.prop&&d.id!=='energy';
 /* 결과 화면의 '다른 음료 보기' 차례. 분류(차 → 우유·주스)마다 하나씩, 점수가 가장 높은 것의 분류부터 차례로 돈다.
- * 고른 상황에 맞는 것이 없는 분류는 그 분류에서 점수가 가장 높은 것으로 채운다.
+ * 고른 컨디션에 맞는 것이 없는 분류는 그 분류에서 점수가 가장 높은 것으로 채운다.
  * 60점 이상이 없는 분류도 빼지 않고 최고점을 '참고'로 보여 준다(주의 문구가 먼저 나온다). 위험·별로였어요는 어느 경우에도 넣지 않는다 */
 function homeList(){const ks=picks().map(x=>x.k),L=picksBest(),ok=L.filter(r=>r.score>=60),a=ok.filter(r=>!ks.length||fits(r.d,ks));
   const one=CATS.map(([c])=>a.find(r=>r.d.cat===c)||ok.find(r=>r.d.cat===c)||L.find(r=>r.d.cat===c)).filter(Boolean),hi=Math.max(...one.filter(r=>!a.length||a.includes(r)).map(r=>r.score)),top=one.findIndex(r=>r.score===hi&&(!a.length||a.includes(r)));
@@ -194,20 +194,20 @@ const CATQ={'커피':'커피','전통차':'전통차','허브차':'허브차','�
 const catQ=v=>{const k=v.replace(/\s/g,'');return Object.hasOwn(CATQ,k)?CATQ[k]:''};
 function sugg(){if(!q)return '';const c=catQ(q),F=R.search(q,D),L=c?[...new Set([...F.filter(d=>R.norm(d.n)===R.norm(q)),...D.filter(d=>d.cat===c)])]:F.slice(0,8),h=sitHit(q);
   if(R.ALCOHOL.test(q))return '<div class="sg"><p>술과 논알코올 술은 다루지 않아요. 술은 오늘술상에서 찾아보세요.</p></div>';
-  return `<div class="sg">${c?`<p>${c} ${L.length}가지 · 아래로 넘겨 보세요</p>`:''}${h?`<button type="button" data-sitgo="${h.k}"><span>${h.e} <b>${h.n}</b>에 맞는 음료 보기</span><small>상황</small></button>`:''}${L.map(d=>`<button type="button" ${go_(d)}><span>${d.n}</span>${R.evaluate(d,ctx()).score===null?'<em class="rk">위험</em>':`<small>${d.cat}</small>`}</button>`).join('')}${L.length||h?'':`<p>“${esc(q)}”은(는) 아직 없어요. 다른 이름이나 초성으로 찾아보세요.</p><button type="button" data-go="#/cat"><span>분류에서 음료 고르기</span></button>`}</div>`}
-const hero=(o={})=>`${top('차 먼저',{back:o.back,right:o.back?bubble('time'):''})}${o.back?'':`<div class="h1r"><h1>오늘 뭐 마셔요?</h1>${bubble('time')}</div><p class="sub">고른 음료가 내 건강과 지금 상황에 맞는지 알려 드려요</p>`}${o.mid||''}
-  <form class="sbox" id="qf">${I.find}<input id="q" type="text" enterkeyhint="search" placeholder="음료 이름·상황 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q||o.v||'')}"><button type="button" class="clr" id="clr" aria-label="지우기"${q||o.v?'':' hidden'}>×</button><div id="sg">${sugg()}</div></form>
+  return `<div class="sg">${c?`<p>${c} ${L.length}가지 · 아래로 넘겨 보세요</p>`:''}${h?`<button type="button" data-sitgo="${h.k}"><span>${h.e} <b>${h.n}</b>에 맞는 음료 보기</span><small>컨디션</small></button>`:''}${L.map(d=>`<button type="button" ${go_(d)}><span>${d.n}</span>${R.evaluate(d,ctx()).score===null?'<em class="rk">위험</em>':`<small>${d.cat}</small>`}</button>`).join('')}${L.length||h?'':`<p>“${esc(q)}”은(는) 아직 없어요. 다른 이름이나 초성으로 찾아보세요.</p><button type="button" data-go="#/cat"><span>분류에서 음료 고르기</span></button>`}</div>`}
+const hero=(o={})=>`${top('차 먼저',{back:o.back,right:o.back?bubble('time'):''})}${o.back?'':`<div class="h1r"><h1>오늘 뭐 마셔요?</h1>${bubble('time')}</div><p class="sub">고른 음료가 내 건강과 오늘 컨디션에 맞는지 알려 드려요</p>`}${o.mid||''}
+  <form class="sbox" id="qf">${I.find}<input id="q" type="text" enterkeyhint="search" placeholder="음료 이름·증상 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q||o.v||'')}"><button type="button" class="clr" id="clr" aria-label="지우기"${q||o.v?'':' hidden'}>×</button><div id="sg">${sugg()}</div></form>
   <div class="acts">${SR?`<button class="sbtn" id="voice">${I.mic}음성 검색</button>`:''}<button class="sbtn" id="catb" aria-pressed="${!!o.cat}">${I.grid}차 종류별 검색</button></div>`;
 /* 첫 화면: 내 상태 → 고르기 → 판단. 고르기 전에는 추천하지 않고, 추천은 '컨디션 먼저'에서만 한다 */
 function home(){const rc=st.recent.map(by);
   return hero({mid:mineCard()})+(rc.length?`<section class="sec"><details class="rc"><summary><span class="ic">${I.clock}</span><span class="rt"><b>최근 본 음료</b><small>${rc.slice(0,3).map(d=>d.n).join(' · ')}</small></span><span class="sub">${rc.length} ›</span></summary><div class="chips">${rc.map(d=>`<button class="chip" ${go_(d)}>${d.n}</button>`).join('')}</div><div class="rcx"><button class="lk" data-clr="recent">모두 지우기</button></div></details></section>`:'')
-   +`<section class="sec"><button class="row" id="torec" data-go="#/sit"><span class="ic" aria-hidden="true">🍵</span><span class="rt"><b>뭘 마실지 모르겠어요</b><small>내 건강과 상황에 맞는 추천 보기</small></span><em>›</em></button></section>`}
-/* 세 가지를 따로 보여 준다: 안전 기준 · 지금 상황 · 내 취향(마셔 본 뒤의 평가) */
-const sitFit=r=>{let w=15,v=15*r.parts.time;if(now.sit.length){w+=40;v+=40*r.parts.sit}if(now.food.length){w+=15;v+=15*r.parts.food}return Math.round(v/w*100)};
-const fitBox=r=>{const s=sitFit(r),fv=st.fb[r.d.id]||0;return `<div class="fits"><div><span>안전 기준</span><b class="${r.cap<60?'bad':r.cap<100?'cond':'great'}">${r.cap<100?'주의':'통과'}</b><small>${r.d.su>=3?'당이 많은 편':health()?'내 건강 정보':'카페인·시간'}</small></div><div><span>지금 상황</span><b class="${R.band(s)[1]}">${s}</b><small>${picks().length?'상황·시간':'시간·계절만'}</small></div><div><span>내 취향</span><b class="t">${fv>0?'👍':fv<0?'👎':'–'}</b><small>${fv>0?'좋았어요':fv<0?'추천에서 빼요':'평가 전'}</small></div></div>`};
+   +`<section class="sec"><button class="row" id="torec" data-go="#/sit"><span class="ic" aria-hidden="true">🍵</span><span class="rt"><b>뭘 마실지 모르겠어요</b><small>내 건강과 컨디션에 맞는 추천 보기</small></span><em>›</em></button></section>`}
+/* 세 가지를 따로 보여 준다: 안전 기준 · 오늘 컨디션 · 내 취향(마셔 본 뒤의 평가) */
+const sitFit=r=>{let w=15,v=15*r.parts.time;if(now.sit.length){w+=50;v+=50*r.parts.sit}return Math.round(v/w*100)};
+const fitBox=r=>{const s=sitFit(r),fv=st.fb[r.d.id]||0;return `<div class="fits"><div><span>안전 기준</span><b class="${r.cap<60?'bad':r.cap<100?'cond':'great'}">${r.cap<100?'주의':'통과'}</b><small>${r.d.su>=3?'당이 많은 편':health()?'내 건강 정보':'카페인·시간'}</small></div><div><span>오늘 컨디션</span><b class="${R.band(s)[1]}">${s}</b><small>${picks().length?'컨디션·시간':'시간·계절만'}</small></div><div><span>내 취향</span><b class="t">${fv>0?'👍':fv<0?'👎':'–'}</b><small>${fv>0?'좋았어요':fv<0?'추천에서 빼요':'평가 전'}</small></div></div>`};
 function explain(r){const P=r.parts,n1=x=>String(Math.round(x*10)/10),lk=st.p.like.length+st.p.hate.length;
-  const L=[['상황',R.W.sit,P.sit,now.sit.length?now.sit.map(k=>SIT.find(x=>x[0]===k)[2]).join(' · '):'고른 상황이 없어 중간 점수로 봤어요'],['맛과 취향',R.W.taste,P.taste,lk?'고른 맛 취향을 반영했어요':'좋아하는 맛을 고르면 반영돼요'],['음식 궁합',R.W.food,P.food,now.food.length?now.food.map(k=>FOOD.find(x=>x[0]===k)[2]).join(' · '):'함께 먹는 것을 고르면 반영돼요'],['계절과 시간',R.W.time,P.time,`${{hot:'더운 계절',cold:'추운 계절',mild:'선선한 계절'}[ctx().season]} · ${tlab()}`]];
-  return `<details class="ex"${exOpen?' open':''}><summary>점수 자세히 보기</summary><div class="lay pp">${L.map(([n,w,v,t])=>`<div class="ppr"><div><b>${n}</b><span class="v">${n1(w*v)} / ${w}</span></div><span class="track z" aria-hidden="true"><i style="width:${v*100}%"></i></span><small>${t}</small></div>`).join('')}</div><p class="base">네 항목을 더한 점수예요${r.d.su>=3?' · 당이 많아 3점을 뺐어요':''}${r.cap<100?` · 조심할 점이 있어 최고 ${r.cap}점까지만 줘요`:''}</p></details>`}
+  const L=[['컨디션',R.W.sit,P.sit,now.sit.length?now.sit.map(k=>SIT.find(x=>x[0]===k)[2]).join(' · '):'고른 컨디션이 없어 중간 점수로 봤어요'],['맛과 취향',R.W.taste,P.taste,lk?'고른 맛 취향을 반영했어요':'좋아하는 맛을 고르면 반영돼요'],['계절과 시간',R.W.time,P.time,`${{hot:'더운 계절',cold:'추운 계절',mild:'선선한 계절'}[ctx().season]} · ${tlab()}`]];
+  return `<details class="ex"${exOpen?' open':''}><summary>점수 자세히 보기</summary><div class="lay pp">${L.map(([n,w,v,t])=>`<div class="ppr"><div><b>${n}</b><span class="v">${n1(w*v)} / ${w}</span></div><span class="track z" aria-hidden="true"><i style="width:${v*100}%"></i></span><small>${t}</small></div>`).join('')}</div><p class="base">세 항목을 더한 점수예요${r.d.su>=3?' · 당이 많아 3점을 뺐어요':''}${r.cap<100?` · 조심할 점이 있어 최고 ${r.cap}점까지만 줘요`:''}</p></details>`}
 function mainCard(r,o){const d=r.d,ok=sure(),hard=r.score===null,warn=reasons(r)[0][0]==='no',fv=st.fb[d.id]||0;
   const inner=`<span class="til" aria-hidden="true">${d.e}</span><span class="pt"><b>${d.n}</b><span class="tg"><span>${d.cat}</span><span>${d.caf?`카페인 약 ${d.caf}mg`:'무카페인'}</span></span>${o.open?'<span class="more">자세히 보기 ›</span>':''}</span>${ring(r,1)}`;
   return `<article class="pk${hard?' hard':''}" id="pk"><div class="pe">${o.eb}</div>${o.open?`<button class="pm" ${go_(d)}>${inner}</button>`:`<div class="pm">${inner}</div>`}
@@ -228,7 +228,7 @@ const foods=d=>FOOD.filter(([k])=>(d.food[k]||0)>=2).sort((x,y)=>d.food[y[0]]-d.
 function betterRows(r){const d=r.d,L=picksBest(),used=new Set([d.id]),out=[],add=(eb,x)=>{if(x&&x.score!==null&&!used.has(x.d.id)&&(r.score===null||x.score>r.score)){used.add(x.d.id);out.push(row(x,eb))}},ok=x=>!used.has(x.d.id);
   const a=R.evaluate(by(d.alt),ctx());if(st.fb[d.alt]!==-1)add('비슷하게 즐기려면',a);add(`같은 ${d.cat} 중에`,L.find(x=>ok(x)&&x.d.cat===d.cat));if(d.caf>=20)add('카페인이 적은',L.find(x=>ok(x)&&x.d.caf<20));add('지금 가장 잘 맞는',L.find(ok));
   return out.length?`<section class="sec"><div class="sh"><h2>더 잘 맞는 음료</h2></div>${out.slice(0,3).join('')}</section>`:''}
-/* 지금 상황에 안 맞는 음료: 점수는 보여 주지 않고 까닭만. 한 분류에 몰리지 않게 */
+/* 오늘 컨디션에 안 맞는 음료: 점수는 보여 주지 않고 까닭만. 한 분류에 몰리지 않게 */
 function avoidRail(skip){
   const S=picks().filter(x=>x.k.startsWith('sit')),what=S.map(x=>x.n).join('·');
   const L=D.map(d=>{const bad=S.filter(x=>(d.sit[x.k.slice(4)]||0)<0);return {d,bad,v:bad.reduce((a,x)=>a+d.sit[x.k.slice(4)],0)}}).filter(x=>x.bad.length&&!skip.has(x.d.id));
@@ -239,8 +239,8 @@ function avoidRail(skip){
   return rail('avoid','내 컨디션에 피해야 할 차 한잔',`${pick.length}개 · 옆으로 넘겨 보세요`,pick.map(x=>`<button class="mc sm no" ${go_(x.d)}><span class="nob">🚫 지금은 피하세요</span><span class="mh"><span><b class="n">${x.d.n}</b></span></span><p>${esc(why(x))}</p></button>`).join(''))}
 function sitView(){if(!sure())return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">알레르기와 복용 약을 확인하면 맞는 음료를 추천해 드려요.</p><section class="mine" aria-label="내 상태">${gate()}${askSit()}${condPick()}</section>`;
   const P=picks(),ks=P.map(x=>x.k),base=picksBest(),kind=base.filter(r=>!cf||r.d.cat===cf),good=kind.filter(r=>r.score>=60),f0=ks.length?good.filter(r=>fits(r.d,ks)):[],fit=f0.length>0,src=fit?f0:good.length?good:cf?kind.slice(0,1):kind,a=R.mix(src,6,3),recs=a.concat(src.filter(r=>!a.includes(r))).slice(0,15).sort((x,y)=>src.indexOf(x)-src.indexOf(y)),n=recs.length,i=uo%n,r=recs[i],what=P.map(x=>x.n).join('·'),fd=r&&foods(r.d)[0];
-  return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">고르는 대로 추천이 바로 바뀌어요.</p><section class="mine" aria-label="지금 상황">${askSit()}${condPick(1)}</section>${banners()}
-  <div class="sh" style="margin-top:20px"><h2>내 컨디션에 추천 차 한잔</h2>${bubble('cf')}</div><p class="sub" style="margin:-4px 0 10px">${!P.length?(now.fine?'내 건강 정보와 시간에 맞춰 골랐어요.':'상황을 고르면 그 상황에 어울리는 음료를 보여 드려요.'):fit?`내 건강 정보를 먼저 보고, <b>${what}</b>에 어울리는 음료를 골랐어요.`:`<b>${what}</b>에 맞는 ${cf||'음료'}${cf?' 종류':''}를 찾지 못해, 지금 시간에 맞는 음료를 보여 드려요.`}</p>
+  return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">고르는 대로 추천이 바로 바뀌어요.</p><section class="mine" aria-label="오늘 컨디션">${askSit()}${condPick(1)}</section>${banners()}
+  <div class="sh" style="margin-top:20px"><h2>내 컨디션에 추천 차 한잔</h2>${bubble('cf')}</div><p class="sub" style="margin:-4px 0 10px">${!P.length?(now.fine?'내 건강 정보와 시간에 맞춰 골랐어요.':'컨디션을 고르면 그 컨디션에 어울리는 음료를 보여 드려요.'):fit?`내 건강 정보를 먼저 보고, <b>${what}</b>에 어울리는 음료를 골랐어요.`:`<b>${what}</b>에 맞는 ${cf||'음료'}${cf?' 종류':''}를 찾지 못해, 지금 시간에 맞는 음료를 보여 드려요.`}</p>
   ${r?mainCard(r,{open:1,eb:`${fit?what+'에 어울림':r.score<60?'참고로 보여 드려요':'지금은 이 한 잔'}${i?` · ${i+1}위`:''}`}):'<div class="calm">지금 건강 정보로는 안심하고 권할 음료를 찾지 못했어요.</div>'}
   ${n>1?rail('recs',fit?'내 컨디션에 도움이 되는 차 한잔':'지금의 추천',`${n}개 · 옆으로 넘겨 보세요`,recs.map((x,j)=>mini(x,{eb:`${j+1}위`})).join('')):''}
   ${P.some(x=>x.k.startsWith('sit'))?avoidRail(new Set(recs.map(x=>x.d.id))):''}
@@ -255,7 +255,7 @@ function shelfView(){const mine=R.rank(st.shelf.map(by),ctx(),seed()),n=mine.len
   <div class="fzs">${ZN.map(([k,l,e])=>`<button class="fz" data-fview="${k}" aria-expanded="${fview===k}"><span aria-hidden="true">${e}</span><b>${l}</b><em>${inZ(k).length}</em><i aria-hidden="true">${fview===k?'▲':'▼'}</i></button>`).join('')}</div><div class="btns fadds">${ZN.map(([k,l])=>`<button class="btn" data-add="${k}">+ ${l} 추가</button>`).join('')}</div>
   ${fview?`<div class="fbox">${items.length?`<ul class="items">${items.map(d=>`<li><div><span class="in">${d.n}</span><span class="ty">${d.cat}</span></div><button class="rm" data-frm="${d.id}" aria-label="${d.n} 빼기">×</button></li>`).join('')}</ul>`:`<p class="nt">${ZN.find(x=>x[0]===fview)[1]} 칸이 비어 있어요.</p>`}</div>`:''}
   ${n&&!sure()?statePill()+gateBox():n?statePill()+banners()+(mine.some(advise)?rail('cook','지금 마실 수 있는 음료',`${mine.filter(advise).length}개 · 점수 순`,mine.filter(advise).map((r,i)=>mini(r,{eb:`${i+1}위`})).join('')):'<div class="calm" style="margin-top:14px">지금은 찻장에 마음 편히 권할 음료가 없어요. 아래에서 이유를 확인해 보세요.</div>')+heldBox(mine.filter(r=>!advise(r))):''}`}
-/* 분류·상황 → 세부 분류 → 음료 */
+/* 분류·컨디션 → 세부 분류 → 음료 */
 const SUBR={'차':[['밀크티·라떼',/밀크티|라떼|버블|차이/],['녹차·말차',/녹차|말차|호지|센차|옥로|용정/],['홍차',/홍차|얼그레이|다즐링|아쌈|실론|랍상|아이스티/],['우롱·백차·보이차',/./]],
  '전통차':[['곡물·콩차',/보리|옥수수|메밀|현미|결명자|율무|미숫|검은콩|숭늉/],['과일·열매차',/대추|유자|오미자|모과|매실|배숙|호박/],['뿌리·한방차',/생강|쌍화|삼차|구기자|도라지|우엉|돼지감자|둥굴레|계피|제호|헛개/],['꽃·잎차',/연잎|국화|쑥|감잎|민들레/],['그 밖에',/./]],
  '허브차':[['상쾌한 허브',/민트|레몬|로즈마리/],['꽃차',/캐모마일|라벤더|린덴|장미|엘더|히비스커스|에키네시아|버터플라이/],['그 밖에',/./]],
@@ -280,7 +280,7 @@ const dur=s=>s>=3600?`${s/3600}시간`:s>=60?`${Math.floor(s/60)}분${s%60?` ${s
 function link(k){const s=SRC[k];return s?`<br><a href="${s[1]}" target="_blank" rel="noopener">출처: ${s[0]} ↗</a>`:''}
 function drink(d){
   const r=R.evaluate(d,ctx()),P=picks(),rk=from&&from!==d.id?homeList().findIndex(x=>x.d.id===d.id)+1:0,recs=full?picksBest().slice(0,20):[];
-  return hero({back:1,v:d.n})+mineCard(1)+(note?`<p class="nt">${esc(note)}</p>`:'')+banners()+mainCard(r,{eb:`오늘 ${tlab()}에 마신다면${rk?` · 추천 ${rk}위`:''}${condSet()?'':'<span class="nc">상황 미반영</span>'}`})+`
+  return hero({back:1,v:d.n})+mineCard(1)+(note?`<p class="nt">${esc(note)}</p>`:'')+banners()+mainCard(r,{eb:`오늘 ${tlab()}에 마신다면${rk?` · 추천 ${rk}위`:''}${condSet()?'':'<span class="nc">컨디션 미반영</span>'}`})+`
   ${r.score===null?'':actBox(d)}${!sure()?'':`${betterRows(r)}
   <button class="btn g w" data-full="1" aria-expanded="${full}">${full?'추천 순위 접기':'오늘의 추천 순위 보기 (20)'}</button>${full?`<div style="margin-top:10px">${recs.map((x,i)=>row(x,`${i+1}위`)).join('')}</div>`:''}`}`}
 const prof=()=>bar('내 건강 정보')+`<div class="panel"><h2>알레르기</h2><p>검색해서 고르거나 직접 넣어 주세요. 든 음료는 점수 없이 '위험'으로 표시돼요. 없으면 '없어요'를 눌러 확인해 주세요.</p>${pkr('al','p-al')}</div>
@@ -315,25 +315,25 @@ const SPOP={style:()=>`${[['style','색 테마'],['bright','밝기'],['fs','글�
  data:()=>`<p>앱 버전 ${APP_VERSION} · 음료 ${D.length}종</p><p class="sl">백업 · 복원</p><p>모든 정보는 <b>이 휴대폰에만</b> 저장돼요. 폰을 바꾸거나 앱을 다시 설치하기 전에 백업 파일을 저장해 두세요.</p><p>백업 파일에는 <b>알레르기·약 정보가 그대로</b> 들어 있어요. 다른 사람에게 보내지 마세요.</p><button class="btn w" id="bksave">전체 백업 파일 저장</button><button class="btn g w" id="bkopen">백업 파일 불러오기</button><input type="file" id="bkf" accept=".json,application/json" hidden>
   ${bk?`<div class="bkq" role="alert"><p><b>지금 정보를 이 백업으로 바꿀까요?</b></p><p>${bkInfo(bk)}</p><p>지금 저장된 정보는 사라져요.</p><div class="btns"><button class="btn g" id="bkno">취소</button><button class="btn" id="bkyes">바꾸기</button></div></div>`:''}
   <p class="sl">정리</p>${wipeBtn('recent','최근 본 음료 지우기')}${wipeBtn('fb','내 음료 평가 지우기')}${wipeBtn('log','마신 기록 지우기')}${wipeBtn('shelf','찻장 비우기')}${wipeBtn('all','모든 정보 지우기')}<p style="margin-top:8px">모든 정보 지우기는 건강 정보와 화면 설정까지 지워요.</p>`,
- tips:()=>`<ul class="tips">${[['초성만 입력','ㅇㄱㄹㅇ → 얼그레이, ㄴㅊ → 녹차'],['일부 글자만 입력','라떼 → 카페라떼와 고구마라떼가 모두 나와요'],['상황으로 찾기','졸림, 해장, 갈증처럼 적으면 상황에 맞는 음료를 보여 줘요'],['말로 찾기','음성 검색을 누르고 음료 이름만 말해 주세요']].map(([t,d])=>`<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>`};
+ tips:()=>`<ul class="tips">${[['초성만 입력','ㅇㄱㄹㅇ → 얼그레이, ㄴㅊ → 녹차'],['일부 글자만 입력','라떼 → 카페라떼와 고구마라떼가 모두 나와요'],['컨디션으로 찾기','졸림, 숙취, 스트레스처럼 적으면 컨디션에 맞는 음료를 보여 줘요'],['말로 찾기','음성 검색을 누르고 음료 이름만 말해 주세요']].map(([t,d])=>`<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>`};
 const popRow=(k,e,t,d)=>`<button class="row" data-pop="${k}" aria-expanded="${setOpen===k}"><span class="ic" aria-hidden="true">${e}</span><span class="rt"><b>${t}</b><small>${d}</small></span><em>›</em></button>${setOpen===k?`<div class="spop" id="spop">${SPOP[k]()}</div>`:''}`;
 const lab_=k=>UIS[k].find(x=>x[0]===st[k])[1];
-const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 다섯 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 상황');
+const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG().length?'알레르기·약·맛 취향 입력':'입력한 정보 조회·수정')+setRow('#/priv','🔒','개인정보처리방침','건강 정보는 휴대폰 안에만 저장돼요')+setRow('#/about','🛟','안전 안내와 출처','의료 안내 · 응급 연락처 · 자료 출처')+setRow('#/howto','📖','앱 사용법','화면 사진으로 보는 기능 안내')+setRow('#/how','⚖️','추천 원칙','점수를 정하는 네 가지 원칙')+popRow('style','🎨','화면 스타일',`${lab_('style')} · ${lab_('bright')}`)+popRow('data','💾','데이터',`백업·복원 · 앱 버전 ${APP_VERSION}`)+popRow('tips','💡','검색 팁','초성 · 일부 글자 · 컨디션');
 /* 앱 사용법: 사진은 tests/tools/howto.js로 만든다 */
-const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 내 건강과 ② 지금 상황을 먼저 확인하고 ③ 음료를 검색해요. ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
+const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 내 건강과 ② 오늘 컨디션을 먼저 확인하고 ③ 음료를 검색해요. ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
  ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 우려요. 마신 뒤 ② 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
  ['cat','차 종류별로 찾기',[['04-cat','① 차 종류별 검색을 누르고 ② 종류를 골라요']],'마시고 싶은 음료가 떠오르지 않을 때 편해요.'],
- ['user','컨디션 먼저 — 지금 상황으로 추천받기',[['05-sit','① 시간과 ② 상황을 고르면 추천이 바로 바뀌어요'],['06-prof','알레르기·약·질환은 설정의 내 건강 정보에서 ① 검색하고 ② 골라요']],'상황을 고르면 피해야 할 음료도 아래에 보여 드려요. 고른 상황은 하루가 지나면 지워져요.'],
+ ['user','컨디션 먼저 — 오늘 컨디션으로 추천받기',[['05-sit','① 시간과 ② 컨디션을 고르면 추천이 바로 바뀌어요'],['06-prof','알레르기·약·질환은 설정의 내 건강 정보에서 ① 검색하고 ② 골라요']],'컨디션을 고르면 피해야 할 음료도 아래에 보여 드려요. 고른 컨디션은 하루가 지나면 지워져요.'],
  ['shelf','내 찻장 — 집에 있는 것 중에 고르기',[['07-shelf','① 칸을 누르면 든 것이 보이고, 마실 수 있는 음료를 점수 순으로 보여 줘요'],['08-add','① 칸을 고르고 ② 음료를 넣어요']],''],
- ['set','공유 · 설정',[['09-share','그림 카드에 건강 정보와 상황은 넣지 않아요'],['10-set','화면 스타일, 데이터(백업·복원), 검색 팁']],'']];
+ ['set','공유 · 설정',[['09-share','그림 카드에 건강 정보와 컨디션은 넣지 않아요'],['10-set','화면 스타일, 데이터(백업·복원), 검색 팁']],'']];
 const howto=()=>bar('앱 사용법')+`<p class="sub" style="margin:0 0 10px">화면 사진의 빨간 번호를 따라 해 보세요. 사진을 누르면 크게 볼 수 있어요.</p>
   <div class="chips hs hnav" id="hsh">${HOWTO.map(([k,t])=>`<button class="chip" data-j="${k}">${t.split(' — ')[0]}</button>`).join('')}</div>
   ${HOWTO.map(([k,t,F,tip],i)=>`<section class="ht" id="ht-${k}"><h2><span>${i+1}</span>${t}</h2><div class="hf${F.length>1?'':' one'}">${F.map(([f,c])=>`<figure><button data-zoom="howto/${f}.webp" aria-label="크게 보기"><img src="howto/${f}.webp" alt="${c}" width="540" height="1169" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('')}</div>${tip?`<p>${tip}</p>`:''}</section>`).join('')}
   <section class="ht"><h2><span>✓</span>알아 두면 좋은 것</h2><ul><li>점수는 참고용이에요. 약이나 질환이 있으면 의사·약사와 상담하세요.</li><li>알레르기가 있으면 추천 음료도 원재료를 꼭 확인하세요. 모든 위험을 가려낼 수는 없어요.</li><li>휴대폰의 뒤로 가기를 누르면 언제나 직전 화면으로 돌아가요.</li><li>입력한 정보는 모두 이 휴대폰에만 저장돼요.</li></ul></section>`;
-const how=()=>bar('추천 원칙')+`<div class="ph"><span class="eb">추천 원칙</span><h2>음료와 내 상황을 맞추는 다섯 원칙</h2><p class="sub">점수가 어떻게 정해지는지 알려 드려요</p></div><div class="panel"><div class="legend">${[['great',`85점 이상 · ${R.band(90)[0]}`],['good',`70~84점 · ${R.band(75)[0]}`],['cond',`50~69점 · ${R.band(55)[0]}`],['bad',`50점 미만 · ${R.band(30)[0]}`],['bad','위험 · 점수 없이 표시']].map(([c,l])=>`<span><i style="background:var(--${c})"></i>${l}</span>`).join('')}</div>
-  <p>네 항목을 더해 100점 만점으로 정하고, 조심할 점이 있는 음료는 점수가 일정 수준 위로 올라가지 못해요. 고르지 않은 항목은 중간 점수로 계산해요.</p><p>결과 화면에서는 <b>안전 기준</b>과 <b>지금 상황</b>(상황·음식·시간)을 따로 보여 드려요. <b>내 취향</b>(좋았어요·별로였어요)은 점수에 넣지 않아요. 점수가 같을 때 좋아한 음료를 앞에 두고, 별로였던 음료는 추천에서 빼는 데만 써요.</p></div>
-  <div class="panel"><h2>오늘의 추천 순서</h2><p>추천은 ‘컨디션 먼저’에서 보여 드려요. 고른 상황에 어울리는 음료를 점수가 높은 차례로 15개까지 보여 드려요. “안전 먼저” 주의가 붙는 음료는 추천하지 않아서, 건강 정보나 시간에 따라 빠지는 종류가 있을 수 있어요. 인삼차·홍삼차·쌍화차·율무차와 에너지음료는 몸 상태에 따라 조심할 점이 많아 먼저 권하지 않아요. 음료 종류를 고르면 그 안에서 점수가 높은 순서예요.</p></div>
-  <div class="panel"><h2>추천 다섯 원칙</h2><ol class="prin">${[['안전 먼저','최고 점수 제한','알레르기 성분이 들었거나 약과 함께 마시면 위험한 음료는 점수를 매기지 않고 “위험”으로 표시해요. 그보다 가벼운 주의가 있으면 다른 점이 좋아도 높은 점수를 주지 않아요.'],['상황','40점','졸림, 휴식, 감기 기운처럼 지금 고른 상황에 어울리는지 봐요.'],['맛과 취향','30점','내 건강 정보에서 고른 좋아하는 맛과 싫어하는 맛을 봐요.'],['음식 궁합','15점','케이크, 떡, 기름진 음식처럼 함께 먹는 것과 어울리는지 봐요.'],['계절과 시간','15점','더운 날과 추운 날, 아침과 밤에 어울리는지 봐요. 당이 많은 음료는 3점을 빼요.']].map(([n,p,t])=>`<li><b>${n}</b><small>${p}</small><p>${t}</p></li>`).join('')}</ol></div>
+const how=()=>bar('추천 원칙')+`<div class="ph"><span class="eb">추천 원칙</span><h2>음료와 내 컨디션을 맞추는 네 가지 원칙</h2><p class="sub">점수가 어떻게 정해지는지 알려 드려요</p></div><div class="panel"><div class="legend">${[['great',`85점 이상 · ${R.band(90)[0]}`],['good',`70~84점 · ${R.band(75)[0]}`],['cond',`50~69점 · ${R.band(55)[0]}`],['bad',`50점 미만 · ${R.band(30)[0]}`],['bad','위험 · 점수 없이 표시']].map(([c,l])=>`<span><i style="background:var(--${c})"></i>${l}</span>`).join('')}</div>
+  <p>세 항목을 더해 100점 만점으로 정하고, 조심할 점이 있는 음료는 점수가 일정 수준 위로 올라가지 못해요. 고르지 않은 항목은 중간 점수로 계산해요.</p><p>결과 화면에서는 <b>안전 기준</b>과 <b>오늘 컨디션</b>(컨디션·시간)을 따로 보여 드려요. <b>내 취향</b>(좋았어요·별로였어요)은 점수에 넣지 않아요. 점수가 같을 때 좋아한 음료를 앞에 두고, 별로였던 음료는 추천에서 빼는 데만 써요.</p></div>
+  <div class="panel"><h2>오늘의 추천 순서</h2><p>추천은 ‘컨디션 먼저’에서 보여 드려요. 고른 컨디션에 어울리는 음료를 점수가 높은 차례로 15개까지 보여 드려요. “안전 먼저” 주의가 붙는 음료는 추천하지 않아서, 건강 정보나 시간에 따라 빠지는 종류가 있을 수 있어요. 인삼차·홍삼차·쌍화차·율무차와 에너지음료는 몸 상태에 따라 조심할 점이 많아 먼저 권하지 않아요. 음료 종류를 고르면 그 안에서 점수가 높은 순서예요.</p></div>
+  <div class="panel"><h2>추천 네 가지 원칙</h2><ol class="prin">${[['안전 먼저','최고 점수 제한','알레르기 성분이 들었거나 약과 함께 마시면 위험한 음료는 점수를 매기지 않고 “위험”으로 표시해요. 그보다 가벼운 주의가 있으면 다른 점이 좋아도 높은 점수를 주지 않아요.'],['컨디션','50점','숙취, 불면, 스트레스처럼 오늘 고른 컨디션에 어울리는지 봐요.'],['맛과 취향','35점','내 건강 정보에서 고른 좋아하는 맛과 싫어하는 맛을 봐요.'],['계절과 시간','15점','더운 날과 추운 날, 아침과 밤에 어울리는지 봐요. 당이 많은 음료는 3점을 빼요.']].map(([n,p,t])=>`<li><b>${n}</b><small>${p}</small><p>${t}</p></li>`).join('')}</ol></div>
   <div class="panel"><h2>'연구'와 '전통' 표시</h2><p>'연구'는 사람을 대상으로 한 연구나 공공기관 자료가 있다는 뜻이고, 효과를 보장하지는 않아요. '전통'은 예부터 그렇게 마셔 왔다는 뜻이에요. 맛, 우리는 법, 어울림은 일반적인 방법을 앱에서 정리한 것이라 포장지 안내가 다르면 그쪽을 따르세요.</p></div><div class="panel"><h2>하루 카페인 권고량</h2><p>성인 400mg 이하, 임신부 300mg 이하, 어린이·청소년은 체중 1kg당 2.5mg 이하예요. (식품의약품안전처)</p></div>`;
 const about=()=>bar('안전 안내와 출처')+`<div class="panel"><h2>의료기기가 아니에요</h2><p>오늘찻상은 의료기기가 아니며 질병의 진단, 치료, 완화, 예방을 목적으로 하지 않아요. 앱을 보고 드시던 약을 끊거나 바꾸지 마세요.</p></div><div class="panel"><h2>급할 때</h2><p>숨쉬기 어렵거나 얼굴이 붓는 등 심한 반응이 있으면 바로 119에 연락하세요.</p></div><div class="panel"><h2>점수의 한계</h2><p>모든 알레르기와 약을 가려낼 수는 없어요. 원재료를 확인하고, 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. 돌이 안 된 아기에게는 꿀이 든 음료를 주지 마세요.</p></div><div class="panel"><h2>자료 출처</h2><p>주의 문구마다 근거와 확인한 정도를 따로 정리했어요. 의사·약사의 검수를 받지는 않았어요.</p><p><a class="lk srcl" href="sources.html">건강 정보 근거 자료 보기 ›</a></p><ul class="src">${Object.values(SRC).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]} ↗</a></li>`).join('')}</ul></div>`;
 /* 개인정보처리방침: 스토어용 페이지(privacy.html) 내용을 그대로 읽어 온다 */
@@ -341,18 +341,18 @@ let pvH='';
 function priv(){if(!pvH)fetch('privacy.html').then(r=>r.text()).then(t=>{const m=new DOMParser().parseFromString(t,'text/html').querySelector('main');m.querySelector('h1').remove();m.querySelector('p').remove();pvH=m.innerHTML;if(route()==='#/priv')render()}).catch(()=>{const p=$('#pv');if(p)p.innerHTML='<p><a class="lk" href="privacy.html">개인정보처리방침 열기</a></p>'});return bar('개인정보처리방침')+`<div class="pv" id="pv">${pvH}</div>`}
 
 /* 아래에서 올라오는 시트. 휴대폰 뒤로 가기로도 닫힌다 */
-const OBS=[['intro','알레르기·복용약·카페인까지 보고 오늘 차를 골라드려요','30초만 알려 주세요. 피해야 할 음료를 먼저 걸러 내고, 나에게 맞는 점수를 보여 드려요.'],['al','알레르기가 있나요?','검색해서 골라 주세요. 고른 성분이 든 음료는 \'위험\'으로 표시돼요.'],['med','매일 드시는 약이 있나요?','약 이름(상품명·성분명)으로 검색해 주세요. 목록에 없으면 직접 넣을 수 있어요.'],['cond','진단받은 질환이 있나요?','검색해서 모두 골라 주세요. 임신 중이거나 카페인에 예민하면 아래 \'그 밖에\'에서 골라 주세요.'],['now','지금 상황은 어떠세요?','검색하거나 목록에서 골라 주세요. 하루가 지나면 지워지고, 차 먼저 화면에서 언제든 바꿀 수 있어요.'],['done','준비됐어요','언제든 오른쪽 위 설정의 \'내 건강 정보\'에서 고칠 수 있어요.']];
+const OBS=[['intro','알레르기·복용약·카페인까지 보고 오늘 차를 골라드려요','30초만 알려 주세요. 피해야 할 음료를 먼저 걸러 내고, 나에게 맞는 점수를 보여 드려요.'],['al','알레르기가 있나요?','검색해서 골라 주세요. 고른 성분이 든 음료는 \'위험\'으로 표시돼요.'],['med','매일 드시는 약이 있나요?','약 이름(상품명·성분명)으로 검색해 주세요. 목록에 없으면 직접 넣을 수 있어요.'],['cond','진단받은 질환이 있나요?','검색해서 모두 골라 주세요. 임신 중이거나 카페인에 예민하면 아래 \'그 밖에\'에서 골라 주세요.'],['now','오늘 컨디션은 어떠세요?','검색하거나 목록에서 골라 주세요. 하루가 지나면 지워지고, 차 먼저 화면에서 언제든 바꿀 수 있어요.'],['done','준비됐어요','언제든 오른쪽 위 설정의 \'내 건강 정보\'에서 고칠 수 있어요.']];
 const names=(L,v)=>v.map(k=>L.find(x=>x[0]===k)[1]).join(', ');
 const medNames=()=>{const cov=new Set(st.p.drugs.flatMap(d=>drugKeys(d.n)));return [...st.p.drugs.map(d=>d.n),...st.p.med.filter(k=>!cov.has(k)).map(medLabel)].join(', ')};
 const SHEET={
- state:()=>`<h2 id="sht" tabindex="-1">지금 상황</h2><p class="obl">여러 개 고를 수 있어요. 고르는 대로 점수가 바로 바뀌어요.</p>${pkr('now','sh-now')}<div class="obf"><button class="no" data-clear="1">모두 풀기</button><button class="yes" data-close="1">완료</button></div>`,
+ state:()=>`<h2 id="sht" tabindex="-1">오늘 컨디션</h2><p class="obl">몸 상태는 여러 개, 기분은 하나를 고를 수 있어요. 고르는 대로 점수가 바로 바뀌어요.</p>${pkr('now','sh-now')}<div class="obf"><button class="no" data-clear="1">모두 풀기</button><button class="yes" data-close="1">완료</button></div>`,
  add:()=>{const Z=ZN.find(x=>x[0]===zone),L=addRows();return `<h2 id="sht" tabindex="-1">${Z[1]} 추가</h2><p class="obl">집에 있는 음료를 넣어 주세요. 초성으로도 찾을 수 있어요.</p><div class="seg">${ZN.map(([k,l])=>`<button data-zone="${k}" aria-selected="${zone===k}">${l} ${inZ(k).length}</button>`).join('')}</div>
   <form class="ask" id="frf"><input id="fq" placeholder="예: ${zone==='t'?'녹차, 얼그레이':'핸드드립, 우유'}" autocomplete="off" aria-label="음료 이름" value="${esc(addQ)}"><button type="submit">넣기</button></form><p class="nt" id="fnote" role="status">${esc(addNote)}</p><div class="grp"><h3>눌러서 넣기</h3><div class="pkl" id="fquick">${L}</div></div><div class="obf"><button class="yes" data-close="1">완료</button></div>`},
- share:()=>`<h2 id="sht" tabindex="-1">이 음료 공유하기</h2><div class="scp" id="scp"></div><button class="btn w" id="sctxt">${navigator.share?'링크 보내기':'링크 복사'}</button><p class="nt" style="text-align:center">건강 정보와 상황은 카드에 넣지 않아요.</p><button class="btn g w" data-close="1">닫기</button>`,
+ share:()=>`<h2 id="sht" tabindex="-1">이 음료 공유하기</h2><div class="scp" id="scp"></div><button class="btn w" id="sctxt">${navigator.share?'링크 보내기':'링크 복사'}</button><p class="nt" style="text-align:center">건강 정보와 컨디션은 카드에 넣지 않아요.</p><button class="btn g w" data-close="1">닫기</button>`,
  ob:()=>{const [k,t,l]=OBS[sh.step],two=(no,yes,dis)=>`<button class="no" data-ob="none">${no}</button><button class="yes" data-ob="next"${dis?' disabled':''}>${yes}</button>`;let b='',f='';
   if(k==='intro'){b='<p class="obpriv">🔒 입력한 정보는 이 휴대폰의 브라우저에만 저장되고 어디로도 보내지 않아요. 오늘찻상은 의료기기가 아니며 진단·치료를 대신하지 않는 참고용 서비스예요. 약을 드시거나 질환이 있으면 의사·약사와 상담하세요. <button class="lk" data-go="#/priv" style="padding:0">개인정보처리방침 보기</button></p>';f='<button class="yes" data-ob="next">시작하기</button>'}
-  else if(k==='now'){b=pkr('now','ob-now');f=two('평소대로예요','다음',!picks().length)}
-  else if(k==='done'){const row=(n,g,v)=>`<li><b>${n}</b> ${v||(st.conf[g]?'없음 확인':'<span style="color:var(--cond)">아직 안 정했어요</span>')}</li>`;b=`<ul class="obsum">${row('알레르기','al',esc(st.p.al.join(', ')))}${row('약','med',esc(medNames()))}${row('질환 등','cond',[names(H.COND,st.p.cond),names(R.ETC,st.p.etc)].filter(Boolean).join(', '))}${row('상황','',condTxt())}</ul>`;f='<button class="yes" data-ob="finish">오늘찻상 시작하기</button>'}
+  else if(k==='now'){b=pkr('now','ob-now');f=two('괜찮아요','다음',!picks().length)}
+  else if(k==='done'){const row=(n,g,v)=>`<li><b>${n}</b> ${v||(st.conf[g]?'없음 확인':'<span style="color:var(--cond)">아직 안 정했어요</span>')}</li>`;b=`<ul class="obsum">${row('알레르기','al',esc(st.p.al.join(', ')))}${row('약','med',esc(medNames()))}${row('질환 등','cond',[names(H.COND,st.p.cond),names(R.ETC,st.p.etc)].filter(Boolean).join(', '))}${row('컨디션','',condTxt())}</ul>`;f='<button class="yes" data-ob="finish">오늘찻상 시작하기</button>'}
   else{b=pkr(k,'ob-'+k)+(k==='cond'?`<h3>그 밖에 (임신·나이·카페인)</h3>${bubble('etc','ob-etc','l')}`:'');f=two('없어요','다음',!(inG[k]().length||k==='cond'&&st.p.etc.length))}
   return `<div class="obh"><div class="obdots">${OBS.slice(1,5).map((x,i)=>`<i class="${i+1<=sh.step?'on':''}"></i>`).join('')}</div>${k==='done'?'':'<button class="obx" data-skip="1">나중에 할게요</button>'}</div><h2 id="sht" tabindex="-1">${t}</h2><p class="obl">${l}</p><div class="obb">${b}</div><div class="obf">${f}</div>`}};
 const addFind=()=>(addQ.trim()?R.search(addQ,D):CATS.flatMap(([c])=>D.filter(d=>d.cat===c&&zoneOf(d)===zone))).filter(d=>!st.shelf.includes(d.id));
@@ -415,7 +415,7 @@ const back=()=>depth?history.back():go('#/');
 /* 건강 정보에서 '완료': 설정 화면들을 건너뛰고 보던 화면으로 */
 function done(){toast('건강 정보를 점수에 반영했어요');let i=depth;while(i>=0&&['#/prof','#/set','#/how','#/about','#/howto','#/priv'].includes(trail[i]))i--;if(i<0||!trail[i])return go('#/');history.go(i-depth)}
 
-/* 공유: 그림 카드 한 장과 문구로 보낸다. 그림은 휴대폰 안에서 그리고, 건강 정보·상황·이유는 넣지 않는다 */
+/* 공유: 그림 카드 한 장과 문구로 보낸다. 그림은 휴대폰 안에서 그리고, 건강 정보·컨디션·이유는 넣지 않는다 */
 let shot=null;
 const shareText=r=>`오늘 ${tlab()}엔 ${r.d.n} 어때요? 오늘찻상 궁합 ${r.score}점 (${R.band(r.score)[0]}) · 보내는 사람 기준의 참고 점수예요\n맛있게 마시는 법: ${r.d.brew.amt} · ${brewT(r.d)}`;
 const brewT=d=>`${d.brew.t===null?'차게':d.brew.t+'℃'}${d.brew.s?` · ${dur(d.brew.s)}`:''}`;
@@ -433,11 +433,11 @@ async function share(d){const r=R.evaluate(d,ctx());if(r.score===null||!sure())r
   catch(x){if(shot===me)box.innerHTML='<p class="nt">그림을 만들지 못했어요. 링크로 보내 주세요.</p>'}}
 async function sendText(){const s=shot;if(!s)return;const text=shareText(s.r),url=location.href.split('#')[0]+'#/d/'+s.r.d.id;if(navigator.share)try{return await navigator.share({title:'오늘찻상',text,url})}catch(x){if(x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('링크를 복사했어요. 대화창에 붙여 넣어 주세요')}catch(x){toast('복사하지 못했어요')}}
-/* 검색해서 열기: 이름, 초성, 상황을 차례로 본다 */
+/* 검색해서 열기: 이름, 초성, 컨디션을 차례로 본다 */
 function openQ(v){const t=v.trim(),L=R.search(t,D),h=sitHit(t);if(!t||R.ALCOHOL.test(t)||catQ(t))return false;if(h&&!(L[0]&&[L[0].n,...(L[0].q||'').split(',')].some(n=>R.norm(n)===R.norm(t))))return sitGo(h.k),true;if(!L[0])return false;note=R.norm(t)===R.norm(L[0].n)?'':`"${t}" → ${L[0].n}(으)로 찾았어요`;go('#/d/'+L[0].id);return true}
 function voice(b){let got=0;const r=new SR();r.lang='ko-KR';r.onresult=e=>{got=1;const v=e.results[0][0].transcript.trim().replace(/[.。]$/,'');if(!openQ(v)){q=v;render()}};
   r.onerror=e=>{got=1;toast(/not-allowed/.test(e.error)?'마이크 권한을 허용해 주세요':'음성을 알아듣지 못했어요. 다시 말씀해 주세요')};r.onend=()=>{b.removeAttribute('aria-pressed');if(!got)toast('음성을 알아듣지 못했어요. 다시 말씀해 주세요')};b.setAttribute('aria-pressed','true');toast('🎤 듣고 있어요… 음료 이름을 말씀해 주세요');try{r.start()}catch(e){}}
-function sitGo(k){if(!isOn(k))pkSet('now',k);q='';toast(`지금 상황에 '${ALLP.find(x=>x.k===k).n}'을(를) ${sure()?'넣고 맞는 음료를 찾았어요':'넣었어요'}`);go('#/sit')}
+function sitGo(k){if(!isOn(k))pkSet('now',k);q='';toast(`오늘 컨디션에 '${ALLP.find(x=>x.k===k).n}'을(를) ${sure()?'넣고 맞는 음료를 찾았어요':'넣었어요'}`);go('#/sit')}
 /* 다른 음료 보기: 처음 본 음료에서 시작해 추천 15위까지 차례로 넘긴다. 뒤로 가기는 처음 화면으로 간다 */
 function other(){const c=route().slice(4);from=from||c;const L=homeList().map(r=>r.d.id).filter(x=>x!==from);if(R.evaluate(by(from),ctx()).score!==null)L.unshift(from);const n=L[(L.indexOf(c)+1)%L.length];if(!n||n===c)return toast('조건에 맞는 다른 음료가 없어요.');keep=true;history.replaceState({d:depth},'','#/d/'+n);land();$('#pk').scrollIntoView({block:'start'})}
 
@@ -477,14 +477,14 @@ document.addEventListener('click',e=>{
   if(s.go)go(s.go);else if(s.back)back();else if(s.close)closeSheet();else if(s.done)done();
   else if(s.state)openSheet('state');else if(s.obopen)openOb(OBS.findIndex(x=>x[0]===s.obopen));else if(s.skip)closeSheet();
   else if(s.ob){const k=OBS[sh.step][0];if(s.ob==='finish'){st.ob='done';save();return closeSheet()}
-    if(s.ob==='none'){if(k==='now'){now.fine=true;now.sit=[];now.food=[];resetPick()}else{st.conf[k]=false;setNone(k);if(k==='cond')st.p.etc=[]}save()}
+    if(s.ob==='none'){if(k==='now'){now.fine=true;now.sit=[];resetPick()}else{st.conf[k]=false;setNone(k);if(k==='cond')st.p.etc=[]}save()}
     sh.step=Math.min(OBS.length-1,sh.step+1);if(OBS[sh.step][0]==='now'&&condSet())sh.step++;pkO='';pkQ='';bub='';redraw();$('#obc').scrollTop=0;$('#sht').focus()}
   else if(s.cadd){addCustom(s.cadd,s.v);pkO='';pkQ='';draw()}
   else if(s.pt){if(!s.v)return;pkSet(s.pt,s.v);if(b.closest('.pkl'))pkO='';pkQ='';draw()}
   else if(s.pkt)pkShow(pkO===s.pkt?'':s.pkt);
-  else if(s.fine){picking=false;now.fine=!now.fine;if(now.fine){now.sit=[];now.food=[]}resetPick();save();draw()}
-  else if(s.clear){now.fine=false;now.sit=[];now.food=[];resetPick();save();draw()}
-  else if(s.still){now.mt=autoTime();save();draw()}else if(s.better){now.sit=[];now.food=[];now.fine=false;now.mt='';resetPick();save();draw()}
+  else if(s.fine){picking=false;now.fine=!now.fine;if(now.fine){now.sit=[];}resetPick();save();draw()}
+  else if(s.clear){now.fine=false;now.sit=[];resetPick();save();draw()}
+  else if(s.still){now.mt=autoTime();save();draw()}else if(s.better){now.sit=[];now.fine=false;now.mt='';resetPick();save();draw()}
   else if(s.none){setNone(s.none);save();draw()}
   else if(s.etc){tog(st.p.etc,s.etc);save();draw()}
   else if(s.tg){const k=s.tg.slice(2),o={like:'hate',hate:'like'}[k];tog(st.p[k],s.v);st.p[o]=st.p[o].filter(x=>x!==s.v);save();draw()}
@@ -517,7 +517,7 @@ document.addEventListener('click',e=>{
   else if(s.share)share(by(s.share));else if(b.id==='sctxt')sendText();else if(s.opt){st[s.opt]=s.v;bub='';save();look();draw()}
   else if(b.id==='voice')voice(b);
   else if(s.clr)arm(b,'모두 지우기',()=>{st.recent=[];save();draw();toast('최근 본 음료를 지웠어요')});
-  else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],food:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
+  else if(s.wipe){const k=s.wipe;if(wipeK!==k){wipeK=k;draw();setTimeout(()=>{if(wipeK===k){wipeK='';if(route()==='#/set')redraw()}},4000)}else{wipeK='';if(k==='all'){const ob=st.ob;st=fresh();st.ob=ob;Object.assign(now,{sit:[],time:null,fine:false,mt:''});resetPick();cf='';fview='';try{localStorage.removeItem(KEY)}catch(e){}look()}else{st[k]=k==='fb'?{}:[];save()}draw();toast(k==='all'?'모든 정보를 지웠어요':'지웠어요')}}});
 document.addEventListener('toggle',e=>{const t=e.target,L=t.classList;if(!L)return;if(L.contains('care')&&!L.contains('held'))careOpen=t.open;if(L.contains('ex'))exOpen=t.open;if(L.contains('act'))actOpen[t.open?'add':'delete'](t.dataset.act)},true);
 document.addEventListener('input',e=>{const x=e.target;if(x.id==='q'){q=x.value;$('#sg').innerHTML=sugg();$('#clr').hidden=!q}else if(x.id==='fq'){addQ=x.value;$('#fquick').innerHTML=addRows();$('#fnote').textContent=''}else if(x.id&&x.id.startsWith('pq-')){const k=x.id.slice(3);if(pkO!==k)pkShow(k);pkQ=x.value;$('#pl-'+k).innerHTML=pkRows(kindOf(k))}});
 document.addEventListener('focusin',e=>{const i=e.target.id||'';if(i.startsWith('pq-')&&pkO!==i.slice(3))pkShow(i.slice(3));if(i==='q')e.target.select();if(i==='fq')setTimeout(()=>liftIn($('#frf')),320)});
@@ -530,10 +530,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const z=docum
 document.addEventListener('change',e=>{const x=e.target;if(x.id==='bkf'&&x.files[0])bkRead(x.files[0]);
   else if(x.dataset.until){const k=x.dataset.until;if(DAY.test(x.value)&&x.value>=R.dayKey(Date.now()))st.p.until[k]=x.value;else delete st.p.until[k];save()}
   else if(x.id==='kg'){const v=parseFloat(x.value);st.kg=v>=5&&v<=200?v:null;if(x.value&&!st.kg)toast('5~200 사이로 넣어 주세요');save();render()}});
-/* 켜 둔 채 날이 바뀌면 어제 고른 상황을 지우고 오늘 합계를 새로 그린다. 직접 고른 시간은 1분 넘게 다른 화면에 다녀오면 지금 시간으로 돌아온다 */
+/* 켜 둔 채 날이 바뀌면 어제 고른 컨디션을 지우고 오늘 합계를 새로 그린다. 직접 고른 시간은 1분 넘게 다른 화면에 다녀오면 지금 시간으로 돌아온다 */
 let dk=R.dayKey(Date.now()),cd=condDay(),slot=autoTime(),hid=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}
-  const k=R.dayKey(Date.now()),c=condDay(),t=autoTime();let re=k!==dk;dk=k;if(c!==cd){cd=c;Object.assign(now,{sit:[],food:[],fine:false,mt:''});resetPick();save();re=true}
+  const k=R.dayKey(Date.now()),c=condDay(),t=autoTime();let re=k!==dk;dk=k;if(c!==cd){cd=c;Object.assign(now,{sit:[],fine:false,mt:''});resetPick();save();re=true}
   if(t!==slot||(hid&&Date.now()-hid>=6e4&&now.time)){now.time=null;slot=t;re=true}hid=0;if(re&&!ti)redraw()});
 look();
 if(!location.hash&&st.view!=='#/')history.replaceState({d:0},'',st.view);

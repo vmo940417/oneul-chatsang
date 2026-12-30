@@ -2,7 +2,7 @@
  * 새 음료는 D 배열에 추가한다. 확실하지 않은 특징은 넣지 않는다.
  * taste: [단맛, 쓴맛, 떫은맛, 신맛, 향, 바디] 0~5. 앱에서 정한 일반적인 맛 (측정값 아님)
  * caf: 한 잔(ml)의 카페인 mg. cs: 수치 출처(SRC 키), 'est'면 추정
- * sit/food: 상황·음식과 맞는 정도 -2~3. season: hot(더울 때)·cold(추울 때)·both
+ * sit/food: 컨디션·음식과 맞는 정도 -2~3. season: hot(더울 때)·cold(추울 때)·both
  * facts: [문장, 근거 종류(r 연구 / t 전통), 출처 키]
  */
 (root=>{
@@ -155,11 +155,14 @@ const D=[
  brew:{amt:'코코아 가루 2큰술 · 우유 240ml',t:75,s:0,how:['가루에 우유 두 숟가락을 넣고 덩어리 없이 먼저 풀어요.','약한 불에서 남은 우유를 조금씩 부으며 저어요.','소금을 아주 조금 넣으면 단맛이 또렷해져요.'],ice:'우유를 조금만 넣어 진하게 푼 뒤 찬 우유와 얼음을 섞어요.'},
  tip:'무가당 코코아를 쓰면 단맛을 직접 맞출 수 있어요.',facts:[],alt:'daechu'}
 ];
-const SIT=[['wake','☀️','잠 깨기'],['focus','💡','집중'],['relax','🛋️','쉬고 싶어요'],['sleep','🌙','잠들기 전'],['throat','🧣','목이 칼칼해요'],['full','🫃','더부룩해요'],['hang','🥴','숙취'],['cold','🥶','추워요'],['hot','🥵','더워요'],['gym','🏃','운동 후'],['guest','🏠','손님이 와요'],['rain','🌧️','비 오는 날']];
+/* 컨디션: 오늘밥상의 BODY·MOOD와 종류·그림·이름·순서가 같아야 한다. 감기 기운만 열쇠가 다르다(밥상 cold → flu, 옛 '추워요'와 구별) */
+const SIT=[['hang','🤢','숙취'],['flu','🤒','감기 기운'],['indig','🤮','소화불량'],['drain','🔋','체력 방전'],['sleep','💤','불면'],['gym','🏃','운동 후'],['period','🌸','생리 중'],['noap','😶','입맛 없음'],
+ ['stress','😡','스트레스'],['down','😔','우울·무기력'],['joy','🎉','신남'],['tired','😴','지침'],['comfort','🥺','위로가 필요해']];
+const MOODS=['stress','down','joy','tired','comfort'];   // 기분은 밥상처럼 하나만 고른다
 const FOOD=[['cake','🍰','케이크'],['bread','🥐','빵·쿠키'],['choc','🍫','초콜릿'],['tteok','🍡','떡·한과'],['oily','🍗','기름진 음식'],['spicy','🌶️','매운 음식'],['meal','🍚','식사']];
 const TIME=[['am','아침'],['noon','낮'],['pm','오후'],['eve','저녁'],['night','밤']];
 const TASTE=['단맛','쓴맛','떫은맛','신맛','향','묵직함','고소·구수','청량감','박하','우유 부드러움','꽃·과일향','알싸함'];
 const CATS=[['차','🍵'],['전통차','🍯'],['허브차','🌿'],['커피','☕'],['탄산','🫧'],['우유·주스','🥛']];
-const API={WAKE,WAKE_LOW,LIC,SRC,D,SIT,FOOD,TIME,TASTE,CATS};
+const API={WAKE,WAKE_LOW,LIC,SRC,D,SIT,MOODS,FOOD,TIME,TASTE,CATS};
 if(typeof module!=='undefined')module.exports=API;else root.CHA=API;
 })(typeof window!=='undefined'?window:globalThis);

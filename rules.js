@@ -2,7 +2,7 @@
  * 안전은 점수 비중에 넣지 않고 먼저 거른다: danger(점수 없음) > cap(점수 상한).
  */
 (root=>{
-const W={sit:40,taste:30,food:15,time:15};
+const W={sit:50,taste:35,time:15};
 const H=root.HEALTH||(typeof require!=='undefined'?require('./health.js'):null);
 /* 알레르기: 밥상과 같은 목록 + 음료에 필요한 국화과·보리·귀리. 직접 넣은 이름은 음료 이름·재료에 그 말이 있으면 위험 */
 const AL_EXTRA=['국화과','보리','귀리'];
@@ -28,9 +28,9 @@ const frac=v=>v>=3?1:v===2?.86:v===1?.72:v===0?.5:v===-1?.25:.05;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const timeOf=h=>h<5?'night':h<11?'am':h<14?'noon':h<17?'pm':h<21?'eve':'night';
 const seasonOf=m=>m>=5&&m<=8?'hot':m>=10||m<=1?'cold':'mild';   // m: 0~11. 6~9월 / 11~2월
-/* ctx: {sit:[], food:[], time, season, p:{al,med,etc,like,hate}} */
+/* ctx: {sit:[], time, season, p:{al,med,etc,like,hate}} */
 function evaluate(d,ctx){
-  const p=migrate(Object.assign({al:[],med:[],etc:[],cond:[],drugs:[],like:[],hate:[]},ctx.p)),sit=ctx.sit||[],food=ctx.food||[],danger=[],warn=[],why=[];
+  const p=migrate(Object.assign({al:[],med:[],etc:[],cond:[],drugs:[],like:[],hate:[]},ctx.p)),sit=ctx.sit||[],danger=[],warn=[],why=[];
   const has=(k,v)=>p[k].includes(v),med=(...L)=>L.some(k=>p.med.includes(k)),cond=(...L)=>L.some(k=>p.cond.includes(k));let cap=100;const W_=(t,c,all)=>{warn.push(t);cap=Math.min(cap,c);if(!all)block=true};
   let block=false;   // 조심할 점이 있으면 추천하지 않는다. 모든 음료에 똑같이 붙는 안내(all)는 빼고 본다
   const caf=d.caf||0,unk=p.drugs.some(x=>x.unk),anyMed=p.med.length>0||p.drugs.length>0;
@@ -101,7 +101,7 @@ function evaluate(d,ctx){
   // 5. 점수
   const S={};
   const pick=(arr,m)=>{const v=arr.map(k=>m[k]||0);const min=Math.min(...v),avg=v.reduce((a,b)=>a+frac(b),0)/v.length;return min<=-2?Math.min(avg,.35):avg};
-  S.sit=sit.length?pick(sit,d.sit):.7;S.food=food.length?pick(food,d.food):.7;
+  S.sit=sit.length?pick(sit,d.sit):.7;
   let t=.7;for(const [k,,i] of LIKE){if(p.like.includes(k))t+=(i<6?d.taste[i]-2.2:Math.max(0,d.taste[i]-2.2))*.11;if(p.hate.includes(k))t-=Math.max(0,d.taste[i]-1)*.15}
   S.taste=clamp(t,0,1);
   let s=ctx.season==='mild'||d.season==='both'?.75:d.season===ctx.season?1:.4;
@@ -111,9 +111,8 @@ function evaluate(d,ctx){
   const score=danger.length?null:Math.round(Math.min(raw,cap));
   // 6. 이유
   const D=root.CHA||(typeof require!=='undefined'?require('./data.js'):null),lab=(L,k)=>L.find(x=>x[0]===k)[2];
-  const WHY={wake:'카페인이 있어 잠을 깨우고 싶을 때 어울려요',focus:'산뜻해서 일하며 곁에 두기 좋아요',relax:'천천히 쉬어 가기 좋은 맛이에요',sleep:'카페인이 없어 늦은 시간에 부담이 적어요',throat:'목이 칼칼할 때 많이 찾는 음료예요',full:'속이 무거울 때 부담 없이 마시기 좋아요',hang:'자극이 적어 수분을 채우기 좋아요',cold:'몸을 따뜻하게 녹이기 좋아요',hot:'시원하게 마시기 좋아요',gym:'땀 흘린 뒤 산뜻하게 마시기 좋아요',guest:'향과 빛깔이 좋아 손님상에 어울려요',rain:'빗소리와 어울리는 향이에요'};
+  const WHY={hang:'자극이 적어 수분을 채우기 좋아요',flu:'따뜻하고 부드러워 목이 칼칼할 때 많이 찾아요',indig:'속이 무거울 때 부담 없이 마시기 좋아요',drain:'든든하거나 달콤해서 기운 없을 때 많이 찾아요',sleep:'카페인이 거의 없어 늦은 시간에 부담이 적어요',gym:'땀 흘린 뒤 산뜻하게 마시기 좋아요',period:'따뜻하고 카페인이 적어 편하게 마시기 좋아요',noap:'새콤하거나 산뜻해 입맛 없을 때 마시기 좋아요',stress:'은은한 향을 즐기며 쉬어 가기 좋아요',down:'향과 맛이 좋아 기분 전환하기 좋아요',joy:'빛깔과 맛이 화사해 신나는 날 어울려요',tired:d.caf>=40?'카페인이 있어 나른할 때 어울려요':'산뜻하거나 달콤해 잠깐 쉬어 가기 좋아요',comfort:'부드럽고 포근한 맛이에요'};
   for(const k of sit)if((d.sit[k]||0)>=2)why.push([lab(D.SIT,k),WHY[k]]);else if((d.sit[k]||0)<0)warn.push(`'${lab(D.SIT,k)}'에는 덜 어울려요.`);
-  for(const k of food)if((d.food[k]||0)>=2)why.push(['음식 궁합',`${lab(D.FOOD,k)}에 잘 어울려요`]);
   const lk=LIKE.filter(([k,,i])=>p.like.includes(k)&&d.taste[i]>=4).map(x=>x[1]);if(lk.length)why.push(['내 취향',`좋아하시는 ${lk.join('·')}이 살아 있어요`]);
   if(ctx.season!=='mild'&&d.season===ctx.season)why.push(['계절',ctx.season==='hot'?'더운 계절에 시원하게 즐기기 좋아요':'추운 계절에 따뜻하게 즐기기 좋아요']);
   if(!why.length)why.push(['맛',d.line]);
