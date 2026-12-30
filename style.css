@@ -106,9 +106,6 @@ summary{cursor:pointer;font-size:calc(14px*var(--fs));font-weight:700;color:var(
 @media(hover:hover) and (pointer:fine){.rnav{display:inline-flex}}
 .calm{border-radius:18px;padding:16px;background:var(--soft);font-size:calc(15px*var(--fs))}
 .cats{position:relative;margin-top:16px;background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px 14px}
-.pseg{display:flex;background:var(--gybg);border-radius:12px;padding:3px;gap:4px;margin:10px 0 12px}
-.pseg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mu);font-weight:700;font-size:calc(15px*var(--fs))}
-.pseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ptile{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px 9px;border-radius:16px;line-height:1.25}
 .ptile span{width:50px;height:50px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:calc(28px*var(--fs));box-shadow:0 4px 8px -4px rgba(20,40,30,.35);margin-bottom:4px}

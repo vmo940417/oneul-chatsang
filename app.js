@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v40',KEY='oneulchatsang.v1';
+const APP_VERSION='v41',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -41,7 +41,7 @@ const autoTime=()=>R.timeOf(new Date().getHours()),condDay=()=>R.dayKey(Date.now
 const now={sit:[],food:[],time:null,fine:false,mt:''};
 if(st.now&&st.now.day===condDay())Object.assign(now,{sit:st.now.sit,food:st.now.food,fine:st.now.fine,mt:st.now.mt});
 const save=()=>{st.now={day:condDay(),sit:now.sit,food:now.food,fine:now.fine,mt:now.mt};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-let q='',bub='',tab='cat',uo=0,cf='',picking=false,why=false,exOpen=false,careOpen=false,full=false,from='',note='',fview='',setOpen='',sh=null,addQ='',addNote='',zone='t';
+let q='',bub='',uo=0,cf='',picking=false,why=false,exOpen=false,careOpen=false,full=false,from='',note='',fview='',setOpen='',sh=null,addQ='',addNote='',zone='t';
 const actOpen=new Set(['how']);
 const time=()=>now.time||autoTime();
 const ctx=o=>Object.assign({sit:now.sit,food:now.food,time:time(),season:R.seasonOf(new Date().getMonth()),p:st.p,had:mgOf(today()),limit:limit()},o);
@@ -197,7 +197,7 @@ function sugg(){if(!q)return '';const c=catQ(q),F=R.search(q,D),L=c?[...new Set(
   return `<div class="sg">${c?`<p>${c} ${L.length}가지 · 아래로 넘겨 보세요</p>`:''}${h?`<button type="button" data-sitgo="${h.k}"><span>${h.e} <b>${h.n}</b>에 맞는 음료 보기</span><small>상황</small></button>`:''}${L.map(d=>`<button type="button" ${go_(d)}><span>${d.n}</span>${R.evaluate(d,ctx()).score===null?'<em class="rk">위험</em>':`<small>${d.cat}</small>`}</button>`).join('')}${L.length||h?'':`<p>“${esc(q)}”은(는) 아직 없어요. 다른 이름이나 초성으로 찾아보세요.</p><button type="button" data-go="#/cat"><span>분류에서 음료 고르기</span></button>`}</div>`}
 const hero=(o={})=>`${top('차 먼저',{back:o.back,right:o.back?bubble('time'):''})}${o.back?'':`<div class="h1r"><h1>오늘 뭐 마셔요?</h1>${bubble('time')}</div><p class="sub">고른 음료가 내 건강과 지금 상황에 맞는지 알려 드려요</p>`}${o.mid||''}
   <form class="sbox" id="qf">${I.find}<input id="q" type="text" enterkeyhint="search" placeholder="음료 이름·상황 검색" aria-label="음료 검색" autocomplete="off" value="${esc(q||o.v||'')}"><button type="button" class="clr" id="clr" aria-label="지우기"${q||o.v?'':' hidden'}>×</button><div id="sg">${sugg()}</div></form>
-  <div class="acts">${SR?`<button class="sbtn" id="voice">${I.mic}음성 검색</button>`:''}<button class="sbtn" id="catb" aria-pressed="${!!o.cat}">${I.grid}분류/상황별 검색</button></div>`;
+  <div class="acts">${SR?`<button class="sbtn" id="voice">${I.mic}음성 검색</button>`:''}<button class="sbtn" id="catb" aria-pressed="${!!o.cat}">${I.grid}차 종류별 검색</button></div>`;
 /* 첫 화면: 내 상태 → 고르기 → 판단. 고르기 전에는 추천하지 않고, 추천은 '컨디션 먼저'에서만 한다 */
 function home(){const rc=st.recent.map(by);
   return hero({mid:mineCard()})+(rc.length?`<section class="sec"><details class="rc"><summary><span class="ic">${I.clock}</span><span class="rt"><b>최근 본 음료</b><small>${rc.slice(0,3).map(d=>d.n).join(' · ')}</small></span><span class="sub">${rc.length} ›</span></summary><div class="chips">${rc.map(d=>`<button class="chip" ${go_(d)}>${d.n}</button>`).join('')}</div><div class="rcx"><button class="lk" data-clr="recent">모두 지우기</button></div></details></section>`:'')
@@ -264,9 +264,8 @@ const SUBR={'차':[['밀크티·라떼',/밀크티|라떼|버블|차이/],['녹�
  '우유·주스':[['주스·스무디',/주스|스무디|녹즙|레몬수|코코넛/],['우유·라떼',/우유|라떼|라씨|코코아/],['그 밖에',/./]]};
 const tileL=k=>D.filter(d=>d.cat===k);
 function subsOf(k){const L=tileL(k),g=new Map();for(const [n] of SUBR[k])g.set(n,[]);for(const d of L)g.get(SUBR[k].find(x=>x[1].test(d.n))[0]).push(d);return [...g].filter(x=>x[1].length)}
-function catView(){const defs=tab==='cat'?CATS.map(([n,e])=>[n,e,n]):SIT;return hero({back:1,cat:1})+`<div class="cats" id="cats"><div class="sh" style="margin:0"><h2>${tab==='cat'?'분류로':'상황으로'} 고르기</h2><small>음료 ${D.length}종</small></div>
-  <div class="pseg"><button data-tab="cat" aria-pressed="${tab==='cat'}">분류</button><button data-tab="sit" aria-pressed="${tab==='sit'}">상황</button></div>
-  <div class="pgrid">${defs.map(([k,e,n])=>`<button class="ptile" data-tile="${k}"${tab==='cat'?' aria-expanded="false" aria-haspopup="dialog"':''}><span aria-hidden="true">${e}</span><b>${n}</b>${tab==='cat'?`<small>${tileL(k).length}</small>`:''}</button>`).join('')}</div><p class="nt" style="text-align:center">${tab==='cat'?'분류를 누르면 말풍선에서 음료를 고를 수 있어요':'상황을 누르면 어울리는 음료를 점수 순으로 추천해 드려요'}</p></div>`}
+function catView(){return hero({back:1,cat:1})+`<div class="cats" id="cats"><div class="sh" style="margin:0 0 12px"><h2>차 종류로 고르기</h2><small>음료 ${D.length}종</small></div>
+  <div class="pgrid">${CATS.map(([n,e])=>`<button class="ptile" data-tile="${n}" aria-expanded="false" aria-haspopup="dialog"><span aria-hidden="true">${e}</span><b>${n}</b><small>${tileL(n).length}</small></button>`).join('')}</div><p class="nt" style="text-align:center">종류를 누르면 말풍선에서 음료를 고를 수 있어요</p></div>`}
 function closeTip(){const t=document.querySelector('.ptip');if(!t)return;t.remove();document.querySelectorAll('.ptile').forEach(b=>b.setAttribute('aria-expanded','false'));$('#cats').style.marginBottom=''}
 function tipHTML(k,sub){const x=CATS.find(c=>c[0]===k),nm=x[0],L=tileL(k),S=subsOf(k);
   if(sub==null&&S.length>1)return `<div class="pth"><b>${x[1]} ${nm}</b><small>${L.length}종</small></div><div class="ptl">${S.map(([n,v])=>`<button data-ps="${n}"><span>${n}</span><small>${v.length} ›</small></button>`).join('')}<button data-ps=""><span>전체 보기</span><small>${L.length} ›</small></button></div>`;
@@ -323,7 +322,7 @@ const setv=()=>bar('설정',1)+setRow('#/prof','🩺','내 건강 정보',missG(
 /* 앱 사용법: 사진은 tests/tools/howto.js로 만든다 */
 const HOWTO=[['food','차 먼저 — 마시고 싶은 음료 점수 보기',[['01-home','① 내 건강과 ② 지금 상황을 먼저 확인하고 ③ 음료를 검색해요. ④ 시간도 골라 주세요'],['02-result','점수와 이유가 나와요. ① 다른 음료 보기 ② 공유하기 ③ 추천 원칙']],'점수 자세히 보기를 누르면 항목마다 몇 점인지 볼 수 있어요. 건강과 관련된 이유는 눌러야 보여요.'],
  ['how','맛있게 마시는 법',[['03-brew','① 양·온도·시간을 보고 우려요. 마신 뒤 ② 마셨어요를 누르면 카페인이 기록돼요']],'맛, 함께하면 좋은 것, 알아 둘 점은 제목을 누르면 펼쳐져요.'],
- ['cat','분류/상황별로 찾기',[['04-cat','① 음료 종류나 ② 졸림·비 오는 날 같은 상황으로 골라요']],'마시고 싶은 음료가 떠오르지 않을 때 편해요.'],
+ ['cat','차 종류별로 찾기',[['04-cat','① 차 종류별 검색을 누르고 ② 종류를 골라요']],'마시고 싶은 음료가 떠오르지 않을 때 편해요.'],
  ['user','컨디션 먼저 — 지금 상황으로 추천받기',[['05-sit','① 시간과 ② 상황을 고르면 추천이 바로 바뀌어요'],['06-prof','알레르기·약·질환은 설정의 내 건강 정보에서 ① 검색하고 ② 골라요']],'상황을 고르면 피해야 할 음료도 아래에 보여 드려요. 고른 상황은 하루가 지나면 지워져요.'],
  ['shelf','내 찻장 — 집에 있는 것 중에 고르기',[['07-shelf','① 칸을 누르면 든 것이 보이고, 마실 수 있는 음료를 점수 순으로 보여 줘요'],['08-add','① 칸을 고르고 ② 음료를 넣어요']],''],
  ['set','공유 · 설정',[['09-share','그림 카드에 건강 정보와 상황은 넣지 않아요'],['10-set','화면 스타일, 데이터(백업·복원), 검색 팁']],'']];
@@ -438,8 +437,6 @@ async function sendText(){const s=shot;if(!s)return;const text=shareText(s.r),ur
 function openQ(v){const t=v.trim(),L=R.search(t,D),h=sitHit(t);if(!t||R.ALCOHOL.test(t)||catQ(t))return false;if(h&&!(L[0]&&[L[0].n,...(L[0].q||'').split(',')].some(n=>R.norm(n)===R.norm(t))))return sitGo(h.k),true;if(!L[0])return false;note=R.norm(t)===R.norm(L[0].n)?'':`"${t}" → ${L[0].n}(으)로 찾았어요`;go('#/d/'+L[0].id);return true}
 function voice(b){let got=0;const r=new SR();r.lang='ko-KR';r.onresult=e=>{got=1;const v=e.results[0][0].transcript.trim().replace(/[.。]$/,'');if(!openQ(v)){q=v;render()}};
   r.onerror=e=>{got=1;toast(/not-allowed/.test(e.error)?'마이크 권한을 허용해 주세요':'음성을 알아듣지 못했어요. 다시 말씀해 주세요')};r.onend=()=>{b.removeAttribute('aria-pressed');if(!got)toast('음성을 알아듣지 못했어요. 다시 말씀해 주세요')};b.setAttribute('aria-pressed','true');toast('🎤 듣고 있어요… 음료 이름을 말씀해 주세요');try{r.start()}catch(e){}}
-/* 분류/상황별 검색에서 상황을 누르면 음료를 다시 고르게 하지 않고, 그 상황 하나로 바꿔 추천 순위를 바로 보여 준다 */
-function sitOnly(k){now.sit=[];now.food=[];pkSet('now',k);picking=false;cf='';q='';toast(`지금 상황을 '${ALLP.find(x=>x.k===k).n}'(으)로 바꿨어요`);go('#/sit')}
 function sitGo(k){if(!isOn(k))pkSet('now',k);q='';toast(`지금 상황에 '${ALLP.find(x=>x.k===k).n}'을(를) ${sure()?'넣고 맞는 음료를 찾았어요':'넣었어요'}`);go('#/sit')}
 /* 다른 음료 보기: 처음 본 음료에서 시작해 추천 15위까지 차례로 넘긴다. 뒤로 가기는 처음 화면으로 간다 */
 function other(){const c=route().slice(4);from=from||c;const L=homeList().map(r=>r.d.id).filter(x=>x!==from);if(R.evaluate(by(from),ctx()).score!==null)L.unshift(from);const n=L[(L.indexOf(c)+1)%L.length];if(!n||n===c)return toast('조건에 맞는 다른 음료가 없어요.');keep=true;history.replaceState({d:depth},'','#/d/'+n);land();$('#pk').scrollIntoView({block:'start'})}
@@ -498,7 +495,7 @@ document.addEventListener('click',e=>{
   else if(s.sitgo)sitGo(s.sitgo);
   else if(b.id==='catb')route()==='#/cat'?back():go('#/cat');
   else if(b.id==='clr'){q='';$('#q').value='';$('#sg').innerHTML='';if(drinkOf(route()))return go('#/');b.hidden=true;$('#q').focus()}
-  else if(s.tab){tab=s.tab;draw()}else if(s.tile)tab==='sit'?sitOnly('sit.'+s.tile):openTip(b);
+  else if(s.tile)openTip(b);
   else if('ps' in s||s.psb){const t=b.closest('.ptip');t.innerHTML=tipHTML(t.dataset.key,s.psb?null:s.ps);roomTip(t)}
   else if(s.rail){const el=$('#'+s.rail);el.scrollBy({left:+s.dir*(el.firstElementChild.offsetWidth+10),behavior:'smooth'})}
   else if(s.fview){fview=fview===s.fview?'':s.fview;draw()}

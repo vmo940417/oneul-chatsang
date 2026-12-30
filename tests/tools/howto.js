@@ -16,7 +16,7 @@ const shot=async(p,n,marks)=>{await p.waitForTimeout(400);await p.evaluate(M=>M.
 const at=(p,s,d=20)=>p.evaluate(([s,d])=>scrollTo(0,document.querySelector(s).getBoundingClientRect().top+scrollY-d),[s,d]);
 await Promise.all([
  go({},async p=>{await shot(p,'01-home',['.mine .mrow','.mcond','.sbox','.h1r .bsb']);await p.fill('#q','얼그레이');await p.press('#q','Enter');await p.waitForSelector('.brew');await at(p,'#pk');await shot(p,'02-result',['[data-other]','[data-share]','.pk [data-go="#/how"]']);await at(p,'.acts2',70);await shot(p,'03-brew',['.spec','[data-drank]']);await p.click('[data-share]');await p.waitForSelector('#scp canvas');await shot(p,'09-share',[])}),
- go({},async p=>{await p.click('#catb');await shot(p,'04-cat',['.pseg button:nth-child(1)','.pseg button:nth-child(2)'])}),
+ go({},async p=>{await p.click('#catb');await shot(p,'04-cat',['#catb','.ptile:nth-child(1)'])}),
  go({view:'#/sit'},async p=>{await p.click('#pq-now');await p.click('#pl-now [data-v="sit.wake"]');await p.evaluate(()=>scrollTo(0,0));await shot(p,'05-sit',['.h1r .bsb','.mcond'])}),
  go({},async p=>{await p.click('[data-go="#/set"]');await shot(p,'10-set',[]);await p.click('[data-go="#/prof"]');await p.click('#pq-p-med');await p.click('#pl-p-med [data-v="k:levo"]');await at(p,'#view .panel:nth-of-type(2)',80);await shot(p,'06-prof',['[data-pf=p-med]','.panel:nth-of-type(2) .pks'])}),
  go({view:'#/shelf',shelf:['nokcha','earlgrey','chamomile','bori','drip','decaf']},async p=>{await shot(p,'07-shelf',['.fzs']);await p.click('[data-add=t]');await shot(p,'08-add',['#sheet .seg','#frf'])})]);
