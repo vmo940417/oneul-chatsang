@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v42',KEY='oneulchatsang.v1';
+const APP_VERSION='v43',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,MOODS,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -225,8 +225,9 @@ function actBox(d){const b=d.brew,on=st.shelf.includes(d.id),fd=foods(d),box=(k,
   ${fd.length?box('food','🍪 함께하면 좋은 것',`<ul>${fd.map(([k,e,l])=>`<li>${e} ${l}</li>`).join('')}</ul>`):''}
   ${box('facts','📚 알아 두면 좋아요',`<ul class="fct">${d.facts.map(f=>`<li><span class="ev ${f[1]}">${f[1]==='r'?'연구':'전통'}</span>${f[0]}${link(f[2])}</li>`).join('')}<li><span class="ev">카페인</span>${d.caf?`${d.ml}ml 한 잔에 약 ${d.caf}mg${d.cs==='est'?'(추정)':''}. 제품과 우리는 법에 따라 달라요.`:'원래 들어 있지 않아요.'}${link(d.caf?d.cs:'')}</li>${d.su>=2?'<li><span class="ev">당류</span>단맛을 넣는 음료라 당이 많은 편이에요.</li>':''}</ul>`)}</section>`}
 const foods=d=>FOOD.filter(([k])=>(d.food[k]||0)>=2).sort((x,y)=>d.food[y[0]]-d.food[x[0]]);
-function betterRows(r){const d=r.d,L=picksBest(),used=new Set([d.id]),out=[],add=(eb,x)=>{if(x&&x.score!==null&&!used.has(x.d.id)&&(r.score===null||x.score>r.score)){used.add(x.d.id);out.push(row(x,eb))}},ok=x=>!used.has(x.d.id);
-  const a=R.evaluate(by(d.alt),ctx());if(st.fb[d.alt]!==-1)add('비슷하게 즐기려면',a);add(`같은 ${d.cat} 중에`,L.find(x=>ok(x)&&x.d.cat===d.cat));if(d.caf>=20)add('카페인이 적은',L.find(x=>ok(x)&&x.d.caf<20));add('지금 가장 잘 맞는',L.find(ok));
+/* 더 잘 맞는 음료: 60점 이상만 권한다. 찾은 음료가 50점 미만이거나 위험이면 '비슷하게 즐기려면'은 꺼내지 않는다(사용자 결정) */
+function betterRows(r){const d=r.d,L=picksBest().filter(x=>x.score>=60),low=r.score===null||r.score<50,used=new Set([d.id]),out=[],add=(eb,x)=>{if(x&&x.score!==null&&!used.has(x.d.id)&&(r.score===null||x.score>r.score)){used.add(x.d.id);out.push(row(x,eb))}},ok=x=>!used.has(x.d.id);
+  const a=R.evaluate(by(d.alt),ctx());if(!low&&a.score>=60&&advise(a)&&st.fb[d.alt]!==-1)add('비슷하게 즐기려면',a);add('지금 가장 잘 맞는',L.find(ok));add(`같은 ${d.cat} 중에`,L.find(x=>ok(x)&&x.d.cat===d.cat));if(d.caf>=20)add('카페인이 적은',L.find(x=>ok(x)&&x.d.caf<20));
   return out.length?`<section class="sec"><div class="sh"><h2>더 잘 맞는 음료</h2></div>${out.slice(0,3).join('')}</section>`:''}
 /* 오늘 컨디션에 안 맞는 음료: 점수는 보여 주지 않고 까닭만. 한 분류에 몰리지 않게 */
 function avoidRail(skip){
