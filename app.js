@@ -1,6 +1,6 @@
 /* 오늘찻상 화면. 자료는 data.js, 점수 규칙은 rules.js. 화면 구성과 부품은 오늘밥상과 같게 맞춘다 */
 (()=>{
-const APP_VERSION='v43',KEY='oneulchatsang.v1';
+const APP_VERSION='v44',KEY='oneulchatsang.v1';
 const {SRC,D,SIT,MOODS,FOOD,TIME,TASTE,CATS}=CHA,R=RULE,H=HEALTH;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const by=id=>D.find(d=>d.id===id);
@@ -155,11 +155,13 @@ const mrow=(l,b,i,a)=>`<button class="mrow" ${a}><span>${l}</span><b>${b}</b><i>
 const condPick=h=>`<div class="mcond">${h?'':'<h2>오늘 컨디션은 어떠세요?</h2>'}${pkr('now')}</div>`;
 /* 시간대가 바뀌었는데 앞에서 고른 컨디션이 남아 있으면 카드 안에서 한 줄로 묻는다 */
 const askSit=()=>picks().length&&now.mt&&now.mt!==autoTime()?`<div class="mask" role="status"><p>${TIME.find(t=>t[0]===now.mt)[1]}에 고른 <b>${ptxt()}</b>, 아직 그대로인가요?</p><div><button data-still="1">그대로예요</button><button data-better="1">괜찮아졌어요</button></div></div>`:'';
+/* 건강 정보 줄: 넣은 정보가 없으면 '반영 중'이라고 하지 않는다 */
+const hRow=s=>health()?mrow('건강',s?'반영 중':'내 정보 반영 중',s?'수정':'조회·수정','data-go="#/prof"'):mrow('건강',s?'없음':'넣은 정보 없음','넣기','data-go="#/prof"');
 /* 컨디션을 고르는 동안에는 접지 않는다. 화면을 옮기면 한 줄로 접힌다. 첫 화면은 밥상처럼 늘 접어 두고, '아직 그대로인가요?'는 컨디션 먼저 탭과 음료 화면에서 묻는다 */
 function mineCard(res){const v=mgOf(today()),l=limit(),ok=sure(),ask=askSit(),fold=ok&&condSet()&&(res?!ask:!picking),
   caf=mrow('카페인',l&&v>l?`<em>오늘 ${v}mg · 권고량 넘음</em>`:`오늘 ${v}mg${l?` · ${l-v}mg 남음`:''}`,'기록','data-go="#/log"');
-  if(fold)return `<section class="mine" aria-label="내 상태"><div class="duo">${mrow('건강','반영 중','수정','data-go="#/prof"')}${mrow('컨디션',picks().length?condTxt():'괜찮아요','수정','data-state="1"')}</div>${caf}</section>`;
-  return `<section class="mine" aria-label="내 상태">${ok?mrow('건강','내 정보 반영 중','조회·수정','data-go="#/prof"'):gate()}${caf}${ask}${res&&condSet()?mrow('컨디션',condTxt(),'바꾸기','data-state="1"'):condPick()}</section>`}
+  if(fold)return `<section class="mine" aria-label="내 상태"><div class="duo">${hRow(1)}${mrow('컨디션',picks().length?condTxt():'괜찮아요','수정','data-state="1"')}</div>${caf}</section>`;
+  return `<section class="mine" aria-label="내 상태">${ok?hRow():gate()}${caf}${ask}${res&&condSet()?mrow('컨디션',condTxt(),'바꾸기','data-state="1"'):condPick()}</section>`}
 const statePill=()=>`<button class="stp" data-state="1"><span>오늘 컨디션</span><b>${condTxt()||'아직 안 골랐어요'}</b><i>${condTxt()?'바꾸기':'고르기'}</i></button>`;
 /* 건강 정보에 따른 안내: 접어 두고 눌렀을 때만 보여 준다 */
 const NOTI={iron:'철분제: 물로 드세요. 커피·차·우유는 약 먹기 전후 2시간 동안 드시지 마세요.',levo:'갑상선 약: 물로 드세요. 커피·차·우유·두유는 약을 먹고 30분~1시간 뒤에 드세요.',bis:'먹는 골다공증약: 물로만 드시고, 다른 음료는 30~60분 뒤에 드세요.',gfa:'자몽과 함께 먹으면 안 되는 약: 자몽이 든 음료는 드시지 마세요.',warf:'와파린(피를 묽게 하는 약): 자몽·크랜베리·인삼·홍삼·허브차는 드시기 전에 의사·약사와 상의하세요.',abx:'항생제: 커피처럼 카페인이 든 음료는 줄이고, 우유는 약 먹기 전후 2시간 동안 드시지 마세요.',theo:'테오필린(천식약): 카페인을 함께 드시면 가슴이 두근거리거나 잠이 안 올 수 있어요.',lith:'리튬: 커피나 차를 평소보다 갑자기 늘리거나 줄이지 마세요.',unk:'목록에 없는 약: 함께 마셔도 되는지 앱이 알 수 없어요. 약사에게 물어보세요.',
@@ -240,8 +242,8 @@ function avoidRail(skip){
   return rail('avoid','내 컨디션에 피해야 할 차 한잔',`${pick.length}개 · 옆으로 넘겨 보세요`,pick.map(x=>`<button class="mc sm no" ${go_(x.d)}><span class="nob">🚫 지금은 피하세요</span><span class="mh"><span><b class="n">${x.d.n}</b></span></span><p>${esc(why(x))}</p></button>`).join(''))}
 function sitView(){if(!sure())return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">알레르기와 복용 약을 확인하면 맞는 음료를 추천해 드려요.</p><section class="mine" aria-label="내 상태">${gate()}${askSit()}${condPick()}</section>`;
   const P=picks(),ks=P.map(x=>x.k),base=picksBest(),kind=base.filter(r=>!cf||r.d.cat===cf),good=kind.filter(r=>r.score>=60),f0=ks.length?good.filter(r=>fits(r.d,ks)):[],fit=f0.length>0,src=fit?f0:good.length?good:cf?kind.slice(0,1):kind,a=R.mix(src,6,3),recs=a.concat(src.filter(r=>!a.includes(r))).slice(0,15).sort((x,y)=>src.indexOf(x)-src.indexOf(y)),n=recs.length,i=uo%n,r=recs[i],what=P.map(x=>x.n).join('·'),fd=r&&foods(r.d)[0];
-  return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">고르는 대로 추천이 바로 바뀌어요.</p><section class="mine" aria-label="오늘 컨디션">${askSit()}${condPick(1)}</section>${banners()}
-  <div class="sh" style="margin-top:20px"><h2>내 컨디션에 추천 차 한잔</h2>${bubble('cf')}</div><p class="sub" style="margin:-4px 0 10px">${!P.length?(now.fine?'내 건강 정보와 시간에 맞춰 골랐어요.':'컨디션을 고르면 그 컨디션에 어울리는 음료를 보여 드려요.'):fit?`내 건강 정보를 먼저 보고, <b>${what}</b>에 어울리는 음료를 골랐어요.`:`<b>${what}</b>에 맞는 ${cf||'음료'}${cf?' 종류':''}를 찾지 못해, 지금 시간에 맞는 음료를 보여 드려요.`}</p>
+  return top('컨디션 먼저')+`<div class="h1r"><h1>지금 어떠세요?</h1>${bubble('time')}</div><p class="sub">고르는 대로 추천이 바로 바뀌어요.</p><section class="mine" aria-label="내 상태">${hRow()}${askSit()}${condPick(1)}</section>${banners()}
+  <div class="sh" style="margin-top:20px"><h2>내 컨디션에 추천 차 한잔</h2>${bubble('cf')}</div><p class="sub" style="margin:-4px 0 10px">${!P.length?(now.fine?`${health()?'내 건강 정보와 ':''}시간에 맞춰 골랐어요.`:`${health()?'내 건강 정보에 맞춰 골랐어요. ':''}컨디션을 고르면 그 컨디션에 어울리는 음료를 보여 드려요.`):fit?`${health()?'내 건강 정보를 먼저 보고, ':''}<b>${what}</b>에 어울리는 음료를 골랐어요.`:`<b>${what}</b>에 맞는 ${cf||'음료'}${cf?' 종류':''}를 찾지 못해, 지금 시간에 맞는 음료를 보여 드려요.`}${health()?'':' 건강 정보를 넣으면 더 잘 맞게 골라 드려요.'}</p>
   ${r?mainCard(r,{open:1,eb:`${fit?what+'에 어울림':r.score<60?'참고로 보여 드려요':'지금은 이 한 잔'}${i?` · ${i+1}위`:''}`}):'<div class="calm">지금 건강 정보로는 안심하고 권할 음료를 찾지 못했어요.</div>'}
   ${n>1?rail('recs',fit?'내 컨디션에 도움이 되는 차 한잔':'지금의 추천',`${n}개 · 옆으로 넘겨 보세요`,recs.map((x,j)=>mini(x,{eb:`${j+1}위`})).join('')):''}
   ${P.some(x=>x.k.startsWith('sit'))?avoidRail(new Set(recs.map(x=>x.d.id))):''}
